@@ -1,0 +1,44 @@
+# Costume Rental Management System - Dependencies
+
+# GUI Framework
+PyQt6==6.6.1
+PyQt6-Qt6==6.6.1
+PyQt6-sip==13.6.0
+
+# Database
+SQLAlchemy==2.0.25
+alembic==1.13.1  # For database migrations (optional)
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# Security
+bcrypt==4.1.2  # For password hashing
+cryptography==42.0.2  # For backup encryption (optional)
+
+# Data Validation
+email-validator==2.1.0
+phonenumbers==8.13.27  # Phone number validation
+
+# File Operations
+Pillow==10.2.0  # Image handling for series photos
+python-magic==0.4.27  # File type detection
+
+# Utilities
+python-dateutil==2.8.2
+pytz==2024.1
+
+# Reporting & Export
+reportlab==4.0.9  # PDF generation
+openpyxl==3.1.2  # Excel export
+matplotlib==3.8.2  # Charts for reports (optional)
+
+# Development Dependencies (optional)
+pytest==7.4.4
+pytest-qt==4.3.1
+black==24.1.1  # Code formatting
+flake8==7.0.0  # Linting
+mypy==1.8.0  # Type checking
+
+# Packaging
+pyinstaller==6.3.0  # Create standalone executable
