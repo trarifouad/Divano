@@ -1,0 +1,156 @@
+/* Global Styles */
+* {
+    font-family: "Noto Sans", "Ubuntu", "Segoe UI", "Noto Color Emoji", "DejaVu Sans", sans-serif;
+}
+
+/* Sidebar Styles */
+Sidebar {
+    background: linear-gradient(180deg, #1a252f 0%, #1e2d3d 100%);
+    border-right: 2px solid #0f1f2e;
+}
+
+/* Sidebar Header */
+#header_title {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+#header_subtitle {
+    color: #6c8fa3;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+#separator_line {
+    background-color: #2a3f52;
+    margin: 0px;
+}
+
+/* User Section */
+#user_widget {
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.12) 0%, rgba(52, 152, 219, 0.05) 100%);
+    border-radius: 12px;
+    border: 1px solid rgba(52, 152, 219, 0.2);
+}
+
+#user_avatar {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    border-radius: 22px;
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+#user_name {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+#user_role {
+    color: #6c8fa3;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Navigation Section Labels */
+#nav_section_label {
+    color: #6c8fa3;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 20px 20px 12px 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#system_section_label {
+    color: #6c8fa3;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 12px 20px 12px 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* NavButton Styles */
+NavButton {
+    background-color: transparent;
+    border: none;
+    border-left: 4px solid transparent;
+    padding: 0px;
+    margin: 2px 8px;
+    border-radius: 8px;
+}
+
+NavButton #nav_icon {
+    color: #8fa6b8;
+    font-size: 18px;
+    background-color: transparent;
+    font-weight: 600;
+}
+
+NavButton #nav_text {
+    color: #a8bace;
+    font-size: 16px;
+    background-color: transparent;
+    font-weight: 500;
+}
+
+NavButton:hover {
+    background: linear-gradient(90deg, rgba(52, 152, 219, 0.15) 0%, rgba(52, 152, 219, 0.05) 100%);
+    border-left: 4px solid transparent;
+    border-radius: 8px;
+}
+
+NavButton:hover #nav_icon {
+    color: #3498db;
+}
+
+NavButton:hover #nav_text {
+    color: #ffffff;
+}
+
+NavButton:checked {
+    background: linear-gradient(90deg, rgba(52, 152, 219, 0.25) 0%, rgba(52, 152, 219, 0.08) 100%);
+    border: none;
+    border-left: 4px solid #3498db;
+    border-radius: 8px;
+}
+
+NavButton:checked #nav_icon {
+    color: #3498db;
+    font-weight: 700;
+}
+
+NavButton:checked #nav_text {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Logout Button */
+#logout_btn {
+    background-color: transparent;
+    color: #e74c3c;
+    border: none;
+    text-align: left;
+    padding-left: 20px;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 8px;
+    border-radius: 8px;
+    min-height: 50px;
+}
+
+#logout_btn:hover {
+    background: linear-gradient(90deg, rgba(231, 76, 60, 0.2) 0%, rgba(231, 76, 60, 0.05) 100%);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}
+
+#logout_btn:pressed {
+    background-color: rgba(192, 57, 43, 0.2);
+    color: #c0392b;
+}
