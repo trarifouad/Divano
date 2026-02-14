@@ -1,0 +1,813 @@
+@startuml Costume_Rental_Management_System
+
+!define PRIMARY_KEY <size:12><color:red><b>PK</b></color></size>
+!define FOREIGN_KEY <size:12><color:blue><b>FK</b></color></size>
+!define UNIQUE <size:12><color:green><b>U</b></color></size>
+!define DERIVED <size:12><color:purple><b>/</b></color></size>
+
+title Costume Rental Management System - Complete Class Diagram\nVersion 3.0 - Based on Full Specifications
+
+' ============================================================================
+' ENUMERATIONS
+' ============================================================================
+
+enum PieceType {
+  VEST = "v"
+  PANTS = "p"
+  JACKET = "j"
+}
+
+enum Condition {
+  NEW
+  GOOD
+  FAIR
+  DAMAGED
+  LOST
+}
+
+enum CostumeType {
+  TWO_PIECE = "2-piece"
+  THREE_PIECE = "3-piece"
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  PICKED_UP
+  RETURNED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  FULLY_PAID
+  OVERPAID
+}
+
+enum PaymentType {
+  ADVANCE
+  REMAINING
+  FULL
+  REFUND
+}
+
+enum PaymentMethod {
+  CASH
+  MOBILE_TRANSFER
+  --
+  <i>Note: Labels only</i>
+  <i>No online processing</i>
+}
+
+enum AuthMode {
+  PIN
+  PASSWORD
+}
+
+' ============================================================================
+' MAIN ENTITY CLASSES
+' ============================================================================
+
+class Client {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY client_id : int <<auto_increment>>
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  UNIQUE phone : string
+  full_name : string
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  email : string {nullable}
+  notes : string {max: 1000 chars}
+  
+  ' ========== STATE ATTRIBUTES ==========
+  is_active : boolean {default: true}
+  created_at : timestamp
+  updated_at : timestamp
+  
+  ' ========== DERIVED/COMPUTED ATTRIBUTES ==========
+  DERIVED phone_display : string
+  DERIVED total_reservations : int
+  DERIVED outstanding_balance : decimal
+  
+  ' ========== VALIDATION METHODS ==========
+  + validate_phone(phone: string) : boolean
+  + format_phone_display(phone: string) : string
+  + can_change_phone() : boolean
+  
+  ' ========== BUSINESS LOGIC METHODS ==========
+  + get_reservation_history() : List<Reservation>
+  + get_payment_history() : List<Payment>
+  + calculate_outstanding_balance() : decimal
+  + can_delete() : boolean
+  + soft_delete() : void
+  + hard_delete() : void
+  
+  ' ========== CONSTRAINTS ==========
+  {constraint}
+  Phone format: +213[567][0-9]{8}
+  Valid examples: +213555123456, +213661234567
+  Display format: +213 X XX XX XX XX
+  Phone UNIQUE across all clients
+  Cannot change phone if has reservations
+  Soft delete if has reservations
+  Hard delete only if no reservations
+}
+
+class Series {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY series_id : int <<auto_increment>>
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  series_name : string
+  color : string
+  costume_type : CostumeType
+  photo_path : string
+  
+  ' ========== METADATA ==========
+  created_at : timestamp
+  
+  ' ========== BUSINESS LOGIC METHODS ==========
+  + generate_pieces(sizes: List<int>) : List<Piece>
+  + get_available_sizes() : List<int>
+  + count_pieces() : int
+  + count_pieces_by_type(type: PieceType) : int
+  + get_all_pieces() : List<Piece>
+  + validate_photo(file: File) : boolean
+  
+  ' ========== CONSTRAINTS ==========
+  {constraint}
+  Photo path: /data/photos/series_{id}_photo.{ext}
+  Supported formats: JPG, PNG, WebP, GIF
+  Sizes: 44-66 (increment by 2)
+  Regular sizes: 44-58
+  Big sizes: 58-66
+  Size 58 appears in both ranges
+}
+
+class Piece {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY piece_id : int <<auto_increment>>
+  
+  ' ========== UNIQUE IDENTIFIER ==========
+  UNIQUE display_id : string
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY series_id : int
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  piece_type : PieceType
+  size : int
+  condition : Condition
+  
+  ' ========== PANTS-SPECIFIC ATTRIBUTES ==========
+  current_length : int {nullable}
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  notes : string {max: 500 chars}
+  
+  ' ========== METADATA ==========
+  created_at : timestamp
+  updated_at : timestamp
+  
+  ' ========== DERIVED/COMPUTED ATTRIBUTES ==========
+  DERIVED is_available : boolean
+  DERIVED next_available_date : date
+  DERIVED is_in_cleaning : boolean
+  
+  ' ========== AVAILABILITY METHODS ==========
+  + check_availability(start_date: date, end_date: date) : boolean
+  + get_conflicts(start_date: date, end_date: date) : List<Reservation>
+  + get_availability_windows(start_date: date, end_date: date) : List<DateRange>
+  + find_next_available_date(from_date: date) : date
+  
+  ' ========== PANTS LENGTH MATCHING METHODS ==========
+  + calculate_length_match_score(requested_length: int) : int
+  + get_match_priority(requested_length: int) : string
+  + get_match_recommendation(requested_length: int) : string
+  
+  ' ========== CLEANING METHODS ==========
+  + send_to_cleaning(notes: string) : CleaningQueue
+  + is_currently_in_cleaning() : boolean
+  
+  ' ========== UTILITY METHODS ==========
+  + generate_display_id(series_id: int, type: PieceType, size: int) : string
+  + validate_display_id_format(display_id: string) : boolean
+  + can_be_reserved() : boolean
+  
+  ' ========== CONSTRAINTS ==========
+  {constraint}
+  Display ID format: s{series_id}{type}{size}
+  Examples: s1v46, s15p52, s234j64
+  Type letters: v=Vest, p=Pants, j=Jacket
+  Size range: 44-66 (increment by 2)
+  Pants current_length: 88-120 cm (default: 120)
+  Non-pants current_length: NULL
+  Condition affects availability:
+    DAMAGED or LOST → NOT AVAILABLE
+}
+
+class Reservation {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY reservation_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY client_id : int
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  start_date : date
+  end_date : date
+  total_price : decimal
+  status : ReservationStatus
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  notes : string {max: 1000 chars}
+  
+  ' ========== METADATA ==========
+  created_at : timestamp
+  updated_at : timestamp
+  
+  ' ========== DERIVED/COMPUTED ATTRIBUTES ==========
+  DERIVED duration_days : int
+  DERIVED total_paid : decimal
+  DERIVED remaining_balance : decimal
+  DERIVED payment_status : PaymentStatus
+  
+  ' ========== VALIDATION METHODS ==========
+  + validate_dates() : boolean
+  + validate_date_range(start: date, end: date) : boolean
+  + check_pieces_availability(piece_ids: List<int>) : Dict
+  
+  ' ========== BUSINESS LOGIC METHODS ==========
+  + change_status(new_status: ReservationStatus) : void
+  + extend_reservation(new_end_date: date, additional_price: decimal) : void
+  + can_cancel() : boolean
+  + cancel(refund_amount: decimal) : void
+  + process_return() : void
+  + process_pickup() : void
+  
+  ' ========== PAYMENT METHODS ==========
+  + calculate_total_paid() : decimal
+  + calculate_remaining_balance() : decimal
+  + calculate_payment_status() : PaymentStatus
+  + get_payment_history() : List<Payment>
+  + is_fully_paid() : boolean
+  
+  ' ========== PIECE MANAGEMENT ==========
+  + add_pieces(piece_ids: List<int>) : void
+  + remove_pieces(piece_ids: List<int>) : void
+  + get_pieces() : List<Piece>
+  + validate_no_piece_conflicts() : boolean
+  
+  ' ========== CONSTRAINTS ==========
+  {constraint}
+  end_date must be >= start_date
+  total_price must be > 0
+  Past dates allowed (for data migration)
+  Date overlap detection:
+    (new_start <= existing_end) AND
+    (new_end >= existing_start)
+  Status lifecycle:
+    Confirmed → Picked Up → Returned
+         ↓
+    Cancelled
+}
+
+class ReservationItem {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY reservation_item_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY reservation_id : int
+  FOREIGN_KEY piece_id : int
+  
+  ' ========== METADATA ==========
+  added_at : timestamp
+  
+  ' ========== VALIDATION METHODS ==========
+  + validate_no_conflict() : boolean
+  + check_date_overlap(other: ReservationItem) : boolean
+  
+  ' ========== CONSTRAINTS ==========
+  {constraint}
+  Junction table for Reservation-Piece
+  Enforces many-to-many relationship
+  Must prevent date overlap for same piece
+  Composite unique: (reservation_id, piece_id)
+}
+
+class Payment {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY payment_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY reservation_id : int
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  amount : decimal
+  payment_type : PaymentType
+  payment_method : PaymentMethod
+  payment_date : timestamp
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  notes : string {max: 500 chars}
+  
+  ' ========== VALIDATION METHODS ==========
+  + validate_amount() : boolean
+  + validate_not_exceed_remaining() : boolean
+  + can_process_refund() : boolean
+  
+  ' ========== BUSINESS LOGIC METHODS ==========
+  + process_refund(reason: string) : Payment
+  + is_refund() : boolean
+  + get_refund_amount() : decimal
+  
+  ' ========== CONSTRAINTS ==========
+  {constraint}
+  Amount can be negative (for refunds)
+  Payment methods are LABELS only
+  No online payment processing
+  No integration with payment gateways
+  Manager manually records payments
+  Examples: "BaridiMob Ref: 123456"
+}
+
+class CleaningQueue {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY cleaning_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY piece_id : int
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  start_time : timestamp
+  expected_ready_time : timestamp
+  completed : boolean {default: false}
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  notes : string {max: 500 chars}
+  
+  ' ========== AUTOMATED WORKFLOW METHODS ==========
+  + check_and_auto_complete() : void
+  + is_ready() : boolean
+  + calculate_expected_ready_time(duration_hours: int) : timestamp
+  
+  ' ========== MANUAL OVERRIDE METHODS ==========
+  + mark_ready_early() : void
+  + extend_duration(additional_hours: int) : void
+  + mark_damaged(condition_notes: string) : void
+  
+  ' ========== CONSTRAINTS ==========
+  {constraint}
+  Auto-added when reservation → "Returned"
+  Default duration: 24 hours (configurable)
+  expected_ready_time = start_time + duration
+  Auto-complete via lazy evaluation
+  Checked when dashboard/queue opened
+  Only one active cleaning per piece
+}
+
+class Settings {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY setting_id : int <<auto_increment>>
+  
+  ' ========== UNIQUE IDENTIFIER ==========
+  UNIQUE key : string
+  
+  ' ========== ATTRIBUTES ==========
+  value : string
+  data_type : string
+  description : string
+  updated_at : timestamp
+  
+  ' ========== UTILITY METHODS ==========
+  + get_value_as_int() : int
+  + get_value_as_boolean() : boolean
+  + get_value_as_string() : string
+  + set_value(new_value: any) : void
+  
+  ' ========== KEY SETTINGS ==========
+  {static}
+  cleaning_duration_hours : 24
+  business_name : string
+  auth_mode : AuthMode
+  backup_frequency : "Weekly"
+  regular_size_range : "44-58"
+  big_size_range : "58-66"
+  
+  ' ========== CONSTRAINTS ==========
+  {constraint}
+  Key-value store pattern
+  All values stored as strings
+  Parsed based on data_type
+}
+
+' ============================================================================
+' SERVICE LAYER CLASSES (Optional but Recommended)
+' ============================================================================
+
+class AvailabilityChecker <<Service>> {
+  ' ========== AVAILABILITY CHECK METHODS ==========
+  + check_piece_available(piece_id: int, start: date, end: date) : boolean
+  + find_alternative_pieces(piece_id: int, start: date, end: date) : List<Piece>
+  + get_availability_calendar(piece_id: int, month: int, year: int) : Calendar
+  + find_conflicts_in_date_range(piece_id: int, start: date, end: date) : List<Conflict>
+  
+  ' ========== BATCH CHECKING ==========
+  + check_multiple_pieces(piece_ids: List<int>, start: date, end: date) : Dict
+  + validate_reservation_pieces(reservation: Reservation) : ValidationResult
+}
+
+class PantsMatchingService <<Service>> {
+  ' ========== MATCHING ALGORITHM ==========
+  + find_best_matches(size: int, length: int, dates: DateRange) : MatchResult
+  + calculate_priority(current_length: int, requested_length: int) : int
+  + group_by_priority(pants: List<Piece>) : Dict<Priority, List<Piece>>
+  
+  ' ========== PRIORITY LEVELS ==========
+  {static}
+  PRIORITY_1_EXACT : "current == requested"
+  PRIORITY_2_CLOSE : "|current - requested| <= 2cm"
+  PRIORITY_3_CAN_SHORTEN : "current > requested"
+  PRIORITY_4_UNMODIFIED : "current == 120cm"
+  
+  ' ========== SCORING METHODS ==========
+  + calculate_match_score(current: int, requested: int) : int
+  + get_recommendation(current: int, requested: int) : string
+}
+
+class CleaningScheduler <<Service>> {
+  ' ========== AUTOMATED WORKFLOW ==========
+  + auto_add_to_queue(reservation_id: int) : List<CleaningQueue>
+  + check_and_complete_ready_items() : List<Piece>
+  + get_queue_status() : QueueStatus
+  + get_cleaning_duration_hours() : int
+  
+  ' ========== MANUAL OPERATIONS ==========
+  + mark_piece_ready_early(cleaning_id: int) : void
+  + extend_cleaning_time(cleaning_id: int, hours: int) : void
+  + remove_from_queue(cleaning_id: int, reason: string) : void
+}
+
+class PaymentCalculator <<Service>> {
+  ' ========== PAYMENT STATUS CALCULATION ==========
+  + calculate_payment_status(total_price: decimal, total_paid: decimal) : PaymentStatus
+  + calculate_remaining_balance(reservation: Reservation) : decimal
+  + validate_payment_amount(reservation: Reservation, amount: decimal) : boolean
+  
+  ' ========== REFUND PROCESSING ==========
+  + calculate_max_refundable(reservation: Reservation) : decimal
+  + process_refund(reservation: Reservation, amount: decimal) : Payment
+}
+
+class BackupManager <<Service>> {
+  ' ========== BACKUP OPERATIONS ==========
+  + create_manual_backup() : string
+  + create_auto_backup() : string
+  + restore_from_backup(backup_path: string) : boolean
+  + validate_backup_file(backup_path: string) : boolean
+  
+  ' ========== BACKUP DETAILS ==========
+  {static}
+  BACKUP_FORMAT : "ZIP file"
+  BACKUP_NAME_PATTERN : "costume_rental_backup_YYYYMMDD_HHMMSS.zip"
+  BACKUP_CONTENTS : "Database + Photos"
+  AUTO_BACKUP_SCHEDULE : "Weekly - Sunday 2AM"
+  
+  ' ========== SAFETY METHODS ==========
+  + create_safety_backup_before_restore() : string
+  + list_available_backups() : List<string>
+  + get_backup_info(backup_path: string) : BackupInfo
+}
+
+' ============================================================================
+' RELATIONSHIPS
+' ============================================================================
+
+' ===== CLIENT RELATIONSHIPS =====
+Client "1" -- "0..*" Reservation : has >
+note on link
+  Cascade: Soft Delete
+  If client has reservations:
+    - Set is_active = false
+    - Preserve all data
+  If no reservations:
+    - Hard delete allowed
+end note
+
+' ===== SERIES RELATIONSHIPS =====
+Series "1" -- "0..*" Piece : generates >
+note on link
+  Cascade: DELETE CASCADE
+  Deleting series deletes all pieces
+  Auto-generation on series creation
+  2-piece: Vest + Pants per size
+  3-piece: Vest + Pants + Jacket per size
+end note
+
+' ===== RESERVATION RELATIONSHIPS =====
+Reservation "1" -- "0..*" Payment : receives >
+note on link
+  Cascade: DELETE CASCADE
+  Multiple partial payments allowed
+  Total paid = SUM(payments.amount)
+end note
+
+Reservation "1" -- "0..*" ReservationItem : contains >
+note on link
+  Cascade: DELETE CASCADE
+  Junction for many-to-many
+end note
+
+' ===== PIECE RELATIONSHIPS =====
+Piece "1" -- "0..*" ReservationItem : reserved in >
+note on link
+  NO DATE OVERLAP constraint
+  Same piece cannot be in multiple
+  reservations with overlapping dates
+  Formula: (start1 <= end2) AND (end1 >= start2)
+end note
+
+Piece "1" -- "0..*" CleaningQueue : cleaned via >
+note on link
+  Auto-added when returned
+  Only one active cleaning per piece
+  completed = false
+end note
+
+' ===== MANY-TO-MANY RELATIONSHIP =====
+ReservationItem .. Reservation
+ReservationItem .. Piece
+note on link
+  Many-to-Many:
+  Reservation <--> Piece
+  via ReservationItem
+end note
+
+' ===== ENUM RELATIONSHIPS =====
+Piece -- PieceType
+Piece -- Condition
+Series -- CostumeType
+Reservation -- ReservationStatus
+Payment -- PaymentType
+Payment -- PaymentMethod
+Settings -- AuthMode
+
+' ===== SERVICE LAYER RELATIONSHIPS =====
+AvailabilityChecker ..> Piece : checks
+AvailabilityChecker ..> Reservation : validates
+AvailabilityChecker ..> ReservationItem : analyzes
+
+PantsMatchingService ..> Piece : matches
+PantsMatchingService ..> PieceType : filters by
+
+CleaningScheduler ..> CleaningQueue : manages
+CleaningScheduler ..> Piece : updates
+CleaningScheduler ..> Reservation : triggered by
+CleaningScheduler ..> Settings : reads duration from
+
+PaymentCalculator ..> Payment : calculates
+PaymentCalculator ..> Reservation : analyzes
+PaymentCalculator ..> PaymentStatus : determines
+
+BackupManager ..> Settings : reads schedule
+BackupManager ..> Client : backs up
+BackupManager ..> Series : backs up
+BackupManager ..> Piece : backs up
+BackupManager ..> Reservation : backs up
+BackupManager ..> Payment : backs up
+BackupManager ..> CleaningQueue : backs up
+
+' ============================================================================
+' CRITICAL BUSINESS RULES (Annotations)
+' ============================================================================
+
+note top of Client
+  <b>CRITICAL VALIDATIONS:</b>
+  
+  1. Phone Number Format:
+     • Pattern: +213[567][0-9]{8}
+     • UNIQUE across all clients
+     • Examples:
+       ✓ +213555123456 (Mobilis)
+       ✓ +213661234567 (Ooredoo)
+       ✓ +213771234567 (Djezzy)
+     • Storage: No spaces
+     • Display: +213 X XX XX XX XX
+  
+  2. Delete Rules:
+     • Has reservations → Soft delete (is_active=false)
+     • No reservations → Hard delete allowed
+     • Cannot change phone if has reservations
+  
+  3. Computed Fields:
+     • total_reservations: COUNT(reservations)
+     • outstanding_balance: SUM(remaining amounts)
+end note
+
+note top of Piece
+  <b>DISPLAY ID FORMAT:</b>
+  
+  Pattern: s{series_id}{type}{size}
+  
+  Examples:
+  • s1v46   → Series 1, Vest, Size 46
+  • s15p52  → Series 15, Pants, Size 52
+  • s234j64 → Series 234, Jacket, Size 64
+  
+  Type Letters:
+  • v = Vest
+  • p = Pants
+  • j = Jacket
+  
+  <b>PANTS LENGTH MATCHING:</b>
+  
+  Priority 1 (Score 100): Exact Match
+    current_length == requested_length
+  
+  Priority 2 (Score 95): Close Match
+    |current_length - requested_length| <= 2cm
+  
+  Priority 3 (Score 70): Can Shorten
+    current_length > requested_length
+    (Needs alteration to shorter length)
+  
+  Priority 4 (Score 50): Unmodified
+    current_length == 120cm
+    (New pants, needs full alteration)
+  
+  <b>AVAILABILITY:</b>
+  
+  Not available if:
+  • condition = DAMAGED or LOST
+  • piece in cleaning_queue (completed=false)
+  • date overlap with existing reservation
+end note
+
+note top of Reservation
+  <b>DATE OVERLAP DETECTION:</b>
+  
+  Two reservations overlap if:
+  (new_start <= existing_end) AND
+  (new_end >= existing_start)
+  
+  Examples:
+  • Existing: Feb 10-15, New: Feb 12-17
+    → OVERLAP (conflict!)
+  
+  • Existing: Feb 10-15, New: Feb 16-20
+    → NO OVERLAP (OK)
+  
+  • Existing: Feb 10-15, New: Feb 5-9
+    → NO OVERLAP (OK)
+  
+  <b>STATUS LIFECYCLE:</b>
+  
+  Confirmed → Picked Up → Returned
+       ↓
+   Cancelled
+  
+  When status = "Returned":
+    → Auto-add all pieces to cleaning_queue
+  
+  <b>PAYMENT STATUS:</b>
+  
+  total_paid = 0
+    → UNPAID (RED)
+  
+  0 < total_paid < total_price
+    → PARTIALLY PAID (ORANGE)
+  
+  total_paid >= total_price
+    → FULLY PAID (GREEN)
+  
+  total_paid > total_price
+    → OVERPAID (requires refund)
+end note
+
+note top of CleaningQueue
+  <b>AUTOMATED WORKFLOW:</b>
+  
+  Step 1: Auto-Add
+    When reservation.status = "Returned"
+    → System creates cleaning_queue entry
+    → start_time = NOW()
+  
+  Step 2: Calculate Ready Time
+    expected_ready_time = 
+      start_time + cleaning_duration_hours
+    (default: 24 hours from Settings)
+  
+  Step 3: Auto-Complete (Lazy)
+    When dashboard/queue opened:
+    IF NOW() >= expected_ready_time:
+      → Set completed = TRUE
+      → Piece returns to Available
+  
+  Step 4: Manual Overrides
+    • Mark ready early
+    • Extend duration
+    • Mark as damaged
+  
+  <b>CONSTRAINTS:</b>
+  
+  • Only one active cleaning per piece
+  • completed = false for active
+  • Piece NOT available while cleaning
+end note
+
+note bottom of Payment
+  <b>IMPORTANT:</b>
+  
+  Payment methods are LABELS ONLY
+  
+  ✗ NO online payment processing
+  ✗ NO payment gateway integration
+  ✗ NO API connections
+  
+  ✓ Manager manually collects payment
+  ✓ Manager records in system
+  ✓ Labels for tracking only
+  
+  Examples:
+  • "Cash"
+  • "BaridiMob Ref: 123456789"
+  • "CCP Transfer"
+  
+  <b>REFUNDS:</b>
+  
+  • Amount is NEGATIVE
+  • payment_type = REFUND
+  • Cannot exceed total_paid
+end note
+
+note right of Settings
+  <b>KEY SETTINGS:</b>
+  
+  cleaning_duration_hours: 24
+  business_name: string
+  auth_mode: PIN | PASSWORD
+  backup_frequency: "Weekly"
+  regular_size_range: "44-58"
+  big_size_range: "58-66"
+  
+  <b>PATTERN:</b>
+  Key-Value Store
+  All values stored as strings
+  Parsed based on data_type
+end note
+
+' ============================================================================
+' LEGEND
+' ============================================================================
+
+legend right
+  <b>COSTUME RENTAL MANAGEMENT SYSTEM</b>
+  
+  <b>Version:</b> 3.0 FINAL
+  <b>Date:</b> February 12, 2026
+  <b>Architecture:</b> FastAPI + PyQt6 + SQLite
+  
+  <b>NOTATION:</b>
+  <color:red>PK</color> = Primary Key
+  <color:blue>FK</color> = Foreign Key
+  <color:green>U</color> = Unique Constraint
+  <color:purple>/</color> = Derived/Computed Attribute
+  
+  <b>CORE ENTITIES: 8</b>
+  • Client (customer management)
+  • Series (costume templates)
+  • Piece (individual inventory)
+  • Reservation (rental bookings)
+  • ReservationItem (junction table)
+  • Payment (financial tracking)
+  • CleaningQueue (automation)
+  • Settings (configuration)
+  
+  <b>SERVICE LAYER: 5</b>
+  • AvailabilityChecker
+  • PantsMatchingService
+  • CleaningScheduler
+  • PaymentCalculator
+  • BackupManager
+  
+  <b>ENUMERATIONS: 8</b>
+  All business rules enforced via enums
+  
+  <b>CRITICAL FEATURES:</b>
+  ✓ Phone validation: +213[567][0-9]{8}
+  ✓ Display ID: s{series_id}{type}{size}
+  ✓ Date overlap prevention
+  ✓ Pants length matching (4 priorities)
+  ✓ Auto-cleaning workflow
+  ✓ Payment status calculation
+  ✓ Soft/hard delete logic
+  
+  <b>DATABASE:</b> SQLite (embedded)
+  <b>ORM:</b> SQLAlchemy 2.0+
+  <b>Migrations:</b> Alembic
+  
+  <b>STATUS:</b> ✓ APPROVED FOR DEVELOPMENT
+end legend
+
+@enduml
