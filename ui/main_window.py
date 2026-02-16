@@ -92,4 +92,4 @@ class MainWindow(QMainWindow):
         print("🚪 Logout clicked")
         # TODO: Add confirmation dialog
         # TODO: Close database connections
-        # TODO: Return to login screen
+        # TODO: Return to login screeN

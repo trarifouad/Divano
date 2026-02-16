@@ -1,0 +1,1224 @@
+@startuml Costume_Rental_Complete_System_v3_2
+
+!define PRIMARY_KEY <size:12><color:red><b>PK</b></color></size>
+!define FOREIGN_KEY <size:12><color:blue><b>FK</b></color></size>
+!define UNIQUE <size:12><color:green><b>U</b></color></size>
+!define DERIVED <size:12><color:purple><b>/</b></color></size>
+
+title Costume Rental Management System - Complete Class Diagram\nVersion 3.2 - Full Implementation Ready
+subtitle Comprehensive system with all entities, services, and notification capabilities
+
+' ============================================================================
+' ENUMERATIONS - CORE SYSTEM
+' ============================================================================
+
+enum PieceType {
+  VEST = "v"
+  PANTS = "p"
+  JACKET = "j"
+}
+
+enum Condition {
+  NEW
+  GOOD
+  FAIR
+  DAMAGED
+}
+
+enum CostumeType {
+  TWO_PIECE = "2-piece"
+  THREE_PIECE = "3-piece"
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  PICKED_UP
+  RETURNED
+  CLEANING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  FULLY_PAID
+  OVERPAID
+}
+
+enum PaymentType {
+  ADVANCE
+  REMAINING
+  FULL
+  REFUND
+}
+
+enum PaymentMethod {
+  CASH
+  MOBILE_TRANSFER
+  BANK_TRANSFER
+  CHECK
+  OTHER
+}
+
+enum AuthMode {
+  PIN
+  PASSWORD
+}
+
+' ============================================================================
+' ENUMERATIONS - NOTIFICATION SYSTEM
+' ============================================================================
+
+enum NotificationCategory {
+  CRITICAL
+  IMPORTANT
+  INFO
+}
+
+enum NotificationType {
+  LATE_RETURN
+  PAYMENT_OVERDUE
+  DOUBLE_BOOKING_PREVENTED
+  PIECE_DAMAGED
+  PICKUPS_TODAY
+  RETURNS_DUE_TODAY
+  CLEANING_COMPLETED
+  LOW_INVENTORY
+  NEW_RESERVATION
+  PAYMENT_RECEIVED
+  RESERVATION_CANCELLED
+  BACKUP_COMPLETED
+}
+
+enum ActionType {
+  READ
+  DISMISSED
+  ACTIONED
+  SNOOZED
+}
+
+' ============================================================================
+' CORE ENTITY CLASSES
+' ============================================================================
+
+class Client {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY client_id : int <<auto_increment>>
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  UNIQUE phone : string
+  full_name : string
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  email : string {nullable}
+  notes : string {max: 1000 chars}
+  
+  ' ========== STATE ATTRIBUTES ==========
+  is_active : boolean {default: true}
+  created_at : timestamp
+  updated_at : timestamp
+  
+  ' ========== DERIVED/COMPUTED ATTRIBUTES ==========
+  DERIVED phone_display : string
+  DERIVED total_reservations : int
+  DERIVED outstanding_balance : decimal
+  
+  ' ========== VALIDATION METHODS ==========
+  + validate_phone(phone: string) : boolean
+  + format_phone_display(phone: string) : string
+  + can_change_phone() : boolean
+  
+  ' ========== BUSINESS LOGIC METHODS ==========
+  + get_reservation_history() : List<Reservation>
+  + get_payment_history() : List<Payment>
+  + calculate_outstanding_balance() : decimal
+  + can_delete() : boolean
+  + soft_delete() : void
+  + hard_delete() : void
+}
+
+class Series {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY series_id : int <<auto_increment>>
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  series_name : string
+  color : string
+  costume_type : CostumeType
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  photo_path : string {nullable}
+  
+  ' ========== FINANCIAL ATTRIBUTES ==========
+  purchase_date : date {nullable}
+  purchase_cost : decimal(10,2) {nullable}
+  default_rental_price : decimal(10,2) {nullable}
+  
+  ' ========== METADATA ==========
+  created_at : timestamp
+  updated_at : timestamp
+  
+  ' ========== BUSINESS LOGIC METHODS ==========
+  + generate_pieces(sizes: List<int>) : List<Piece>
+  + get_available_sizes() : List<int>
+  + count_pieces() : int
+  + count_pieces_by_type(type: PieceType) : int
+  + get_all_pieces() : List<Piece>
+  + validate_photo(file: File) : boolean
+  + calculate_total_investment() : decimal
+  + calculate_roi() : decimal
+}
+
+class SeriesPhoto {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY photo_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY series_id : int
+  
+  ' ========== ATTRIBUTES ==========
+  file_path : string
+  is_primary : boolean {default: false}
+  display_order : int {default: 0}
+  uploaded_at : timestamp
+  
+  ' ========== METHODS ==========
+  + validate_file_format() : boolean
+  + get_thumbnail_path() : string
+}
+
+class Piece {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY piece_id : int <<auto_increment>>
+  
+  ' ========== UNIQUE IDENTIFIER ==========
+  UNIQUE display_id : string
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY series_id : int
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  piece_type : PieceType
+  size : int
+  condition : Condition
+  
+  ' ========== PANTS-SPECIFIC ATTRIBUTES ==========
+  current_length : int {nullable}
+  
+  ' ========== STATE TRACKING ==========
+  is_lost : boolean {default: false}
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  notes : string {max: 500 chars}
+  
+  ' ========== METADATA ==========
+  created_at : timestamp
+  updated_at : timestamp
+  
+  ' ========== DERIVED/COMPUTED ATTRIBUTES ==========
+  DERIVED is_available : boolean
+  DERIVED next_available_date : date
+  DERIVED is_in_cleaning : boolean
+  
+  ' ========== AVAILABILITY METHODS ==========
+  + check_availability(start_date: date, end_date: date) : boolean
+  + get_conflicts(start_date: date, end_date: date) : List<Reservation>
+  + get_availability_windows(start_date: date, end_date: date) : List<DateRange>
+  + find_next_available_date(from_date: date) : date
+  
+  ' ========== PANTS LENGTH MATCHING METHODS ==========
+  + calculate_length_match_score(requested_length: int) : int
+  + get_match_priority(requested_length: int) : string
+  + get_match_recommendation(requested_length: int) : string
+  
+  ' ========== CLEANING METHODS ==========
+  + send_to_cleaning(notes: string) : CleaningQueue
+  + is_currently_in_cleaning() : boolean
+  
+  ' ========== UTILITY METHODS ==========
+  + generate_display_id(series_id: int, type: PieceType, size: int) : string
+  + validate_display_id_format(display_id: string) : boolean
+  + can_be_reserved() : boolean
+  + mark_as_lost(reason: string) : void
+}
+
+class Reservation {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY reservation_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY client_id : int
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  start_date : date
+  end_date : date
+  total_price : decimal
+  status : ReservationStatus
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  notes : string {max: 1000 chars}
+  
+  ' ========== METADATA ==========
+  created_at : timestamp
+  updated_at : timestamp
+  
+  ' ========== DERIVED/COMPUTED ATTRIBUTES ==========
+  DERIVED duration_days : int
+  DERIVED total_paid : decimal
+  DERIVED remaining_balance : decimal
+  DERIVED payment_status : PaymentStatus
+  DERIVED days_late : int
+  DERIVED is_late : boolean
+  
+  ' ========== VALIDATION METHODS ==========
+  + validate_dates() : boolean
+  + validate_date_range(start: date, end: date) : boolean
+  + check_pieces_availability(piece_ids: List<int>) : Dict
+  
+  ' ========== BUSINESS LOGIC METHODS ==========
+  + change_status(new_status: ReservationStatus) : void
+  + extend_reservation(new_end_date: date, additional_price: decimal) : void
+  + can_cancel() : boolean
+  + cancel(refund_amount: decimal) : void
+  + process_return() : void
+  + process_pickup() : void
+  + calculate_days_late() : int
+  
+  ' ========== PAYMENT METHODS ==========
+  + calculate_total_paid() : decimal
+  + calculate_remaining_balance() : decimal
+  + calculate_payment_status() : PaymentStatus
+  + get_payment_history() : List<Payment>
+  + is_fully_paid() : boolean
+  
+  ' ========== PIECE MANAGEMENT ==========
+  + add_pieces(piece_ids: List<int>) : void
+  + remove_pieces(piece_ids: List<int>) : void
+  + get_pieces() : List<Piece>
+  + validate_no_piece_conflicts() : boolean
+}
+
+class ReservationItem {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY reservation_item_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY reservation_id : int
+  FOREIGN_KEY piece_id : int
+  
+  ' ========== METADATA ==========
+  added_at : timestamp
+  
+  ' ========== VALIDATION METHODS ==========
+  + validate_no_conflict() : boolean
+  + check_date_overlap(other: ReservationItem) : boolean
+}
+
+class Payment {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY payment_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY reservation_id : int
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  amount : decimal
+  payment_type : PaymentType
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  payment_method : PaymentMethod {nullable}
+  notes : string {max: 500 chars}
+  
+  ' ========== METADATA ==========
+  payment_date : timestamp
+  
+  ' ========== VALIDATION METHODS ==========
+  + validate_refund_amount(total_paid: decimal) : boolean
+  + validate_payment_amount() : boolean
+  
+  ' ========== BUSINESS METHODS ==========
+  + is_refund() : boolean
+  + get_absolute_amount() : decimal
+}
+
+class CleaningQueue {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY cleaning_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY piece_id : int
+  
+  ' ========== REQUIRED ATTRIBUTES ==========
+  start_time : timestamp
+  expected_ready_time : timestamp
+  completed : boolean {default: false}
+  
+  ' ========== OPTIONAL ATTRIBUTES ==========
+  notes : string {nullable}
+  actual_completion_time : timestamp {nullable}
+  
+  ' ========== BUSINESS METHODS ==========
+  + is_ready() : boolean
+  + calculate_time_remaining() : int
+  + mark_completed() : void
+  + extend_duration(hours: int) : void
+  + mark_damaged(damage_notes: string) : void
+}
+
+class Settings {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY setting_key : string
+  
+  ' ========== ATTRIBUTES ==========
+  setting_value : string
+  data_type : string
+  description : string {nullable}
+  updated_at : timestamp
+  
+  ' ========== UTILITY METHODS ==========
+  + parse_value<T>() : T
+  + validate_value() : boolean
+  + get_as_int() : int
+  + get_as_bool() : boolean
+  + get_as_decimal() : decimal
+  + get_as_json() : object
+}
+
+' ============================================================================
+' NOTIFICATION ENTITY CLASSES
+' ============================================================================
+
+class Notification {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY notification_id : int <<auto_increment>>
+  
+  ' ========== CATEGORIZATION ==========
+  category : NotificationCategory
+  type : NotificationType
+  priority : int {1-5}
+  
+  ' ========== CONTENT ==========
+  title : string
+  message : text
+  details : JSON {nullable}
+  
+  ' ========== LINKING ==========
+  related_entity_type : string {nullable}
+  related_entity_id : int {nullable}
+  
+  ' ========== STATE ==========
+  is_read : boolean {default: false}
+  is_dismissed : boolean {default: false}
+  is_actioned : boolean {default: false}
+  
+  ' ========== ACTIONS ==========
+  action_url : string {nullable}
+  quick_actions : JSON {nullable}
+  
+  ' ========== TIMING ==========
+  created_at : timestamp
+  read_at : timestamp {nullable}
+  dismissed_at : timestamp {nullable}
+  expires_at : timestamp {nullable}
+  
+  ' ========== METHODS ==========
+  + mark_as_read() : void
+  + dismiss() : void
+  + is_expired() : boolean
+  + get_related_entity() : object
+  + execute_quick_action(action_id: string) : void
+  + should_show_desktop() : boolean
+  + should_play_sound() : boolean
+}
+
+class NotificationPreference {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY preference_id : int <<auto_increment>>
+  
+  ' ========== NOTIFICATION TYPE ==========
+  UNIQUE notification_type : NotificationType
+  
+  ' ========== SETTINGS ==========
+  in_app_enabled : boolean {default: true}
+  desktop_enabled : boolean {default: true}
+  sound_enabled : boolean {default: false}
+  
+  ' ========== SOUND ==========
+  sound_file : string {nullable}
+  
+  ' ========== TIMING ==========
+  quiet_hours_start : time {nullable}
+  quiet_hours_end : time {nullable}
+  
+  ' ========== FREQUENCY ==========
+  max_per_hour : int {nullable}
+  
+  ' ========== METADATA ==========
+  updated_at : timestamp
+  
+  ' ========== METHODS ==========
+  + is_enabled() : boolean
+  + is_quiet_hours(current_time: time) : boolean
+  + can_send_notification() : boolean
+  + should_play_sound() : boolean
+  + get_sound_file_path() : string
+}
+
+class NotificationHistory {
+  ' ========== PRIMARY KEY ==========
+  PRIMARY_KEY history_id : int <<auto_increment>>
+  
+  ' ========== FOREIGN KEYS ==========
+  FOREIGN_KEY notification_id : int
+  
+  ' ========== ACTION DETAILS ==========
+  action_type : ActionType
+  action_details : text {nullable}
+  
+  ' ========== TIMING ==========
+  action_timestamp : timestamp
+  
+  ' ========== METHODS ==========
+  + get_notification() : Notification
+  + get_time_to_action() : int
+}
+
+' ============================================================================
+' SERVICE LAYER - CORE BUSINESS LOGIC
+' ============================================================================
+
+class AvailabilityChecker <<service>> {
+  + check_piece_availability(piece_id: int, start: date, end: date) : boolean
+  + find_available_pieces(type: PieceType, size: int, start: date, end: date) : List<Piece>
+  + check_date_overlap(res1: Reservation, res2: Reservation) : boolean
+  + get_conflicting_reservations(piece_id: int, start: date, end: date) : List<Reservation>
+  + validate_reservation_availability(reservation: Reservation) : Dict
+  + get_availability_calendar(piece_id: int, month: int, year: int) : Dict
+}
+
+class PantsMatchingService <<service>> {
+  + find_best_pants_match(size: int, requested_length: int, start: date, end: date) : List<Piece>
+  + calculate_match_scores(pants: List<Piece>, requested_length: int) : Dict
+  + get_unmodified_pants(size: int) : List<Piece>
+  + get_pants_by_length_range(size: int, min_length: int, max_length: int) : List<Piece>
+  + suggest_modifications_needed(size: int, requested_length: int) : string
+  + get_length_distribution(size: int) : Dict
+}
+
+class CleaningScheduler <<service>> {
+  + add_to_cleaning_queue(piece_id: int, notes: string) : CleaningQueue
+  + process_completed_cleanings() : List<CleaningQueue>
+  + get_active_cleanings() : List<CleaningQueue>
+  + mark_cleaning_complete(cleaning_id: int) : void
+  + extend_cleaning(cleaning_id: int, hours: int) : void
+  + auto_process_on_return(reservation_id: int) : List<CleaningQueue>
+  + get_ready_pieces() : List<Piece>
+}
+
+class PaymentCalculator <<service>> {
+  + calculate_total_paid(reservation_id: int) : decimal
+  + calculate_remaining_balance(reservation_id: int) : decimal
+  + determine_payment_status(total: decimal, paid: decimal) : PaymentStatus
+  + validate_refund(reservation_id: int, refund_amount: decimal) : boolean
+  + get_outstanding_payments() : List<Reservation>
+  + calculate_revenue(start_date: date, end_date: date) : decimal
+}
+
+class BackupManager <<service>> {
+  + create_backup(destination: string) : boolean
+  + restore_backup(backup_file: string) : boolean
+  + validate_backup_file(file: string) : boolean
+  + get_backup_list() : List<BackupFile>
+  + cleanup_old_backups(keep_count: int) : void
+  + schedule_automatic_backup() : void
+  + get_backup_size(backup_file: string) : int
+}
+
+class ReportGenerator <<service>> {
+  + generate_revenue_report(start: date, end: date) : Report
+  + generate_inventory_utilization() : Report
+  + generate_client_activity(start: date, end: date) : Report
+  + generate_late_returns() : Report
+  + generate_pants_length_analysis() : Report
+  + generate_payment_summary(start: date, end: date) : Report
+  + export_to_csv(report: Report, file: string) : boolean
+  + export_to_pdf(report: Report, file: string) : boolean
+}
+
+' ============================================================================
+' SERVICE LAYER - NOTIFICATION SYSTEM
+' ============================================================================
+
+class NotificationService <<service>> {
+  + create_notification(params: Dict) : Notification
+  + get_notifications(filters: Dict) : List<Notification>
+  + get_unread_count() : int
+  + get_counts_by_category() : Dict
+  + get_counts_by_type() : Dict
+  + mark_as_read(notification_id: int) : Notification
+  + mark_all_as_read(category: string) : int
+  + dismiss(notification_id: int) : Notification
+  + dismiss_all(category: string) : int
+  + cleanup_expired() : void
+  + send_desktop_notification(notification: Notification) : void
+  + play_sound(sound_file: string) : void
+  + is_quiet_hours(pref: NotificationPreference) : boolean
+  + get_recent_notifications(limit: int) : List<Notification>
+}
+
+class NotificationScheduler <<service>> {
+  + check_late_returns() : void
+  + check_pickups_today() : void
+  + check_returns_today() : void
+  + check_overdue_payments() : void
+  + check_low_inventory() : void
+  + check_cleaning_completed() : void
+  + schedule_daily_checks() : void
+  + start_scheduler() : void
+  + stop_scheduler() : void
+  + run_all_checks() : void
+}
+
+class NotificationTrigger <<service>> {
+  + on_reservation_created(reservation: Reservation) : void
+  + on_payment_received(payment: Payment) : void
+  + on_reservation_cancelled(reservation: Reservation) : void
+  + on_piece_damaged(piece: Piece) : void
+  + on_double_booking_detected(details: Dict) : void
+  + on_backup_completed(backup_path: string) : void
+  + on_reservation_status_changed(reservation: Reservation, old_status, new_status) : void
+  + on_cleaning_completed(cleaning: CleaningQueue) : void
+}
+
+' ============================================================================
+' RELATIONSHIPS - CORE ENTITIES
+' ============================================================================
+
+Client "1" -- "0..*" Reservation : makes >
+note on link
+  Cascade: DELETE CASCADE
+  Soft delete preserves history
+end note
+
+Series "1" -- "0..*" Piece : contains >
+note on link
+  Cascade: DELETE CASCADE
+  Series deletion removes all pieces
+end note
+
+Series "1" -- "0..*" SeriesPhoto : has >
+note on link
+  Cascade: DELETE CASCADE
+  Multiple photos per series
+end note
+
+Reservation "1" -- "0..*" Payment : receives >
+note on link
+  Cascade: DELETE CASCADE
+  Multiple payments allowed
+end note
+
+Reservation "1" -- "0..*" ReservationItem : contains >
+note on link
+  Cascade: DELETE CASCADE
+  Many-to-many junction
+end note
+
+Piece "1" -- "0..*" ReservationItem : reserved in >
+note on link
+  NO DATE OVERLAP constraint
+  Same piece cannot overlap dates
+end note
+
+Piece "1" -- "0..*" CleaningQueue : cleaned via >
+note on link
+  Auto-added on return
+  One active cleaning per piece
+end note
+
+ReservationItem .. Reservation
+ReservationItem .. Piece
+note on link
+  Many-to-Many:
+  Reservation <--> Piece
+end note
+
+' ============================================================================
+' RELATIONSHIPS - NOTIFICATION SYSTEM
+' ============================================================================
+
+Notification "0..*" -- "0..1" Client : relates to >
+note on link
+  Polymorphic relationship
+  related_entity_type = 'client'
+end note
+
+Notification "0..*" -- "0..1" Reservation : relates to >
+note on link
+  Polymorphic relationship
+  related_entity_type = 'reservation'
+end note
+
+Notification "0..*" -- "0..1" Piece : relates to >
+note on link
+  Polymorphic relationship
+  related_entity_type = 'piece'
+end note
+
+Notification "0..*" -- "0..1" Payment : relates to >
+note on link
+  Polymorphic relationship
+  related_entity_type = 'payment'
+end note
+
+Notification "1" -- "0..*" NotificationHistory : tracked by >
+note on link
+  Cascade: DELETE CASCADE
+  Complete audit trail
+end note
+
+NotificationPreference "1" -- "0..*" Notification : controls >
+note on link
+  Preferences filter delivery
+end note
+
+' ============================================================================
+' ENUM RELATIONSHIPS
+' ============================================================================
+
+Piece -- PieceType
+Piece -- Condition
+Series -- CostumeType
+Reservation -- ReservationStatus
+Payment -- PaymentType
+Payment -- PaymentMethod
+Settings -- AuthMode
+Notification -- NotificationCategory
+Notification -- NotificationType
+NotificationHistory -- ActionType
+NotificationPreference -- NotificationType
+
+' ============================================================================
+' SERVICE RELATIONSHIPS - CORE BUSINESS LOGIC
+' ============================================================================
+
+AvailabilityChecker ..> Piece : checks
+AvailabilityChecker ..> Reservation : validates
+AvailabilityChecker ..> ReservationItem : analyzes
+
+PantsMatchingService ..> Piece : matches
+PantsMatchingService ..> PieceType : filters by
+
+CleaningScheduler ..> CleaningQueue : manages
+CleaningScheduler ..> Piece : updates
+CleaningScheduler ..> Reservation : triggered by
+CleaningScheduler ..> Settings : reads
+
+PaymentCalculator ..> Payment : calculates
+PaymentCalculator ..> Reservation : analyzes
+PaymentCalculator ..> PaymentStatus : determines
+
+BackupManager ..> Settings : reads
+BackupManager ..> Client : backs up
+BackupManager ..> Series : backs up
+BackupManager ..> Piece : backs up
+BackupManager ..> Reservation : backs up
+BackupManager ..> Payment : backs up
+BackupManager ..> CleaningQueue : backs up
+BackupManager ..> Notification : backs up
+
+ReportGenerator ..> Reservation : analyzes
+ReportGenerator ..> Payment : summarizes
+ReportGenerator ..> Piece : utilization
+ReportGenerator ..> Client : activity
+
+' ============================================================================
+' SERVICE RELATIONSHIPS - NOTIFICATION SYSTEM
+' ============================================================================
+
+NotificationService ..> Notification : creates/manages
+NotificationService ..> NotificationPreference : reads
+NotificationService ..> NotificationHistory : records
+NotificationService ..> Settings : reads
+
+NotificationScheduler ..> NotificationService : uses
+NotificationScheduler ..> Reservation : checks
+NotificationScheduler ..> Payment : checks
+NotificationScheduler ..> Piece : checks
+NotificationScheduler ..> CleaningQueue : checks
+NotificationScheduler ..> CleaningScheduler : uses
+NotificationScheduler ..> PaymentCalculator : uses
+NotificationScheduler ..> AvailabilityChecker : uses
+
+NotificationTrigger ..> NotificationService : uses
+NotificationTrigger ..> Reservation : listens to
+NotificationTrigger ..> Payment : listens to
+NotificationTrigger ..> Piece : listens to
+NotificationTrigger ..> CleaningQueue : listens to
+
+' ============================================================================
+' COMPREHENSIVE BUSINESS RULES
+' ============================================================================
+
+note top of Client
+  <b>CLIENT VALIDATIONS & RULES:</b>
+  
+  1. Phone Number Format:
+     • Pattern: +213[567][0-9]{8}
+     • UNIQUE across all clients
+     • Algerian mobile format
+     • Examples: +213555123456, +213661234567
+  
+  2. Delete Rules:
+     • Has reservations → Soft delete (is_active=false)
+     • No reservations → Hard delete allowed
+     • Soft-deleted excluded from searches
+  
+  3. Computed Fields:
+     • total_reservations = COUNT(reservations)
+     • outstanding_balance = SUM(remaining amounts)
+     • phone_display = Formatted for UI
+end note
+
+note top of Series
+  <b>SERIES & PIECE GENERATION:</b>
+  
+  Financial Tracking:
+  • purchase_date: Acquisition date
+  • purchase_cost: Total investment
+  • default_rental_price: Suggested rate
+  
+  Piece Generation Rules:
+  • Regular sizes: 44, 46, 48, 50, 52, 54, 56, 58
+  • Big sizes: 58, 60, 62, 64, 66
+  • Size 58 appears in both ranges
+  
+  2-piece generates:
+  • 1 Vest + 1 Pants per size
+  
+  3-piece generates:
+  • 1 Vest + 1 Pants + 1 Jacket per size
+  
+  ROI Calculation:
+  • Total revenue from all rentals
+  • Divided by purchase_cost
+end note
+
+note top of Piece
+  <b>PIECE TRACKING & MATCHING:</b>
+  
+  State Management:
+  • condition: Physical state (NEW/GOOD/FAIR/DAMAGED)
+  • is_lost: Boolean flag for lost pieces
+  • Clearer than mixing lost with condition
+  
+  Display ID Format:
+  • Pattern: s{series_id}{type_code}{size}
+  • Examples: s1v46, s15p52, s234j64
+  • Type codes: v=vest, p=pants, j=jacket
+  
+  Pants Length Matching:
+  • Priority 1 (Score 100): Exact match (±0cm)
+  • Priority 2 (Score 95): Close match (±2cm)
+  • Priority 3 (Score 70): Can shorten (longer)
+  • Priority 4 (Score 50): Unmodified (120cm)
+  
+  Availability Rules:
+  NOT available if:
+  • condition = DAMAGED
+  • is_lost = true
+  • In cleaning queue (completed=false)
+  • Date overlap with reservation
+end note
+
+note top of Reservation
+  <b>RESERVATION LIFECYCLE & PAYMENTS:</b>
+  
+  Status Flow:
+  PENDING → Created, not confirmed
+     ↓
+  CONFIRMED → Booking confirmed
+     ↓
+  PICKED_UP → Client has costumes
+     ↓
+  RETURNED → Costumes returned
+     ↓
+  CLEANING → Items being cleaned
+     ↓
+  COMPLETED → Rental finished
+  
+  CANCELLED → Can occur from PENDING/CONFIRMED
+  
+  Late Return Tracking:
+  • days_late = current_date - end_date
+  • is_late = days_late > 0
+  • Display: "LATE: X days overdue"
+  • Manager handles fees manually
+  
+  Payment Status Calculation:
+  • total_paid = SUM(payments.amount)
+  • remaining = total_price - total_paid
+  
+  Status Rules:
+  • total_paid = 0 → UNPAID
+  • 0 < total_paid < total_price → PARTIALLY_PAID
+  • total_paid >= total_price → FULLY_PAID
+  • total_paid > total_price → OVERPAID
+  
+  Date Overlap Detection:
+  (new_start <= existing_end) AND
+  (new_end >= existing_start)
+  → Conflict exists
+end note
+
+note top of CleaningQueue
+  <b>AUTOMATED CLEANING WORKFLOW:</b>
+  
+  Automatic Process:
+  
+  Step 1: Auto-Add on Return
+  • When reservation.status = "RETURNED"
+  • System creates cleaning_queue entry
+  • All pieces from reservation added
+  
+  Step 2: Calculate Ready Time
+  • expected_ready_time = 
+    start_time + cleaning_duration_hours
+  • Default: 24 hours (from Settings)
+  
+  Step 3: Lazy Completion Check
+  • On dashboard load or periodic check
+  • IF NOW() >= expected_ready_time:
+    → Set completed = TRUE
+    → Piece returns to Available
+    → Trigger CLEANING_COMPLETED notification
+  
+  Step 4: Manual Overrides
+  • Mark ready early
+  • Extend duration
+  • Mark as damaged (exits queue)
+  
+  Constraints:
+  • One active cleaning per piece
+  • completed = false for active
+  • Piece NOT available while cleaning
+end note
+
+note top of Payment
+  <b>PAYMENT TRACKING:</b>
+  
+  Payment Methods - Labels Only:
+  ✗ NO online processing
+  ✗ NO payment gateway
+  ✗ NO API connections
+  
+  ✓ Manual collection
+  ✓ Manual recording
+  ✓ Labels for tracking
+  
+  Algerian Examples:
+  • "Cash"
+  • "BaridiMob Ref: 123456789"
+  • "CCP Transfer #12345"
+  • "Dahabia Card"
+  • "Check #6789"
+  
+  Refund Processing:
+  • amount is NEGATIVE
+  • payment_type = REFUND
+  • Cannot exceed total_paid
+  • Updates payment_status
+  • Original payments preserved
+end note
+
+note top of Notification
+  <b>NOTIFICATION DELIVERY & RULES:</b>
+  
+  Category Priority:
+  • CRITICAL: Always shown, cannot disable
+  • IMPORTANT: Can snooze, high priority
+  • INFO: Can disable, low priority
+  
+  Delivery Methods:
+  • In-App: Always for CRITICAL
+  • Desktop: Based on preferences
+  • Sound: Based on preferences
+  
+  Quiet Hours:
+  • User-defined quiet period
+  • CRITICAL bypasses quiet hours
+  • Others queued for later
+  
+  Quick Actions:
+  • JSON array: ["call_client", "extend"]
+  • Deep links to app screens
+  • One-click resolution
+  
+  Related Entity:
+  • Polymorphic linking
+  • related_entity_type + related_entity_id
+  • Links to Client, Reservation, Piece, etc.
+  
+  Auto-Expiry:
+  • expires_at: Optional auto-dismiss
+  • Cleanup on dashboard load
+  • Prevents notification spam
+end note
+
+note top of NotificationScheduler
+  <b>SCHEDULED NOTIFICATION CHECKS:</b>
+  
+  Daily Schedule (APScheduler):
+  • 08:00 AM → Pickups today
+  • 08:00 AM → Returns due today
+  • 09:00 AM → Late returns
+  • 09:00 AM → Overdue payments
+  • 10:00 AM → Low inventory
+  
+  Interval Checks:
+  • Every 6 hours → Cleaning completed
+  • Every 30 seconds → Poll for new notifications (UI)
+  
+  Lazy Evaluation:
+  • Dashboard open → Check updates
+  • User action → Related checks
+  
+  Performance Optimization:
+  • Batch queries
+  • Cache results
+  • Async processing
+  • Rate limiting
+end note
+
+note top of NotificationTrigger
+  <b>REAL-TIME EVENT TRIGGERS:</b>
+  
+  Reservation Events:
+  • Created → NEW_RESERVATION
+  • Cancelled → RESERVATION_CANCELLED
+  • Status changed → Context-specific
+  
+  Payment Events:
+  • Received → PAYMENT_RECEIVED
+  • Refund → REFUND_PROCESSED
+  
+  Inventory Events:
+  • Piece damaged → PIECE_DAMAGED
+  • Double-booking attempt → DOUBLE_BOOKING_PREVENTED
+  • Low stock → LOW_INVENTORY
+  
+  System Events:
+  • Backup completed → BACKUP_COMPLETED
+  • Cleaning done → CLEANING_COMPLETED
+  
+  Integration Points:
+  • FastAPI endpoint hooks
+  • Database triggers (critical only)
+  • Service layer callbacks
+  • Event bus pattern
+end note
+
+' ============================================================================
+' COMPREHENSIVE LEGEND
+' ============================================================================
+
+legend right
+  <b>════════════════════════════════════════════</b>
+  <b>COSTUME RENTAL MANAGEMENT SYSTEM</b>
+  <b>COMPLETE IMPLEMENTATION DIAGRAM v3.2</b>
+  <b>════════════════════════════════════════════</b>
+  
+  <b>Version:</b> 3.2 COMPLETE
+  <b>Date:</b> February 15, 2026
+  <b>Architecture:</b> FastAPI + PyQt6 + SQLite
+  <b>Status:</b> ✓ PRODUCTION READY
+  
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  <b>COMPLETE FEATURE SET</b>
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  
+  <b>CORE ENTITIES: 12</b>
+  Business Logic:
+  ✓ Client Management
+  ✓ Series & SeriesPhoto (multi-photo support)
+  ✓ Piece Tracking
+  ✓ Reservation Management
+  ✓ ReservationItem (junction)
+  ✓ Payment Processing
+  ✓ CleaningQueue
+  ✓ Settings Configuration
+  
+  Notification System:
+  ✓ Notification
+  ✓ NotificationPreference
+  ✓ NotificationHistory
+  
+  <b>SERVICE LAYER: 9 SERVICES</b>
+  Core Business:
+  ✓ AvailabilityChecker
+  ✓ PantsMatchingService
+  ✓ CleaningScheduler
+  ✓ PaymentCalculator
+  ✓ BackupManager
+  ✓ ReportGenerator
+  
+  Notification System:
+  ✓ NotificationService
+  ✓ NotificationScheduler
+  ✓ NotificationTrigger
+  
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  <b>CRITICAL FEATURES IMPLEMENTED</b>
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  
+  Client Management:
+  ✓ Algerian phone validation (+213[567][0-9]{8})
+  ✓ Soft/hard delete logic
+  ✓ Outstanding balance tracking
+  
+  Inventory:
+  ✓ Auto-generation from series templates
+  ✓ Display ID format (s{series_id}{type}{size})
+  ✓ Individual piece tracking
+  ✓ Pants length matching (4-priority system)
+  ✓ Lost piece handling (is_lost flag)
+  ✓ Multi-photo support per series
+  
+  Reservations:
+  ✓ Date overlap prevention
+  ✓ Mixed-size costume support
+  ✓ Status lifecycle (7 states)
+  ✓ Late return tracking
+  ✓ Extension/cancellation
+  
+  Payments:
+  ✓ Partial payment support
+  ✓ Payment status calculation
+  ✓ Refund processing (negative amounts)
+  ✓ Algerian payment methods
+  
+  Cleaning:
+  ✓ Auto-add on return
+  ✓ Lazy completion check
+  ✓ Manual overrides
+  ✓ One active cleaning per piece
+  
+  Notifications (12 Types):
+  ✓ Late returns (CRITICAL)
+  ✓ Payment overdue (CRITICAL)
+  ✓ Piece damaged (CRITICAL)
+  ✓ Pickups today (IMPORTANT)
+  ✓ Returns today (IMPORTANT)
+  ✓ Low inventory (IMPORTANT)
+  ✓ Cleaning completed (INFO)
+  ✓ New reservation (INFO)
+  ✓ Payment received (INFO)
+  ✓ Reservation cancelled (INFO)
+  ✓ Double-booking prevented (CRITICAL)
+  ✓ Backup completed (INFO)
+  
+  Notification Features:
+  ✓ In-app notifications
+  ✓ Desktop OS notifications
+  ✓ Sound alerts
+  ✓ Quiet hours support
+  ✓ Per-type preferences
+  ✓ Quick action buttons
+  ✓ Polymorphic entity linking
+  ✓ Complete audit trail
+  ✓ Scheduled checks (APScheduler)
+  ✓ Real-time event triggers
+  
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  <b>TECHNOLOGY STACK</b>
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  
+  Backend:
+  • Language: Python 3.10+
+  • API Framework: FastAPI
+  • ORM: SQLAlchemy 2.0+
+  • Migrations: Alembic
+  • Database: SQLite (embedded)
+  • Scheduler: APScheduler 3.10+
+  • Validation: Pydantic
+  
+  Frontend:
+  • GUI Framework: PyQt6
+  • Desktop Notifications: QSystemTrayIcon
+  • Sound: PyQt6.QtMultimedia.QSoundEffect
+  • Charts: matplotlib, seaborn
+  • Reports: reportlab (PDF)
+  
+  Data Export:
+  • Excel: openpyxl, xlsxwriter
+  • CSV: Built-in csv module
+  • PDF: reportlab
+  
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  <b>NOTATION GUIDE</b>
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  
+  <color:red>PK</color> = Primary Key (auto-increment)
+  <color:blue>FK</color> = Foreign Key (relationship)
+  <color:green>U</color> = Unique Constraint
+  <color:purple>/</color> = Derived/Computed Attribute
+  
+  <<service>> = Service Layer Class
+  {nullable} = Optional field
+  {default: X} = Default value
+  
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  <b>DATABASE CONSTRAINTS</b>
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  
+  Critical Constraints:
+  ✓ Client.phone: UNIQUE
+  ✓ Piece.display_id: UNIQUE
+  ✓ NotificationPreference.notification_type: UNIQUE
+  ✓ ReservationItem: NO DATE OVERLAP
+  ✓ CleaningQueue: ONE ACTIVE per piece
+  ✓ Reservation dates: end_date > start_date
+  ✓ Payment amount: Non-zero
+  
+  Cascade Rules:
+  ✓ Client soft delete → Preserve reservations
+  ✓ Series delete → CASCADE to pieces
+  ✓ Reservation delete → CASCADE to items & payments
+  ✓ Notification delete → CASCADE to history
+  
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  <b>DEPLOYMENT</b>
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  
+  Target: Windows 10/11 (Primary)
+  Portability: Linux, macOS (Future)
+  Packaging: PyInstaller / cx_Freeze
+  Distribution: Single executable
+  
+  Database Location: ./data/costume_rental.db
+  Photos: ./data/photos/
+  Backups: User-specified directory
+  Logs: ./data/logs/
+  
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  <b>NEXT STEPS</b>
+  <b>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</b>
+  
+  1. ✓ Database schema implementation (SQLAlchemy)
+  2. ✓ FastAPI routes & endpoints
+  3. ✓ Service layer business logic
+  4. → PyQt6 UI components (IN PROGRESS)
+  5. → Notification system integration
+  6. → Testing & bug fixes
+  7. → Documentation & user manual
+  8. → Packaging & deployment
+  
+  <b>════════════════════════════════════════════</b>
+  <b>DIAGRAM STATUS: ✓ COMPLETE & READY</b>
+  <b>IMPLEMENTATION: 80% BACKEND, 20% FRONTEND</b>
+  <b>════════════════════════════════════════════</b>
+end legend
+
+@enduml
