@@ -24,9 +24,7 @@ def main():
     logger.info("=" * 60)
     logger.info("Starting Costume Rental System")
     logger.info("=" * 60)
-    logger.info("=" * 60)
-    logger.info("Starting Costume Rental System")
-    logger.info("=" * 60)
+
     
     # Initialize database
     try:
@@ -36,13 +34,7 @@ def main():
     except Exception as e:
         logger.error(f"❌ Failed to initialize database: {e}")
         sys.exit(1)
-    try:
-        db_manager = DatabaseManager()
-        db_manager.initialize()
-        logger.info("✅ Database initialized successfully")
-    except Exception as e:
-        logger.error(f"❌ Failed to initialize database: {e}")
-        sys.exit(1)
+
     
     # Create Qt application
     app = QApplication(sys.argv)
@@ -110,24 +102,13 @@ def main():
         import traceback
         logger.error(traceback.format_exc())
         sys.exit(1)
-    try:
-        main_window = MainWindow()
-        main_window.show()
-        logger.info("✅ Main window displayed")
-        logger.info("🚀 Application is running...")
-    except Exception as e:
-        logger.error(f"❌ Failed to create main window: {e}")
-        import traceback
-        logger.error(traceback.format_exc())
-        sys.exit(1)
+
     
     # Run application
     exit_code = app.exec()
     logger.info(f"Application exited with code: {exit_code}")
     sys.exit(exit_code)
-    exit_code = app.exec()
-    logger.info(f"Application exited with code: {exit_code}")
-    sys.exit(exit_code)
+
 
 
 if __name__ == "__main__":
