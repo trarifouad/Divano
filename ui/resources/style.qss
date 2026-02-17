@@ -1,81 +1,56 @@
-/* Global Styles */
+/* ============================================
+   GLOBAL STYLES
+   ============================================ */
 * {
-    font-family: "Noto Sans", "Ubuntu", "Segoe UI", "Noto Color Emoji", "DejaVu Sans", sans-serif;
+    font-family: "Poppins", "Segoe UI", "Noto Color Emoji", "DejaVu Sans", sans-serif;
 }
 
-/* Sidebar Styles */
+QWidget {
+    color: #212529;
+    background-color: #ffffff;
+}
+
+QMainWindow {
+    background-color: #ffffff;
+}
+
+/* ============================================
+   SIDEBAR STYLES
+   ============================================ */
+
 Sidebar {
-    background: linear-gradient(180deg, #1a252f 0%, #1e2d3d 100%);
-    border-right: 2px solid #0f1f2e;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f8f9fa, stop:1 #e9ecef);
+    border-right: 2px solid #dee2e6;
 }
 
 /* Sidebar Header */
 #header_title {
-    color: #ffffff;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-}
-
-#header_subtitle {
-    color: #6c8fa3;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-}
-
-#separator_line {
-    background-color: #2a3f52;
-    margin: 0px;
-}
-
-/* User Section */
-#user_widget {
-    background: linear-gradient(135deg, rgba(52, 152, 219, 0.12) 0%, rgba(52, 152, 219, 0.05) 100%);
-    border-radius: 12px;
-    border: 1px solid rgba(52, 152, 219, 0.2);
-}
-
-#user_avatar {
-    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-    border-radius: 22px;
-    color: white;
-    font-weight: bold;
-    font-size: 18px;
-}
-
-#user_name {
-    color: #ffffff;
-    font-size: 17px;
-    font-weight: 600;
-}
-
-#user_role {
-    color: #6c8fa3;
-    font-size: 13px;
-    font-weight: 500;
+    color: #1C2C55;
+    font-size: 32px;
+    font-weight: 800;
+    background: transparent;
 }
 
 /* Navigation Section Labels */
 #nav_section_label {
-    color: #6c8fa3;
+    color: #6c757d;
     font-size: 12px;
     font-weight: 700;
     padding: 20px 20px 12px 20px;
-    letter-spacing: 1px;
     text-transform: uppercase;
+    background: transparent;
 }
 
 #system_section_label {
-    color: #6c8fa3;
+    color: #6c757d;
     font-size: 12px;
     font-weight: 700;
     padding: 12px 20px 12px 20px;
-    letter-spacing: 1px;
     text-transform: uppercase;
+    background: transparent;
 }
 
-/* NavButton Styles */
+/* NavButton Styles - Default (Inactive) */
 NavButton {
     background-color: transparent;
     border: none;
@@ -86,54 +61,58 @@ NavButton {
 }
 
 NavButton #nav_icon {
-    color: #8fa6b8;
+    color: #9F9F9F;
     font-size: 18px;
     background-color: transparent;
     font-weight: 600;
 }
 
 NavButton #nav_text {
-    color: #a8bace;
+    color: #9F9F9F;
     font-size: 16px;
     background-color: transparent;
     font-weight: 500;
 }
 
+/* Hover State */
 NavButton:hover {
-    background: linear-gradient(90deg, rgba(52, 152, 219, 0.15) 0%, rgba(52, 152, 219, 0.05) 100%);
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(36, 51, 80, 0.12), stop:1 rgba(36, 51, 80, 0.04));
     border-left: 4px solid transparent;
     border-radius: 8px;
 }
 
 NavButton:hover #nav_icon {
-    color: #3498db;
+    color: #212529;
+    font-weight: 700;
 }
 
 NavButton:hover #nav_text {
-    color: #ffffff;
+    color: #212529;
+    font-weight: 600;
 }
 
+/* Active/Checked State */
 NavButton:checked {
-    background: linear-gradient(90deg, rgba(52, 152, 219, 0.25) 0%, rgba(52, 152, 219, 0.08) 100%);
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(36, 51, 80, 0.18), stop:1 rgba(36, 51, 80, 0.06));
     border: none;
-    border-left: 4px solid #3498db;
+    border-left: 4px solid #243350;
     border-radius: 8px;
 }
 
 NavButton:checked #nav_icon {
-    color: #3498db;
+    color: #243350;
     font-weight: 700;
 }
 
 NavButton:checked #nav_text {
-    color: #ffffff;
+    color: #243350;
     font-weight: 600;
 }
 
 /* Logout Button */
 #logout_btn {
     background-color: transparent;
-    color: #e74c3c;
+    color: #dc3545;
     border: none;
     text-align: left;
     padding-left: 20px;
@@ -145,12 +124,123 @@ NavButton:checked #nav_text {
 }
 
 #logout_btn:hover {
-    background: linear-gradient(90deg, rgba(231, 76, 60, 0.2) 0%, rgba(231, 76, 60, 0.05) 100%);
-    color: #e74c3c;
-    border: 1px solid rgba(231, 76, 60, 0.3);
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(220, 53, 69, 0.15), stop:1 rgba(220, 53, 69, 0.04));
+    color: #c82333;
+    border: 1px solid rgba(220, 53, 69, 0.25);
 }
 
 #logout_btn:pressed {
-    background-color: rgba(192, 57, 43, 0.2);
-    color: #c0392b;
+    background-color: rgba(220, 53, 69, 0.15);
+    color: #bd2130;
+}
+
+/* ============================================
+   TOP BAR STYLES
+   ============================================ */
+
+#top_bar {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #e9ecef;
+}
+
+TopBar {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #e9ecef;
+}
+
+/* Page Title */
+#page_title {
+    color: #1C2C55;
+    font-size: 24px;
+    font-weight: 700;
+    background: transparent;
+}
+
+/* Search Container */
+#search_container {
+    background-color: #f8f9fa;
+    border: 2px solid #cdcdcd;
+    border-radius: 10px;
+    min-height: 45px;
+}
+
+#search_icon {
+    background: transparent;
+    padding: 0px;
+}
+
+#search_input {
+    background-color: transparent;
+    border: none;
+    color: #212529;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#search_input:focus {
+    background-color: transparent;
+    border: none;
+    outline: none;
+}
+
+/* Icon Buttons (Globe, Notifications) */
+#icon_button {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+#icon_button:hover {
+    background-color: #f8f9fa;
+}
+
+#icon_button:pressed {
+    background-color: #e9ecef;
+}
+
+/* User Profile Container */
+#profile_container {
+    background-color: transparent;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 4px;
+}
+
+#profile_container:hover {
+    background-color: #f8f9fa;
+}
+
+#user_name {
+    color: #1C2C55;
+    font-size: 14px;
+    font-weight: 600;
+    background: transparent;
+}
+
+#user_role {
+    color: #6c757d;
+    font-size: 12px;
+    font-weight: 500;
+    background: transparent;
+}
+
+#profile_picture {
+    border-radius: 20px;
+    border: 2px solid #e9ecef;
+    background: transparent;
+}
+
+/* ============================================
+   CONTENT AREA
+   ============================================ */
+
+QStackedWidget {
+    background-color: #f5f5f5;
+}
+
+/* Force light mode on all labels */
+QLabel {
+    color: #212529;
+    background: transparent;
 }
