@@ -53,7 +53,7 @@ class TopBar(QWidget):
         search_icon = QLabel()
         search_icon.setObjectName("search_icon")
         if QTAWESOME_AVAILABLE:
-            icon = qta.icon('fa5s.search', color='#6c757d')
+            icon = qta.icon('fa5s.search', color="#0e3c63")
             pixmap = icon.pixmap(16, 16)
             search_icon.setPixmap(pixmap)
         else:
@@ -80,28 +80,41 @@ class TopBar(QWidget):
         self.settings_btn.setObjectName("icon_button")
         self.settings_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.settings_btn.setFixedSize(40, 40)
+
         if QTAWESOME_AVAILABLE:
             icon = qta.icon('fa5s.globe', color='#495057')
             self.settings_btn.setIcon(icon)
             self.settings_btn.setIconSize(self.settings_btn.size() * 0.5)
         else:
             self.settings_btn.setText("🌐")
+
         self.settings_btn.clicked.connect(self.settings_clicked.emit)
-        main_layout.addWidget(self.settings_btn)
-        
+
         # Notification Icon
         self.notification_btn = QPushButton()
         self.notification_btn.setObjectName("icon_button")
         self.notification_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.notification_btn.setFixedSize(40, 40)
+
         if QTAWESOME_AVAILABLE:
             icon = qta.icon('fa5s.bell', color='#495057')
             self.notification_btn.setIcon(icon)
             self.notification_btn.setIconSize(self.notification_btn.size() * 0.5)
         else:
             self.notification_btn.setText("🔔")
+
         self.notification_btn.clicked.connect(self.notification_clicked.emit)
-        main_layout.addWidget(self.notification_btn)
+
+        # 🔥 ICON CONTAINER (NEW)
+        self.icon_container = QWidget()
+        icon_layout = QHBoxLayout(self.icon_container)
+        icon_layout.setContentsMargins(0, 0, 0, 0)
+        icon_layout.setSpacing(6)  # 👈 Adjust this value (try 4–8)
+
+        icon_layout.addWidget(self.settings_btn)
+        icon_layout.addWidget(self.notification_btn)
+
+        main_layout.addWidget(self.icon_container)
         
         # User Profile Section
         self.profile_container = QWidget()
