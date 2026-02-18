@@ -6,7 +6,7 @@
 !define DERIVED <size:12><color:purple><b>/</b></color></size>
 
 title Costume Rental Management System - Complete Class Diagram\nVersion 3.2 - Full Implementation Ready
-subtitle Comprehensive system with all entities, services, and notification capabilities
+
 
 ' ============================================================================
 ' ENUMERATIONS - CORE SYSTEM
