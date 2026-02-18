@@ -127,4 +127,8 @@ class MainWindow(QMainWindow):
         print("👤 Profile clicked")
 
     def handle_logout(self):
+        """Handle logout"""
         print("🚪 Logout clicked")
+        # TODO: Add confirmation dialog
+        # TODO: Close database connections
+        # TODO: Return to login screeN

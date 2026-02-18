@@ -1,131 +1,67 @@
 """
 Application Constants
-Size ranges, colors, statuses, and other fixed values
+Tailles, couleurs, et autres valeurs fixes du système
+Basé sur le diagramme Class.puml v3.0
 """
 
-# Piece Statuses
-STATUS_AVAILABLE = "available"
-STATUS_RESERVED = "reserved"
-STATUS_RENTED = "rented"
-STATUS_CLEANING = "cleaning"
-STATUS_MAINTENANCE = "maintenance"
-STATUS_RETIRED = "retired"
+# ──────────────────────────────────────────────
+#  SIZES (Tailles de costume)
+# ──────────────────────────────────────────────
 
-PIECE_STATUSES = [
-    STATUS_AVAILABLE,
-    STATUS_RESERVED,
-    STATUS_RENTED,
-    STATUS_CLEANING,
-    STATUS_MAINTENANCE,
-    STATUS_RETIRED,
-]
+# Gamme complète : 44 à 66 par pas de 2
+ALL_SIZES = list(range(44, 68, 2))  # [44, 46, 48, ..., 66]
 
-# Reservation Statuses
-RESERVATION_PENDING = "pending"
-RESERVATION_CONFIRMED = "confirmed"
-RESERVATION_ACTIVE = "active"
-RESERVATION_COMPLETED = "completed"
-RESERVATION_CANCELLED = "cancelled"
+# Tailles régulières : 44-58
+REGULAR_SIZES = list(range(44, 60, 2))  # [44, 46, 48, ..., 58]
 
-RESERVATION_STATUSES = [
-    RESERVATION_PENDING,
-    RESERVATION_CONFIRMED,
-    RESERVATION_ACTIVE,
-    RESERVATION_COMPLETED,
-    RESERVATION_CANCELLED,
-]
+# Grandes tailles : 58-66 (58 apparaît dans les deux)
+BIG_SIZES = list(range(58, 68, 2))  # [58, 60, 62, 64, 66]
 
-# Payment Statuses
-PAYMENT_PENDING = "pending"
-PAYMENT_PARTIAL = "partial"
-PAYMENT_PAID = "paid"
-PAYMENT_REFUNDED = "refunded"
+# ──────────────────────────────────────────────
+#  PANTS LENGTH (Longueur de pantalon)
+# ──────────────────────────────────────────────
 
-PAYMENT_STATUSES = [
-    PAYMENT_PENDING,
-    PAYMENT_PARTIAL,
-    PAYMENT_PAID,
-    PAYMENT_REFUNDED,
-]
+PANTS_LENGTH_MIN_CM = 88
+PANTS_LENGTH_MAX_CM = 120
+PANTS_LENGTH_DEFAULT_CM = 120  # Pantalon neuf, non modifié
 
-# Payment Methods
-PAYMENT_CASH = "cash"
-PAYMENT_CARD = "card"
-PAYMENT_TRANSFER = "transfer"
-PAYMENT_CHECK = "check"
+# Matching priorities (scores)
+MATCH_SCORE_EXACT = 100  # Priority 1: Longueur exacte
+MATCH_SCORE_CLOSE = 95  # Priority 2: |diff| <= 2cm
+MATCH_SCORE_CAN_SHORTEN = 70  # Priority 3: current > requested
+MATCH_SCORE_UNMODIFIED = 50  # Priority 4: current == 120cm (neuf)
+MATCH_CLOSE_THRESHOLD_CM = 2  # Seuil pour "close match"
 
-PAYMENT_METHODS = [
-    PAYMENT_CASH,
-    PAYMENT_CARD,
-    PAYMENT_TRANSFER,
-    PAYMENT_CHECK,
-]
+# ──────────────────────────────────────────────
+#  PHONE VALIDATION (Algérie)
+# ──────────────────────────────────────────────
 
-# Size Ranges
-SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"]
-
-# Age Categories
-AGE_BABY = "baby"
-AGE_CHILD = "child"
-AGE_TEEN = "teen"
-AGE_ADULT = "adult"
-
-AGE_CATEGORIES = [
-    AGE_BABY,
-    AGE_CHILD,
-    AGE_TEEN,
-    AGE_ADULT,
-]
-
-# Common Colors
-COLORS = [
-    "Black",
-    "White",
-    "Red",
-    "Blue",
-    "Green",
-    "Yellow",
-    "Orange",
-    "Purple",
-    "Pink",
-    "Brown",
-    "Gray",
-    "Beige",
-    "Navy",
-    "Maroon",
-    "Gold",
-    "Silver",
-    "Multicolor",
-]
-
-# Costume Types
-COSTUME_TYPES = [
-    "Traditional",
-    "Modern",
-    "Fantasy",
-    "Historical",
-    "Superhero",
-    "Animal",
-    "Profession",
-    "Cultural",
-    "Seasonal",
-    "Other",
-]
-
-# Cleaning Types
-CLEANING_STANDARD = "standard"
-CLEANING_DEEP = "deep"
-CLEANING_EXPRESS = "express"
-
-CLEANING_TYPES = [
-    CLEANING_STANDARD,
-    CLEANING_DEEP,
-    CLEANING_EXPRESS,
-]
-
-# Phone Prefix (Algeria)
 PHONE_PREFIX = "+213"
+PHONE_PATTERN = r"^\+213[567]\d{8}$"
+PHONE_DISPLAY_FORMAT = "+213 {0} {1} {2} {3} {4}"
 
-# Currency
-CURRENCY_SYMBOL = "DA"  # Algerian Dinar
+# ──────────────────────────────────────────────
+#  CURRENCY
+# ──────────────────────────────────────────────
+
+CURRENCY_SYMBOL = "DA"
 CURRENCY_CODE = "DZD"
+
+# ──────────────────────────────────────────────
+#  PHOTO
+# ──────────────────────────────────────────────
+
+SUPPORTED_PHOTO_FORMATS = ["jpg", "jpeg", "png", "webp", "gif"]
+PHOTO_PATH_PATTERN = "data/photos/series_{series_id}_photo.{ext}"
+
+# ──────────────────────────────────────────────
+#  CLEANING
+# ──────────────────────────────────────────────
+
+DEFAULT_CLEANING_DURATION_HOURS = 24
+
+# ──────────────────────────────────────────────
+#  BACKUP
+# ──────────────────────────────────────────────
+
+BACKUP_NAME_PATTERN = "costume_rental_backup_{timestamp}.zip"
