@@ -23,18 +23,38 @@ The application follows a clean architecture pattern with clear separation of co
 
 ## Installation
 
+### Quick Setup (Recommended)
+
+Use the setup script to automatically configure your development environment:
+
+**On Linux/Mac:**
+```bash
+./setup_dev.sh
+```
+
+**On Windows:**
+```bash
+setup_dev.bat
+```
+
+### Manual Setup
+
 1. Clone the repository
-2. Create a virtual environment:
+2. Configure git to handle divergent branches (prevents pull errors):
+   ```bash
+   git config pull.rebase false
+   ```
+3. Create a virtual environment:
    ```bash
    python -m venv venv
    source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```
-3. Install dependencies:
+4. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
-4. Copy `.env.example` to `.env` and configure settings
-5. Run the application:
+5. Copy `.env.example` to `.env` and configure settings
+6. Run the application:
    ```bash
    python main.py
    ```
@@ -44,6 +64,10 @@ The application follows a clean architecture pattern with clear separation of co
 See `VISUAL_STRUCTURE.txt` for detailed project organization.
 
 ## Development
+
+### Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on contributing to the project.
 
 ### Running Tests
 ```bash
