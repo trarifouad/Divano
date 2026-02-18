@@ -17,8 +17,12 @@ if not exist "venv" (
 
 REM Activate virtual environment and install dependencies
 echo Installing dependencies...
-call venv\Scripts\activate.bat
-pip install -r requirements.txt
+if exist "requirements.txt" (
+    call venv\Scripts\activate.bat
+    pip install -r requirements.txt
+) else (
+    echo Warning: requirements.txt not found. Skipping dependency installation.
+)
 
 REM Check for .env file
 if not exist ".env" (

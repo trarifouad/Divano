@@ -1,5 +1,6 @@
 #!/bin/bash
 # Development environment setup script for Divano
+set -e
 
 echo "Setting up development environment for Divano..."
 
@@ -17,8 +18,12 @@ fi
 
 # Activate virtual environment and install dependencies
 echo "Installing dependencies..."
-source venv/bin/activate
-pip install -r requirements.txt
+if [ -f "requirements.txt" ]; then
+    source venv/bin/activate
+    pip install -r requirements.txt
+else
+    echo "Warning: requirements.txt not found. Skipping dependency installation."
+fi
 
 # Check for .env file
 if [ ! -f ".env" ]; then
