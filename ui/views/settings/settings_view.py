@@ -23,7 +23,7 @@ class SettingsView(QWidget):
         self._build_ui()
 
     def _build_ui(self):
-        self.setStyleSheet("background-color: #f5f5f5;")
+        self.setStyleSheet("background-color: #f5f7fa;")
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 

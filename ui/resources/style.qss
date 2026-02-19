@@ -5,12 +5,8 @@
     font-family: "Poppins", "Segoe UI", "Noto Color Emoji", "DejaVu Sans", sans-serif;
 }
 
-QWidget {
-    color: #212529;
-    background-color: #ffffff;
-}
-
 QMainWindow {
+    color: #212529;
     background-color: #ffffff;
 }
 
@@ -234,7 +230,7 @@ TopBar {
    ============================================ */
 
 QStackedWidget {
-    background-color: #f5f5f5;
+    background-color: #f5f7fa;
 }
 
 /* Force light mode on all labels */
@@ -248,15 +244,7 @@ QLabel {
    ============================================ */
 
 #view_content {
-    background-color: #f5f5f5;
-}
-
-/* ============================================
-   VIEW CONTENT AREA
-   ============================================ */
-
-#view_content {
-    background-color: #f5f5f5;
+    background-color: #f5f7fa;
 }
 
 /* ============================================
@@ -302,7 +290,8 @@ QLabel {
    TABLE
    ============================================ */
 
-#table_frame {
+#table_frame,
+#data_table {
     background-color: #ffffff;
     border: 1px solid #dee2e6;
     border-radius: 10px;
@@ -359,115 +348,6 @@ QLabel {
     font-size: 13px;
     color: #6c757d;
     background: transparent;
-}
-
-/* ============================================
-   BUTTONS
-   ============================================ */
-
-#primary_btn {
-    background-color: #1C2C55;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 0 20px;
-}
-
-#primary_btn:hover {
-    background-color: #243350;
-}
-
-#primary_btn:pressed {
-    background-color: #141f3d;
-}
-
-#secondary_btn {
-    background-color: transparent;
-    color: #1C2C55;
-    border: 1px solid #1C2C55;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 0 20px;
-}
-
-#secondary_btn:hover {
-    background-color: rgba(28, 44, 85, 0.08);
-}
-
-#tab_btn {
-    background-color: transparent;
-    color: #6c757d;
-    border: none;
-    border-bottom: 3px solid transparent;
-    border-radius: 0px;
-    font-size: 14px;
-    font-weight: 500;
-    padding: 0 20px;
-    min-width: 80px;
-}
-
-#tab_btn:checked {
-    color: #1C2C55;
-    border-bottom: 3px solid #1C2C55;
-    font-weight: 700;
-}
-
-#tab_btn:hover:!checked {
-    color: #343a40;
-    background-color: #f8f9fa;
-}
-
-#filter_tab_btn {
-    background-color: #ffffff;
-    color: #6c757d;
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
-    font-size: 13px;
-    padding: 0 12px;
-    margin: 0 2px;
-}
-
-#filter_tab_btn:checked {
-    background-color: #1C2C55;
-    color: #ffffff;
-    border-color: #1C2C55;
-}
-
-#filter_tab_btn:hover:!checked {
-    background-color: #f8f9fa;
-    color: #343a40;
-}
-
-#quick_action_btn {
-    background-color: #ffffff;
-    color: #1C2C55;
-    border: 2px solid #dee2e6;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    max-width: 220px;
-}
-
-#quick_action_btn:hover {
-    background-color: #f8f9fa;
-    border-color: #1C2C55;
-}
-
-#pagination_btn {
-    background-color: #ffffff;
-    color: #495057;
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
-    font-size: 13px;
-}
-
-#pagination_btn:hover {
-    background-color: #f8f9fa;
-    color: #1C2C55;
-    border-color: #1C2C55;
 }
 
 /* ============================================
@@ -581,7 +461,7 @@ QLabel {
 }
 
 #settings_content_panel {
-    background-color: #f5f5f5;
+    background-color: #f5f7fa;
 }
 
 #settings_section {

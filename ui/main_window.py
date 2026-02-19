@@ -9,12 +9,15 @@ from ui.widgets.top_bar import TopBar
 # === VIEW IMPORTS ===
 from ui.views.dashboard_view import DashboardView
 from ui.views.clients.client_list_view import ClientListView
-from ui.views.inventory.series_list_view import SeriesListView
+from ui.views.inventory.inventory_view import InventoryView
 from ui.views.reservations.reservation_list_view import ReservationListView
 from ui.views.payments.payment_list_view import PaymentListView
 from ui.views.cleaning.cleaning_queue_view import CleaningQueueView
 from ui.views.reports.reports_dashboard import ReportsDashboard
 from ui.views.settings.settings_view import SettingsView
+
+# Single source of truth for the top bar height
+TOP_BAR_HEIGHT = 64
 
 
 class MainWindow(QMainWindow):
@@ -36,7 +39,6 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.sidebar)
 
         # === CONTENT STACK ===
-        # Styled by QSS: QStackedWidget { background-color: #f5f5f5; }
         self.content_stack = QStackedWidget()
         main_layout.addWidget(self.content_stack, stretch=1)
 
@@ -49,7 +51,7 @@ class MainWindow(QMainWindow):
         view_configs = {
             "dashboard":    ("Dashboard",    None,                       DashboardView),
             "clients":      ("Clients",      "Search clients...",        ClientListView),
-            "inventory":    ("Inventory",    "Search inventory...",      SeriesListView),
+            "inventory":    ("Inventory",    "Search inventory...",      InventoryView),
             "reservations": ("Reservations", "Search reservations...",   ReservationListView),
             "payments":     ("Payments",     "Search payments...",       PaymentListView),
             "cleaning":     ("Cleaning",     "Search cleaning tasks...", CleaningQueueView),
@@ -66,19 +68,15 @@ class MainWindow(QMainWindow):
         self.content_stack.setCurrentWidget(self.views["dashboard"])
 
     def _wrap_with_topbar(self, title, search_placeholder, content_widget):
-        """Wrap a content widget with a TopBar.
-
-        Page background is transparent — QStackedWidget #f5f5f5 from QSS shows through.
-        TopBar white background is set via QSS TopBar / #top_bar selectors.
-        """
+        """Wrap a content widget with a TopBar."""
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # === TOP BAR — fixed height, styled by QSS ===
+        # === TOP BAR ===
         top_bar = TopBar(page)
-        top_bar.setFixedHeight(64)
+        top_bar.setFixedHeight(TOP_BAR_HEIGHT)
         top_bar.set_title(title)
         top_bar.set_user_name("Youness Kabour")   # TODO: pull from user session
         top_bar.set_user_role("Admin")            # TODO: pull from user session
@@ -89,33 +87,41 @@ class MainWindow(QMainWindow):
         else:
             top_bar.hide_search()
 
-        top_bar.search_changed.connect(lambda text: self.on_search(title, text))
+        top_bar.search_changed.connect(
+            lambda text, w=content_widget: self._propagate_search(w, text)
+        )
         top_bar.notification_clicked.connect(self.on_notification_clicked)
         top_bar.settings_clicked.connect(self.on_settings_clicked)
         top_bar.profile_clicked.connect(self.on_profile_clicked)
 
         layout.addWidget(top_bar)
 
-        # === CONTENT — fills remaining space, styled by QSS ===
+        # === CONTENT ===
         layout.addWidget(content_widget, stretch=1)
 
         return page
 
-    # ──────────────────────────────────────────────
+    # ──────────────────────────────────────────────────────────
+    # Search propagation
+    # ──────────────────────────────────────────────────────────
+
+    def _propagate_search(self, content_widget, text: str):
+        """Forward search text to the active view if it supports it."""
+        if hasattr(content_widget, "filter_by_text"):
+            content_widget.filter_by_text(text)
+
+    # ──────────────────────────────────────────────────────────
     # Navigation
-    # ──────────────────────────────────────────────
+    # ──────────────────────────────────────────────────────────
 
     def switch_view(self, view_name):
         if view_name in self.views:
             self.content_stack.setCurrentWidget(self.views[view_name])
             print(f"🔄 Switched to: {view_name}")
 
-    # ──────────────────────────────────────────────
+    # ──────────────────────────────────────────────────────────
     # TopBar signal handlers
-    # ──────────────────────────────────────────────
-
-    def on_search(self, view_name, text):
-        print(f"🔍 Search in {view_name}: {text}")
+    # ──────────────────────────────────────────────────────────
 
     def on_notification_clicked(self):
         print("🔔 Notifications clicked")
