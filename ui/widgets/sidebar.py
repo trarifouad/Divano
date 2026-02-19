@@ -52,6 +52,7 @@ class Sidebar(QWidget):
             ("reservations", "Reservations", "fa5s.calendar-check"),
             ("clients", "Clients", "fa5s.users"),
             ("payments", "Payments", "fa5s.credit-card"),
+            ("cleaning", "Cleaning", "fa5s.broom"),
         ]
         
         for view_name, display_name, icon in nav_items:
