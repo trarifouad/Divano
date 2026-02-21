@@ -35,15 +35,7 @@ class _CategoryTab(QPushButton):
         self._count = count
         self._update_text()
         self.setFixedHeight(36)
-        self.setStyleSheet("""
-            QPushButton {
-                background: transparent; color: #6C757D;
-                border: none; border-bottom: 3px solid transparent;
-                border-radius: 0px; font-size: 13px; font-weight: 500; padding: 0 16px;
-            }
-            QPushButton:checked { color: #1C2C55; border-bottom: 3px solid #1C2C55; font-weight: 700; }
-            QPushButton:hover:!checked { color: #343A40; background: #F8F9FA; }
-        """)
+        # Styled via style.qss _CategoryTab selector
 
     def _update_text(self):
         self.setText(f"  {self._label}  {self._count}")
@@ -57,19 +49,19 @@ class _CategoryTab(QPushButton):
 # ── Main View ──────────────────────────────────────────────────────────────
 
 class InventoryView(QWidget):
-    add_costume_series  = pyqtSignal()
-    add_chemise         = pyqtSignal()
-    add_chaussure       = pyqtSignal()
-    add_accessoire      = pyqtSignal()
+    # Signals emitted for external coordination (e.g. MainWindow routing)
     open_series_details = pyqtSignal(str)
     edit_series         = pyqtSignal(str)
     delete_series       = pyqtSignal(str)
+    # add_costume_series / add_chemise / add_chaussure / add_accessoire removed:
+    # the view opens form dialogs directly instead of delegating via signals.
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("view_content")
         self._active_tab = "all"
         self._search_text = ""
+        self._last_header_key = None   # track which tab last set the header
         self._build_ui()
         self._load_sample_data()
 
@@ -88,13 +80,12 @@ class InventoryView(QWidget):
         root.addWidget(self._table, 1)
 
     def _build_header(self):
-        w = QWidget(); w.setStyleSheet("background: transparent;")
+        w = QWidget()
         lay = QHBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(12)
         title = QLabel("Inventory")
         title.setObjectName("view_title")
         title.setFont(QFont("Segoe UI", 20, QFont.Weight.Bold))
-        title.setStyleSheet("color: #212529;")
         lay.addWidget(title); lay.addStretch()
         self._add_btn = Btn("Add New", "fa5s.plus", "primary", size=40)
         self._add_btn.clicked.connect(self._show_add_menu)
@@ -102,7 +93,7 @@ class InventoryView(QWidget):
         return w
 
     def _build_tab_bar(self):
-        w = QWidget(); w.setStyleSheet("background: transparent;")
+        w = QWidget()
         lay = QHBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(0)
         self._tab_group = QButtonGroup(self)
@@ -126,9 +117,9 @@ class InventoryView(QWidget):
 
     def _build_divider(self):
         line = QFrame()
+        line.setObjectName("inventory_divider")
         line.setFrameShape(QFrame.Shape.HLine)
         line.setFixedHeight(1)
-        line.setStyleSheet("background: #DEE2E6; border: none;")
         return line
 
     def _build_stats_bar(self):
@@ -143,17 +134,8 @@ class InventoryView(QWidget):
 
     def _show_add_menu(self):
         menu = QMenu(self)
-        menu.setStyleSheet("""
-            QMenu {
-                background: white; border: 1px solid #DEE2E6;
-                border-radius: 8px; padding: 4px;
-            }
-            QMenu::item {
-                padding: 10px 20px; font-size: 13px;
-                color: #212529; border-radius: 4px;
-            }
-            QMenu::item:selected { background: #EEF2FF; color: #1C2C55; }
-        """)
+        # QMenu styled via style.qss #inventory_add_menu selector
+        menu.setObjectName("inventory_add_menu")
         menu.addAction(qta.icon("fa5s.tshirt"),      "Costume Series",
                        self._open_series_form)
         menu.addAction(qta.icon("fa5s.tshirt"),      "Chemise",
@@ -188,27 +170,34 @@ class InventoryView(QWidget):
 
     # ── Save handlers — append to local data + refresh ─────────
 
+    def _next_id(self, prefix: str, items: list) -> str:
+        """Generate a unique ID that won't collide even after deletions."""
+        existing = {i["id"] for i in items}
+        n = len(items) + 1
+        while f"{prefix}{n}" in existing:
+            n += 1
+        return f"{prefix}{n}"
+
     def _on_series_saved(self, data: dict):
         # TODO: send to backend API, get real ID back
-        new_id = f"s{len(self._costumes) + 1}"
         sizes_str = "→".join(str(s) for s in data["sizes"][:1] + data["sizes"][-1:]) \
                     if len(data["sizes"]) > 1 else str(data["sizes"][0])
+        pieces_per_size = 2 if data["costume_type"] == "2-piece" else 3
         self._costumes.append({
-            "id":        new_id,
+            "id":        self._next_id("s", self._costumes),
             "name":      data["series_name"],
             "type":      data["costume_type"],
             "color":     data["color"],
             "sizes":     sizes_str,
-            "total":     len(data["sizes"]) * (2 if data["costume_type"] == "2-piece" else 3),
-            "available": len(data["sizes"]) * (2 if data["costume_type"] == "2-piece" else 3),
+            "total":     len(data["sizes"]) * pieces_per_size,
+            "available": len(data["sizes"]) * pieces_per_size,
         })
         self.refresh()
 
     def _on_chemise_saved(self, data: dict):
-        new_id = f"ch{len(self._chemises) + 1}"
         total = sum(data["sizes"].values())
         self._chemises.append({
-            "id":        new_id,
+            "id":        self._next_id("ch", self._chemises),
             "name":      data["name"],
             "color":     data["color"],
             "sizes":     " ".join(data["sizes"].keys()),
@@ -218,10 +207,9 @@ class InventoryView(QWidget):
         self.refresh()
 
     def _on_chaussure_saved(self, data: dict):
-        new_id = f"sh{len(self._chaussures) + 1}"
         total = sum(data["sizes"].values())
         self._chaussures.append({
-            "id":        new_id,
+            "id":        self._next_id("sh", self._chaussures),
             "name":      data["name"],
             "color":     data["color"],
             "sizes":     " ".join(str(s) for s in data["sizes"].keys()),
@@ -231,9 +219,8 @@ class InventoryView(QWidget):
         self.refresh()
 
     def _on_accessoire_saved(self, data: dict):
-        new_id = f"ac{len(self._accessoires) + 1}"
         self._accessoires.append({
-            "id":        new_id,
+            "id":        self._next_id("ac", self._accessoires),
             "type":      data["type"],
             "color":     data["color"],
             "total":     data["quantity"],
@@ -316,6 +303,13 @@ class InventoryView(QWidget):
         elif tab == "chaussures":  self._render_chaussures()
         elif tab == "accessoires": self._render_accessoires()
 
+    def _set_header_if_changed(self, key: str, columns: list):
+        """Only rebuild the table header when the active tab actually changes.
+        This avoids tearing down and recreating the header on every search keystroke."""
+        if self._last_header_key != key:
+            self._table.set_header(columns)
+            self._last_header_key = key
+
     def _filter(self, items, *keys):
         if not self._search_text:
             return items
@@ -330,7 +324,7 @@ class InventoryView(QWidget):
         return actions
 
     def _render_all(self):
-        self._table.set_header([
+        self._set_header_if_changed("all", [
             ("ID", 1), ("Name / Type", 3), ("Category", 2),
             ("Total", 1), ("Available", 2), ("Actions", 2),
         ])
@@ -357,7 +351,7 @@ class InventoryView(QWidget):
             ])
 
     def _render_costumes(self):
-        self._table.set_header([
+        self._set_header_if_changed("costumes", [
             ("ID", 1), ("Series Name", 3), ("Type", 2), ("Color", 2),
             ("Sizes", 2), ("Total", 1), ("Available", 2), ("Actions", 2),
         ])
@@ -374,7 +368,7 @@ class InventoryView(QWidget):
             ])
 
     def _render_chemises(self):
-        self._table.set_header([
+        self._set_header_if_changed("chemises", [
             ("ID", 1), ("Name", 3), ("Color", 2), ("Sizes", 3),
             ("Total", 1), ("Available", 2), ("Actions", 2),
         ])
@@ -391,7 +385,7 @@ class InventoryView(QWidget):
             ])
 
     def _render_chaussures(self):
-        self._table.set_header([
+        self._set_header_if_changed("chaussures", [
             ("ID", 1), ("Name", 3), ("Color", 2), ("Pointures", 3),
             ("Total", 1), ("Available", 2), ("Actions", 2),
         ])
@@ -408,7 +402,7 @@ class InventoryView(QWidget):
             ])
 
     def _render_accessoires(self):
-        self._table.set_header([
+        self._set_header_if_changed("accessoires", [
             ("ID", 1), ("Type", 2), ("Color", 2),
             ("Total", 1), ("Available", 2), ("Actions", 2),
         ])

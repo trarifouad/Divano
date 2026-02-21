@@ -135,12 +135,7 @@ NavButton:checked #nav_text {
    ============================================ */
 
 #top_bar {
-    background-color: #ffffff !important;
-    border-bottom: 1px solid #e9ecef;
-}
-
-TopBar {
-    background-color: #ffffff !important;
+    background-color: #ffffff;
     border-bottom: 1px solid #e9ecef;
 }
 
@@ -176,7 +171,7 @@ TopBar {
 #search_input:focus {
     background-color: transparent;
     border: none;
-    outline: none;
+    /* outline: none — not a Qt QSS property, has no effect */
 }
 
 /* Icon Buttons (Globe, Notifications) */
@@ -188,11 +183,11 @@ TopBar {
 }
 
 #icon_button:hover {
-    background-color: #147de6;
+    background-color: rgba(31, 71, 136, 0.10);
 }
 
 #icon_button:pressed {
-    background-color: #2a83dd;
+    background-color: rgba(31, 71, 136, 0.20);
 }
 
 /* User Profile Container */
@@ -308,17 +303,46 @@ QLabel {
     font-size: 12px;
     font-weight: 700;
     color: #6c757d;
-    text-transform: uppercase;
+    /* text-transform: uppercase — not supported in Qt QSS; applied in Python via .upper() */
+    /* letter-spacing — not supported in Qt QSS */
     background: transparent;
 }
 
+/* NOTE: TableRow inline stylesheet has been removed — these QSS rules now apply correctly */
 #table_row {
     background-color: #ffffff;
     border-bottom: 1px solid #f1f3f5;
 }
 
 #table_row:hover {
-    background-color: #f8f9fa;
+    background-color: #F8FAFD;
+}
+
+/* DataTable scrollbar */
+QScrollArea {
+    background: transparent;
+    border: none;
+}
+
+QScrollBar:vertical {
+    background: #F8F9FA;
+    width: 6px;
+    border-radius: 3px;
+}
+
+QScrollBar::handle:vertical {
+    background: #DEE2E6;
+    border-radius: 3px;
+    min-height: 30px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #ADB5BD;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
 }
 
 #table_cell {
@@ -482,4 +506,368 @@ QLabel {
     background-color: #f8f9fa;
     border: 1px solid #dee2e6;
     border-radius: 6px;
+}
+/* ============================================
+   INVENTORY VIEW
+   ============================================ */
+
+/* Category tab bar buttons */
+_CategoryTab {
+    background: transparent;
+    color: #6C757D;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0px;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 16px;
+}
+
+_CategoryTab:checked {
+    color: #1C2C55;
+    border-bottom: 3px solid #1C2C55;
+    font-weight: 700;
+}
+
+_CategoryTab:hover:!checked {
+    color: #343A40;
+    background: #F8F9FA;
+}
+
+/* Add New dropdown menu */
+#inventory_add_menu {
+    background: white;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+#inventory_add_menu::item {
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #212529;
+    border-radius: 4px;
+}
+
+#inventory_add_menu::item:selected {
+    background: #EEF2FF;
+    color: #1C2C55;
+}
+
+/* ============================================
+   EMPTY STATE
+   ============================================ */
+
+EmptyState {
+    background: transparent;
+}
+
+#empty_icon {
+    background: transparent;
+}
+
+#empty_title {
+    color: #495057;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+#empty_msg {
+    color: #ADB5BD;
+    background: transparent;
+    font-size: 11px;
+}
+
+/* ============================================
+   CONFIRMATION DIALOG
+   ============================================ */
+
+ConfirmationDialog {
+    background: #FFFFFF;
+}
+
+#confirm_strip {
+    border: none;
+}
+
+#confirm_content {
+    background: white;
+}
+
+#confirm_icon {
+    background: transparent;
+}
+
+#confirm_msg {
+    color: #212529;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#confirm_detail {
+    color: #6C757D;
+    background: transparent;
+    font-size: 11px;
+}
+
+#confirm_divider {
+    background: #DEE2E6;
+}
+
+#confirm_btn_row {
+    background: #F8F9FA;
+}
+
+/* ============================================
+   DATA TABLE — EXTRA
+   ============================================ */
+
+#table_header_cell {
+    color: #9BA3AE;
+    background: transparent;
+}
+
+#table_cell {
+    color: #212529;
+    background: transparent;
+    font-size: 13px;
+}
+
+#table_cell_id {
+    color: #6C757D;
+    background: transparent;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+}
+
+#rows_container {
+    background: transparent;
+}
+
+StatsBar {
+    background: transparent;
+}
+
+/* StatChip child labels — prevent card border from cascading */
+QFrame#stat_chip QLabel {
+    border: none;
+    background: transparent;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+Footer {
+    background: #F8F9FA;
+    border-top: 1px solid #DEE2E6;
+}
+
+/* ============================================
+   FORM DIALOGS
+   ============================================ */
+
+_BaseFormDialog {
+    background: #F5F7FA;
+}
+
+#form_body {
+    background: #F5F7FA;
+}
+
+#form_card {
+    background: white;
+    border: 1px solid #E4E8EE;
+    border-radius: 10px;
+}
+
+#form_card QLabel {
+    border: none;
+    background: transparent;
+}
+
+#form_header {
+    border-bottom: none;
+}
+
+#form_header_icon {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 25px;
+    padding: 0px;
+}
+
+#form_header_title {
+    color: white;
+    background: transparent;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+#form_header_subtitle {
+    color: rgba(255, 255, 255, 0.65);
+    background: transparent;
+    font-size: 11px;
+}
+
+#form_label {
+    color: #212529;
+    background: transparent;
+}
+
+#form_section_title {
+    color: #1C2C55;
+    background: transparent;
+    font-weight: 700;
+}
+
+#form_divider {
+    background: #DEE2E6;
+    border: none;
+}
+
+#form_hint {
+    color: #6C757D;
+    background: transparent;
+}
+
+#form_hint_error {
+    color: #DC3545;
+    background: transparent;
+}
+
+#photo_preview {
+    background: #F8F9FA;
+    border: 2px dashed #DEE2E6;
+    border-radius: 8px;
+    color: #6C757D;
+    font-size: 28px;
+}
+
+#photo_name {
+    color: #6C757D;
+    background: transparent;
+}
+
+/* Form inputs (inside dialogs) */
+_BaseFormDialog QLineEdit,
+_BaseFormDialog QComboBox,
+_BaseFormDialog QSpinBox,
+_BaseFormDialog QDoubleSpinBox,
+_BaseFormDialog QTextEdit {
+    background: #F8F9FA;
+    border: 1.5px solid #DEE2E6;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #212529;
+    selection-background-color: #1C2C55;
+}
+
+_BaseFormDialog QLineEdit:focus,
+_BaseFormDialog QComboBox:focus,
+_BaseFormDialog QSpinBox:focus,
+_BaseFormDialog QDoubleSpinBox:focus,
+_BaseFormDialog QTextEdit:focus {
+    border-color: #1C2C55;
+    background: white;
+}
+
+_BaseFormDialog QComboBox::drop-down {
+    border: none;
+    width: 28px;
+}
+
+_BaseFormDialog QComboBox::down-arrow {
+    width: 12px;
+    height: 12px;
+}
+
+_BaseFormDialog QComboBox QAbstractItemView {
+    background: white;
+    border: 1px solid #DEE2E6;
+    border-radius: 6px;
+    selection-background-color: #EEF2FF;
+    selection-color: #1C2C55;
+    padding: 4px;
+}
+
+_BaseFormDialog QSpinBox::up-button,
+_BaseFormDialog QSpinBox::down-button,
+_BaseFormDialog QDoubleSpinBox::up-button,
+_BaseFormDialog QDoubleSpinBox::down-button {
+    background: #DEE2E6;
+    border-radius: 3px;
+    width: 20px;
+}
+
+/* Form radio buttons */
+_BaseFormDialog QRadioButton {
+    color: #212529;
+    background: transparent;
+    spacing: 8px;
+}
+
+_BaseFormDialog QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+}
+
+_BaseFormDialog QRadioButton::indicator:checked {
+    background: #1C2C55;
+    border: 2px solid #1C2C55;
+    border-radius: 8px;
+}
+
+_BaseFormDialog QRadioButton::indicator:unchecked {
+    background: white;
+    border: 2px solid #DEE2E6;
+    border-radius: 8px;
+}
+
+/* Form checkboxes */
+_BaseFormDialog QCheckBox {
+    color: #212529;
+    background: transparent;
+    spacing: 6px;
+}
+
+_BaseFormDialog QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 2px solid #DEE2E6;
+    background: white;
+}
+
+_BaseFormDialog QCheckBox::indicator:checked {
+    background: #1C2C55;
+    border-color: #1C2C55;
+}
+
+/* Inventory divider */
+#inventory_divider {
+    background: #DEE2E6;
+    border: none;
+}
+
+/* ============================================
+   SETTINGS VIEW (placeholder)
+   ============================================ */
+
+#settings_placeholder {
+    background-color: #f5f7fa;
+}
+
+#settings_placeholder_icon {
+    font-size: 48px;
+    color: #95a5a6;
+    font-weight: bold;
+    padding: 40px;
+}
+
+#settings_placeholder_sub {
+    font-size: 18px;
+    color: #bdc3c7;
 }

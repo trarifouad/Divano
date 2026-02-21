@@ -58,7 +58,6 @@ class TableHeader(QFrame):
             lbl = QLabel(label.upper())
             lbl.setObjectName("table_header_cell")
             lbl.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
-            lbl.setStyleSheet("color: #9BA3AE; background: transparent; letter-spacing: 0.5px;")
             layout.addWidget(lbl, stretch)
 
 
@@ -71,15 +70,6 @@ class TableRow(QFrame):
         super().__init__(parent)
         self.setObjectName("table_row")
         self.setFixedHeight(52)
-        self.setStyleSheet("""
-            QFrame#table_row {
-                background: white;
-                border-bottom: 1px solid #F1F3F5;
-            }
-            QFrame#table_row:hover {
-                background: #F8FAFD;
-            }
-        """)
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(16, 0, 16, 0)
@@ -92,12 +82,9 @@ class TableRow(QFrame):
                 lbl.setFont(QFont("Segoe UI", 12))
                 if i == 0:
                     # ID column: subtle monospace style
-                    lbl.setStyleSheet(
-                        "color: #6C757D; background: transparent; "
-                        "font-family: 'Consolas', 'Courier New', monospace; font-size: 12px;"
-                    )
+                    lbl.setObjectName("table_cell_id")
                 else:
-                    lbl.setStyleSheet("color: #212529; background: transparent;")
+                    lbl.setObjectName("table_cell")
                 layout.addWidget(lbl, stretch)
             else:
                 layout.addWidget(item, stretch)
@@ -123,20 +110,9 @@ class DataTable(QFrame):
         self._scroll.setWidgetResizable(True)
         self._scroll.setFrameShape(QFrame.Shape.NoFrame)
         self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self._scroll.setStyleSheet("""
-            QScrollArea { background: transparent; border: none; }
-            QScrollBar:vertical {
-                background: #F8F9FA; width: 6px; border-radius: 3px;
-            }
-            QScrollBar::handle:vertical {
-                background: #DEE2E6; border-radius: 3px; min-height: 30px;
-            }
-            QScrollBar::handle:vertical:hover { background: #ADB5BD; }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-        """)
 
         self._rows_widget = QWidget()
-        self._rows_widget.setStyleSheet("background: transparent;")
+        self._rows_widget.setObjectName("rows_container")
         self._rows_layout = QVBoxLayout(self._rows_widget)
         self._rows_layout.setContentsMargins(0, 0, 0, 0)
         self._rows_layout.setSpacing(0)
@@ -264,7 +240,6 @@ class AvailabilityBadge(QWidget):
 
     def __init__(self, available: int, total: int, parent=None):
         super().__init__(parent)
-        self.setStyleSheet("background: transparent;")
 
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -317,8 +292,8 @@ class StatChip(QFrame):
 
         # Label (gray, smaller)
         self._label_lbl = QLabel(label)
+        self._label_lbl.setObjectName("stat_chip_label")
         self._label_lbl.setFont(QFont("Segoe UI", 11))
-        self._label_lbl.setStyleSheet("color: #6C757D; background: transparent;")
         lay.addWidget(self._label_lbl)
 
     def _apply_style(self, color: str):
@@ -347,7 +322,6 @@ class StatsBar(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet("background: transparent;")
 
         self._layout = QHBoxLayout(self)
         self._layout.setContentsMargins(0, 0, 0, 0)
