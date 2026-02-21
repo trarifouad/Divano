@@ -23,18 +23,16 @@ class SettingsView(QWidget):
         self._build_ui()
 
     def _build_ui(self):
-        self.setStyleSheet("background-color: #f5f7fa;")
+        self.setObjectName("settings_placeholder")
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         icon_label = QLabel("⚙️\nSettings View")
+        icon_label.setObjectName("settings_placeholder_icon")
         icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        icon_label.setStyleSheet(
-            "font-size: 48px; color: #95a5a6; font-weight: bold; padding: 40px;"
-        )
         layout.addWidget(icon_label)
 
         sub_label = QLabel("Content coming soon...")
+        sub_label.setObjectName("settings_placeholder_sub")
         sub_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        sub_label.setStyleSheet("font-size: 18px; color: #bdc3c7;")
         layout.addWidget(sub_label)

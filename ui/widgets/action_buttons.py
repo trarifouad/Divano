@@ -345,7 +345,6 @@ class Footer(QWidget):
     def __init__(self, preset: str = "save_cancel", parent=None):
         super().__init__(parent)
         self.setFixedHeight(60)
-        self.setStyleSheet("background:#F8F9FA; border-top:1px solid #DEE2E6;")
 
         lay = QHBoxLayout(self)
         lay.setContentsMargins(20, 10, 20, 10)

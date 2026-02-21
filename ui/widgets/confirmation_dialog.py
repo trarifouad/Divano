@@ -74,7 +74,6 @@ class ConfirmationDialog(QDialog):
         self.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.WindowTitleHint)
         self.setModal(True)
         self.setFixedWidth(420)
-        self.setStyleSheet("QDialog { background: #FFFFFF; }")
 
         cfg = TYPE_CONFIG.get(confirm_type, TYPE_CONFIG["danger"])
         icon_name = icon or cfg["icon"]
@@ -88,13 +87,14 @@ class ConfirmationDialog(QDialog):
 
         # ── Colored top strip ──────────────────────────────────────────────
         strip = QFrame()
+        strip.setObjectName("confirm_strip")
         strip.setFixedHeight(5)
-        strip.setStyleSheet(f"background: {strip_color}; border: none;")
+        strip.setStyleSheet(f"background: {strip_color};")
         layout.addWidget(strip)
 
         # ── Content area ───────────────────────────────────────────────────
         content = QWidget()
-        content.setStyleSheet("background: white;")
+        content.setObjectName("confirm_content")
         content_layout = QVBoxLayout(content)
         content_layout.setContentsMargins(28, 24, 28, 20)
         content_layout.setSpacing(10)
@@ -110,13 +110,13 @@ class ConfirmationDialog(QDialog):
         icon_label.setPixmap(
             qta.icon(icon_name, color=strip_color).pixmap(28, 28)
         )
+        icon_label.setObjectName("confirm_icon")
         icon_label.setFixedWidth(36)
         icon_label.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter)
-        icon_label.setStyleSheet("background: transparent;")
 
         msg_label = QLabel(message)
+        msg_label.setObjectName("confirm_msg")
         msg_label.setFont(QFont("Segoe UI", 13, QFont.Weight.Bold))
-        msg_label.setStyleSheet("color: #212529; background: transparent;")
         msg_label.setWordWrap(True)
 
         msg_row.addWidget(icon_label)
@@ -126,8 +126,8 @@ class ConfirmationDialog(QDialog):
         # Detail text (optional)
         if detail:
             detail_label = QLabel(detail)
+            detail_label.setObjectName("confirm_detail")
             detail_label.setFont(QFont("Segoe UI", 11))
-            detail_label.setStyleSheet("color: #6C757D; background: transparent;")
             detail_label.setWordWrap(True)
             detail_label.setContentsMargins(50, 0, 0, 0)
             content_layout.addWidget(detail_label)
@@ -136,14 +136,14 @@ class ConfirmationDialog(QDialog):
 
         # ── Divider ────────────────────────────────────────────────────────
         divider = QFrame()
+        divider.setObjectName("confirm_divider")
         divider.setFrameShape(QFrame.Shape.HLine)
-        divider.setStyleSheet("background: #DEE2E6;")
         divider.setFixedHeight(1)
         layout.addWidget(divider)
 
         # ── Button row ─────────────────────────────────────────────────────
         btn_row = QWidget()
-        btn_row.setStyleSheet("background: #F8F9FA;")
+        btn_row.setObjectName("confirm_btn_row")
         btn_layout = QHBoxLayout(btn_row)
         btn_layout.setContentsMargins(20, 14, 20, 14)
         btn_layout.setSpacing(10)

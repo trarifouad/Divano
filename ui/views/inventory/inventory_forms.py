@@ -21,13 +21,14 @@ Usage:
 from __future__ import annotations
 
 import os
+import qtawesome as qta
 from PyQt6.QtWidgets import (
     QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QLineEdit, QTextEdit, QComboBox, QSpinBox, QDoubleSpinBox,
     QCheckBox, QFileDialog, QFrame, QScrollArea, QGridLayout,
     QPushButton, QButtonGroup, QRadioButton, QSizePolicy,
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QDate
+from PyQt6.QtCore import Qt, pyqtSignal  # QDate removed — unused
 from PyQt6.QtGui import QFont, QPixmap, QColor, QPainter, QPainterPath
 
 from ui.widgets.action_buttons import Btn, Footer
@@ -38,88 +39,40 @@ from ui.widgets.action_buttons import Btn, Footer
 # ══════════════════════════════════════════════════════════════
 
 PRIMARY  = "#1C2C55"
-BORDER   = "#DEE2E6"
-BG_INPUT = "#F8F9FA"
 ERROR    = "#DC3545"
-TEXT     = "#212529"
-MUTED    = "#6C757D"
 
 
 def _label(text: str, required: bool = False) -> QLabel:
     """Section / field label."""
     star = "  <span style='color:#DC3545;'>*</span>" if required else ""
     lbl = QLabel(f"{text}{star}")
+    lbl.setObjectName("form_label")
     lbl.setTextFormat(Qt.TextFormat.RichText)
     lbl.setFont(QFont("Segoe UI", 11, QFont.Weight.Medium))
-    lbl.setStyleSheet(f"color: {TEXT}; background: transparent;")
     return lbl
 
 
 def _section_title(text: str) -> QLabel:
     lbl = QLabel(text.upper())
+    lbl.setObjectName("form_section_title")
     lbl.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
-    lbl.setStyleSheet(f"color: {PRIMARY}; background: transparent; letter-spacing: 0.8px;")
     return lbl
 
 
 def _divider() -> QFrame:
     f = QFrame()
+    f.setObjectName("form_divider")
     f.setFrameShape(QFrame.Shape.HLine)
-    f.setStyleSheet(f"background: {BORDER}; border: none;")
     f.setFixedHeight(1)
     return f
 
 
-INPUT_STYLE = f"""
-    QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTextEdit {{
-        background: {BG_INPUT};
-        border: 1.5px solid {BORDER};
-        border-radius: 7px;
-        padding: 8px 12px;
-        font-size: 13px;
-        font-family: Segoe UI;
-        color: {TEXT};
-        selection-background-color: {PRIMARY};
-    }}
-    QLineEdit:focus, QComboBox:focus, QSpinBox:focus,
-    QDoubleSpinBox:focus, QTextEdit:focus {{
-        border-color: {PRIMARY};
-        background: white;
-    }}
-    QComboBox::drop-down {{
-        border: none;
-        width: 28px;
-    }}
-    QComboBox::down-arrow {{
-        width: 12px;
-        height: 12px;
-    }}
-    QComboBox QAbstractItemView {{
-        background: white;
-        border: 1px solid {BORDER};
-        border-radius: 6px;
-        selection-background-color: #EEF2FF;
-        selection-color: {PRIMARY};
-        padding: 4px;
-    }}
-    QSpinBox::up-button, QSpinBox::down-button,
-    QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{
-        background: {BORDER};
-        border-radius: 3px;
-        width: 20px;
-    }}
-"""
-
-def _mark_error(widget: QWidget, error: bool = True):
-    """Toggle red border on a field to indicate validation error."""
-    if isinstance(widget, (QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTextEdit)):
-        border = ERROR if error else BORDER
-        widget.setStyleSheet(
-            widget.styleSheet().replace(
-                f"border: 1.5px solid {BORDER}",
-                f"border: 1.5px solid {border}",
-            )
-        )
+def _set_field_error(widget: QWidget, error: bool = True):
+    """Toggle red border on a required field. Used by all _on_save() methods."""
+    if error:
+        widget.setStyleSheet(f"{widget.__class__.__name__} {{ border-color: {ERROR}; }}")
+    else:
+        widget.setStyleSheet("")
 
 
 # ══════════════════════════════════════════════════════════════
@@ -147,7 +100,6 @@ class _BaseFormDialog(QDialog):
                             Qt.WindowType.WindowCloseButtonHint)
         self.setModal(True)
         self.setMinimumWidth(width)
-        self.setStyleSheet("QDialog { background: #F5F7FA; }")
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -161,15 +113,10 @@ class _BaseFormDialog(QDialog):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setStyleSheet("""
-            QScrollArea { background: #F5F7FA; border: none; }
-            QScrollBar:vertical { background: #EEF0F4; width: 6px; border-radius: 3px; }
-            QScrollBar::handle:vertical { background: #C8CDD6; border-radius: 3px; min-height: 30px; }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-        """)
+        # Scrollbar styles removed from here — handled by style.qss QScrollBar rules
 
         body_container = QWidget()
-        body_container.setStyleSheet("background: #F5F7FA;")
+        body_container.setObjectName("form_body")
         self._body = QVBoxLayout(body_container)
         self._body.setContentsMargins(28, 24, 28, 8)
         self._body.setSpacing(20)
@@ -185,16 +132,18 @@ class _BaseFormDialog(QDialog):
         footer.save.connect(self._on_save)
         root.addWidget(footer)
 
-        self.adjustSize()
+        # SetFixedSize constraint auto-sizes height without fighting setMinimumWidth
+        # — replaces the old adjustSize() call which could fight layout geometry
+        root.setSizeConstraint(QVBoxLayout.SizeConstraint.SetFixedSize)
 
     def _build_header(self, title: str, subtitle: str, icon_name: str) -> QWidget:
         w = QWidget()
+        w.setObjectName("form_header")
         w.setFixedHeight(80)
         w.setStyleSheet(f"""
-            QWidget {{
+            QWidget#form_header {{
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                     stop:0 {PRIMARY}, stop:1 #2A4070);
-                border-bottom: none;
             }}
         """)
 
@@ -203,33 +152,25 @@ class _BaseFormDialog(QDialog):
         lay.setSpacing(16)
 
         # Icon circle
-        try:
-            import qtawesome as qta
-            icon_lbl = QLabel()
-            icon_lbl.setPixmap(qta.icon(icon_name, color="white").pixmap(28, 28))
-            icon_lbl.setFixedSize(50, 50)
-            icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            icon_lbl.setStyleSheet("""
-                background: rgba(255,255,255,0.18);
-                border-radius: 25px;
-                padding: 0px;
-            """)
-            lay.addWidget(icon_lbl)
-        except Exception:
-            pass
+        icon_lbl = QLabel()
+        icon_lbl.setObjectName("form_header_icon")
+        icon_lbl.setPixmap(qta.icon(icon_name, color="white").pixmap(28, 28))
+        icon_lbl.setFixedSize(50, 50)
+        icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lay.addWidget(icon_lbl)
 
         # Title + subtitle
         txt = QVBoxLayout()
         txt.setSpacing(2)
 
         t = QLabel(title)
+        t.setObjectName("form_header_title")
         t.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold))
-        t.setStyleSheet("color: white; background: transparent;")
         txt.addWidget(t)
 
         s = QLabel(subtitle)
+        s.setObjectName("form_header_subtitle")
         s.setFont(QFont("Segoe UI", 11))
-        s.setStyleSheet("color: rgba(255,255,255,0.65); background: transparent;")
         txt.addWidget(s)
 
         lay.addLayout(txt)
@@ -239,23 +180,23 @@ class _BaseFormDialog(QDialog):
     def _card(self) -> tuple[QWidget, QVBoxLayout]:
         """Return a white card + its inner layout."""
         card = QFrame()
-        card.setStyleSheet("""
-            QFrame {
-                background: white;
-                border: 1px solid #E4E8EE;
-                border-radius: 10px;
-            }
-        """)
+        card.setObjectName("form_card")
         inner = QVBoxLayout(card)
         inner.setContentsMargins(20, 18, 20, 20)
         inner.setSpacing(14)
         return card, inner
 
-    def _field(self, layout: QVBoxLayout, label: str,
-               widget: QWidget, required: bool = False):
-        """Add a labelled field to a layout."""
-        layout.addWidget(_label(label, required))
-        layout.addWidget(widget)
+    def _validate_required(self, widget: QLineEdit) -> bool:
+        """
+        Validate that a QLineEdit is non-empty.
+        Marks the field with a red border on failure, clears it on success.
+        Returns True if valid, False if empty.
+        """
+        if not widget.text().strip():
+            widget.setStyleSheet(f"QLineEdit {{ border-color: {ERROR}; }}")
+            return False
+        widget.setStyleSheet("")
+        return True
 
     def _build_form(self):
         """Override in subclasses to populate self._body."""
@@ -266,7 +207,6 @@ class _BaseFormDialog(QDialog):
         raise NotImplementedError
 
     def _apply_input_style(self, widget: QWidget):
-        widget.setStyleSheet(INPUT_STYLE)
         return widget
 
     def _line(self, placeholder: str = "", max_len: int = 200) -> QLineEdit:
@@ -274,14 +214,12 @@ class _BaseFormDialog(QDialog):
         w.setPlaceholderText(placeholder)
         w.setMaxLength(max_len)
         w.setFixedHeight(40)
-        w.setStyleSheet(INPUT_STYLE)
         return w
 
     def _combo(self, items: list[str]) -> QComboBox:
         w = QComboBox()
         w.addItems(items)
         w.setFixedHeight(40)
-        w.setStyleSheet(INPUT_STYLE)
         return w
 
     def _spin(self, min_v: int = 0, max_v: int = 9999,
@@ -292,7 +230,6 @@ class _BaseFormDialog(QDialog):
         w.setFixedHeight(40)
         if suffix:
             w.setSuffix(f" {suffix}")
-        w.setStyleSheet(INPUT_STYLE)
         return w
 
     def _dspin(self, min_v: float = 0.0, max_v: float = 999999.0,
@@ -304,14 +241,12 @@ class _BaseFormDialog(QDialog):
         w.setFixedHeight(40)
         if suffix:
             w.setSuffix(f" {suffix}")
-        w.setStyleSheet(INPUT_STYLE)
         return w
 
     def _textarea(self, placeholder: str = "", height: int = 80) -> QTextEdit:
         w = QTextEdit()
         w.setPlaceholderText(placeholder)
         w.setFixedHeight(height)
-        w.setStyleSheet(INPUT_STYLE)
         return w
 
     def set_data(self, data: dict):
@@ -374,14 +309,6 @@ class SeriesFormDialog(_BaseFormDialog):
                                      "3-Piece (Veste + Pantalon + Gilet)"]):
             rb = QRadioButton(label)
             rb.setFont(QFont("Segoe UI", 12))
-            rb.setStyleSheet(f"""
-                QRadioButton {{ color: {TEXT}; background: transparent; spacing: 8px; }}
-                QRadioButton::indicator {{ width: 16px; height: 16px; }}
-                QRadioButton::indicator:checked {{ background: {PRIMARY};
-                    border: 2px solid {PRIMARY}; border-radius: 8px; }}
-                QRadioButton::indicator:unchecked {{ background: white;
-                    border: 2px solid {BORDER}; border-radius: 8px; }}
-            """)
             self._type_group.addButton(rb, idx)
             type_row.addWidget(rb)
         self._type_group.button(0).setChecked(True)
@@ -396,9 +323,10 @@ class SeriesFormDialog(_BaseFormDialog):
         inner2.addWidget(_divider())
 
         hint = QLabel("Pieces (veste + pantalon) will be auto-generated for each selected size.")
+        hint.setObjectName("form_hint")
         hint.setFont(QFont("Segoe UI", 11))
         hint.setWordWrap(True)
-        hint.setStyleSheet(f"color: {MUTED}; background: transparent;")
+        self._sizes_hint = hint  # cached so _on_save() can highlight it on error
         inner2.addWidget(hint)
 
         # Size checkboxes — standard Algerian suit sizes
@@ -409,12 +337,6 @@ class SeriesFormDialog(_BaseFormDialog):
         for i, sz in enumerate(sizes):
             cb = QCheckBox(str(sz))
             cb.setFont(QFont("Segoe UI", 12))
-            cb.setStyleSheet(f"""
-                QCheckBox {{ color: {TEXT}; background: transparent; spacing: 6px; }}
-                QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px;
-                    border: 2px solid {BORDER}; background: white; }}
-                QCheckBox::indicator:checked {{ background: {PRIMARY}; border-color: {PRIMARY}; }}
-            """)
             # Default-check the most common sizes
             if sz in (48, 50, 52, 54, 56):
                 cb.setChecked(True)
@@ -458,15 +380,9 @@ class SeriesFormDialog(_BaseFormDialog):
         photo_row = QHBoxLayout(); photo_row.setSpacing(16)
 
         self._photo_preview = QLabel()
+        self._photo_preview.setObjectName("photo_preview")
         self._photo_preview.setFixedSize(80, 80)
         self._photo_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._photo_preview.setStyleSheet(f"""
-            background: {BG_INPUT};
-            border: 2px dashed {BORDER};
-            border-radius: 8px;
-            color: {MUTED};
-            font-size: 28px;
-        """)
         self._photo_preview.setText("📷")
         self._photo_path: str = ""
 
@@ -474,8 +390,8 @@ class SeriesFormDialog(_BaseFormDialog):
         pick_btn.clicked.connect(self._pick_photo)
 
         self._photo_name_lbl = QLabel("No file selected")
+        self._photo_name_lbl.setObjectName("photo_name")
         self._photo_name_lbl.setFont(QFont("Segoe UI", 11))
-        self._photo_name_lbl.setStyleSheet(f"color: {MUTED}; background: transparent;")
 
         photo_row.addWidget(self._photo_preview)
         photo_info = QVBoxLayout(); photo_info.setSpacing(8)
@@ -504,33 +420,25 @@ class SeriesFormDialog(_BaseFormDialog):
             self._photo_preview.setText("")
 
     def _on_save(self):
-        errors = False
-
-        name = self._name.text().strip()
-        if not name:
-            self._name.setStyleSheet(INPUT_STYLE + f"border: 1.5px solid {ERROR};")
-            errors = True
-        else:
-            self._name.setStyleSheet(INPUT_STYLE)
-
-        color = self._color.text().strip()
-        if not color:
-            self._color.setStyleSheet(INPUT_STYLE + f"border: 1.5px solid {ERROR};")
-            errors = True
-        else:
-            self._color.setStyleSheet(INPUT_STYLE)
+        # Use _validate_required() from base class — handles red border + style reset
+        name_ok  = self._validate_required(self._name)
+        color_ok = self._validate_required(self._color)
 
         selected_sizes = [sz for sz, cb in self._size_checks.items() if cb.isChecked()]
         if not selected_sizes:
-            errors = True  # Could highlight grid area
+            self._sizes_hint.setObjectName("form_hint_error")
+            self._sizes_hint.setStyleSheet("")  # force refresh
+        else:
+            self._sizes_hint.setObjectName("form_hint")
+            self._sizes_hint.setStyleSheet("")  # force refresh
 
-        if errors:
+        if not (name_ok and color_ok and selected_sizes):
             return
 
         type_map = {0: "2-piece", 1: "3-piece"}
         self.saved.emit({
-            "series_name":          name,
-            "color":                color,
+            "series_name":          self._name.text().strip(),
+            "color":                self._color.text().strip(),
             "costume_type":         type_map[self._type_group.checkedId()],
             "default_rental_price": self._price.value() or None,
             "purchase_cost":        self._cost.value() or None,
@@ -599,9 +507,9 @@ class ChemiseFormDialog(_BaseFormDialog):
         inner2.addWidget(_divider())
 
         hint = QLabel("Check each available size and set the quantity in stock.")
+        hint.setObjectName("form_hint")
         hint.setFont(QFont("Segoe UI", 11))
         hint.setWordWrap(True)
-        hint.setStyleSheet(f"color: {MUTED}; background: transparent;")
         inner2.addWidget(hint)
 
         self._size_rows: dict[str, tuple[QCheckBox, QSpinBox]] = {}
@@ -612,12 +520,6 @@ class ChemiseFormDialog(_BaseFormDialog):
             cb = QCheckBox(sz)
             cb.setFont(QFont("Segoe UI", 12, QFont.Weight.Medium))
             cb.setFixedWidth(70)
-            cb.setStyleSheet(f"""
-                QCheckBox {{ color: {TEXT}; background: transparent; spacing: 6px; }}
-                QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px;
-                    border: 2px solid {BORDER}; background: white; }}
-                QCheckBox::indicator:checked {{ background: {PRIMARY}; border-color: {PRIMARY}; }}
-            """)
 
             spin = self._spin(0, 999, 1, "pcs")
             spin.setFixedHeight(36)
@@ -640,35 +542,21 @@ class ChemiseFormDialog(_BaseFormDialog):
         self._body.addWidget(card3)
 
     def _on_save(self):
-        errors = False
-        name = self._name.text().strip()
-        if not name:
-            self._name.setStyleSheet(INPUT_STYLE + f"border: 1.5px solid {ERROR};")
-            errors = True
-        else:
-            self._name.setStyleSheet(INPUT_STYLE)
-
-        color = self._color.text().strip()
-        if not color:
-            self._color.setStyleSheet(INPUT_STYLE + f"border: 1.5px solid {ERROR};")
-            errors = True
-        else:
-            self._color.setStyleSheet(INPUT_STYLE)
+        name_ok  = self._validate_required(self._name)
+        color_ok = self._validate_required(self._color)
 
         sizes = {
             sz: spin.value()
             for sz, (cb, spin) in self._size_rows.items()
             if cb.isChecked()
         }
-        if not sizes:
-            errors = True
 
-        if errors:
+        if not (name_ok and color_ok and sizes):
             return
 
         self.saved.emit({
-            "name":  name,
-            "color": color,
+            "name":  self._name.text().strip(),
+            "color": self._color.text().strip(),
             "sizes": sizes,
             "notes": self._notes.toPlainText().strip() or None,
         })
@@ -732,9 +620,9 @@ class ChaussureFormDialog(_BaseFormDialog):
         inner2.addWidget(_divider())
 
         hint = QLabel("Select available shoe sizes and set the quantity for each.")
+        hint.setObjectName("form_hint")
         hint.setFont(QFont("Segoe UI", 11))
         hint.setWordWrap(True)
-        hint.setStyleSheet(f"color: {MUTED}; background: transparent;")
         inner2.addWidget(hint)
 
         self._size_rows: dict[int, tuple[QCheckBox, QSpinBox]] = {}
@@ -752,12 +640,6 @@ class ChaussureFormDialog(_BaseFormDialog):
             cb = QCheckBox(f"EU {sz}")
             cb.setFont(QFont("Segoe UI", 12, QFont.Weight.Medium))
             cb.setFixedWidth(80)
-            cb.setStyleSheet(f"""
-                QCheckBox {{ color: {TEXT}; background: transparent; spacing: 6px; }}
-                QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px;
-                    border: 2px solid {BORDER}; background: white; }}
-                QCheckBox::indicator:checked {{ background: {PRIMARY}; border-color: {PRIMARY}; }}
-            """)
 
             spin = self._spin(0, 99, 1, "pcs")
             spin.setFixedHeight(36)
@@ -780,35 +662,21 @@ class ChaussureFormDialog(_BaseFormDialog):
         self._body.addWidget(card3)
 
     def _on_save(self):
-        errors = False
-        name = self._name.text().strip()
-        if not name:
-            self._name.setStyleSheet(INPUT_STYLE + f"border: 1.5px solid {ERROR};")
-            errors = True
-        else:
-            self._name.setStyleSheet(INPUT_STYLE)
-
-        color = self._color.text().strip()
-        if not color:
-            self._color.setStyleSheet(INPUT_STYLE + f"border: 1.5px solid {ERROR};")
-            errors = True
-        else:
-            self._color.setStyleSheet(INPUT_STYLE)
+        name_ok  = self._validate_required(self._name)
+        color_ok = self._validate_required(self._color)
 
         sizes = {
             sz: spin.value()
             for sz, (cb, spin) in self._size_rows.items()
             if cb.isChecked()
         }
-        if not sizes:
-            errors = True
 
-        if errors:
+        if not (name_ok and color_ok and sizes):
             return
 
         self.saved.emit({
-            "name":  name,
-            "color": color,
+            "name":  self._name.text().strip(),
+            "color": self._color.text().strip(),
             "sizes": sizes,
             "notes": self._notes.toPlainText().strip() or None,
         })
@@ -880,15 +748,12 @@ class AccessoireFormDialog(_BaseFormDialog):
         self._body.addWidget(card2)
 
     def _on_save(self):
-        color = self._color.text().strip()
-        if not color:
-            self._color.setStyleSheet(INPUT_STYLE + f"border: 1.5px solid {ERROR};")
+        if not self._validate_required(self._color):
             return
-        self._color.setStyleSheet(INPUT_STYLE)
 
         self.saved.emit({
             "type":     self._type.currentText(),
-            "color":    color,
+            "color":    self._color.text().strip(),
             "quantity": self._qty.value(),
             "notes":    self._notes.toPlainText().strip() or None,
         })

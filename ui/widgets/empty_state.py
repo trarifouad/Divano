@@ -161,8 +161,6 @@ class EmptyState(QWidget):
         self._build_ui(icon, title, message, action_text, action_icon)
 
     def _build_ui(self, icon, title, message, action_text, action_icon):
-        self.setStyleSheet("background: transparent;")
-
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.setContentsMargins(40, 60, 40, 60)
@@ -170,29 +168,29 @@ class EmptyState(QWidget):
 
         # ── Icon ───────────────────────────────────────────────
         icon_label = QLabel()
+        icon_label.setObjectName("empty_icon")
         icon_label.setPixmap(qta.icon(icon, color="#CED4DA").pixmap(64, 64))
         icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        icon_label.setStyleSheet("background: transparent;")
         layout.addWidget(icon_label)
 
         layout.addSpacing(16)
 
         # ── Title ──────────────────────────────────────────────
         title_label = QLabel(title)
+        title_label.setObjectName("empty_title")
         title_label.setFont(QFont("Segoe UI", 15, QFont.Weight.Bold))
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title_label.setStyleSheet("color: #495057; background: transparent;")
         layout.addWidget(title_label)
 
         layout.addSpacing(8)
 
         # ── Message ────────────────────────────────────────────
         msg_label = QLabel(message)
+        msg_label.setObjectName("empty_msg")
         msg_label.setFont(QFont("Segoe UI", 11))
         msg_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         msg_label.setWordWrap(True)
         msg_label.setMaximumWidth(400)
-        msg_label.setStyleSheet("color: #ADB5BD; background: transparent;")
         layout.addWidget(msg_label, alignment=Qt.AlignmentFlag.AlignCenter)
 
         # ── Action button (optional) ───────────────────────────
