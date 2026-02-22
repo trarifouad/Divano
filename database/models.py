@@ -33,9 +33,22 @@ from sqlalchemy import (
     CheckConstraint,
     Index,
     func,
+    Enum,
 )
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
+
+from config.enums import (
+    PieceType,
+    Condition,
+    CostumeType,
+    ReservationStatus,
+    PaymentType,
+    PaymentMethod,
+    NotificationCategory,
+    NotificationType,
+)
+
 
 Base = declarative_base()
 
@@ -57,7 +70,6 @@ class Client(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     phone = Column(String(20), nullable=False, unique=True)
     full_name = Column(String(200), nullable=False)
-    email = Column(String(150), nullable=True)
     notes = Column(String(1000), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, server_default=func.now())
@@ -114,8 +126,8 @@ class Series(Base):
     """Série / gamme de costume (ex. « Karakou Bleu »)
 
     costume_type :
-      - '2-piece' → Gilet + Pantalon par taille
-      - '3-piece' → Gilet + Pantalon + Veste par taille
+      - '2-piece' → Veste + Pantalon par taille
+      - '3-piece' → Gilet + Veste + Pantalon par taille
 
     Financial tracking :
       - purchase_date : Date d'acquisition
@@ -128,7 +140,7 @@ class Series(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     series_name = Column(String(200), nullable=False)
     color = Column(String(50), nullable=False)
-    costume_type = Column(String(20), nullable=False)  # CostumeType enum
+    costume_type = Column(Enum(CostumeType), nullable=False)  # CostumeType enum
     photo_path = Column(String(500), nullable=True)  # Legacy single photo
 
     # ── Financial Attributes ──
@@ -222,7 +234,7 @@ class Piece(Base):
 
     display_id : identifiant lisible, format s{series_id}{type}{size}
       Exemples : s1v46, s15p52, s234j64
-      Type letters : v=Vest, p=Pants, j=Jacket
+      Type letters : v=Vest, p=Pants, g=Gilet
 
     current_length : uniquement pour les pantalons (88-120 cm)
       NULL pour les gilets et vestes
@@ -236,9 +248,11 @@ class Piece(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     series_id = Column(Integer, ForeignKey("series.id"), nullable=False, index=True)
     display_id = Column(String(20), unique=True, nullable=False)
-    piece_type = Column(String(5), nullable=False)  # PieceType enum: v, p, j
+    piece_type = Column(Enum(PieceType), nullable=False)  # PieceType enum: v, p, g
     size = Column(Integer, nullable=False)  # 44-66
-    condition = Column(String(20), nullable=False, default="new")  # Condition enum
+    condition = Column(
+        Enum(Condition), nullable=False, default=Condition.NEW
+    )  # Condition enum
     current_length = Column(Integer, nullable=True)  # Pantalons uniquement (88-120 cm)
     is_lost = Column(Boolean, default=False, nullable=False)
     notes = Column(String(500), nullable=True)
@@ -350,7 +364,12 @@ class Reservation(Base):
     start_date = Column(Date, nullable=False)
     end_date = Column(Date, nullable=False)
     total_price = Column(Float, nullable=False)
-    status = Column(String(20), nullable=False, default="pending", index=True)
+    status = Column(
+        Enum(ReservationStatus),
+        nullable=False,
+        default=ReservationStatus.PENDING,
+        index=True,
+    )
     notes = Column(String(1000), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
@@ -493,8 +512,9 @@ class Payment(Base):
         Integer, ForeignKey("reservations.id"), nullable=False, index=True
     )
     amount = Column(Float, nullable=False)
-    payment_type = Column(String(20), nullable=False)  # PaymentType enum
-    payment_method = Column(String(30), nullable=False)  # PaymentMethod enum
+
+    payment_type = Column(Enum(PaymentType), nullable=False)  # PaymentType enum
+    payment_method = Column(Enum(PaymentMethod), nullable=False)  # PaymentMethod enum
     payment_date = Column(DateTime, server_default=func.now())
     notes = Column(String(500), nullable=True)
 
@@ -647,8 +667,10 @@ class Notification(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
 
     # ── Categorization ──
-    category = Column(String(20), nullable=False)  # NotificationCategory enum
-    type = Column(String(50), nullable=False)  # NotificationType enum
+    category = Column(
+        Enum(NotificationCategory), nullable=False
+    )  # NotificationCategory enum
+    type = Column(Enum(NotificationType), nullable=False)  # NotificationType enum
     priority = Column(Integer, default=3, nullable=False)  # 1-5 (1 = highest)
 
     # ── Content ──
@@ -745,7 +767,7 @@ class NotificationPreference(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     notification_type = Column(
-        String(50), unique=True, nullable=False
+        Enum(NotificationType), unique=True, nullable=False
     )  # NotificationType
 
     # ── Settings ──
