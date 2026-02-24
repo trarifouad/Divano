@@ -48,16 +48,17 @@ class TableHeader(QFrame):
     def __init__(self, columns: list[tuple[str, int]], parent=None):
         super().__init__(parent)
         self.setObjectName("table_header_row")
-        self.setFixedHeight(40)
+        self.setFixedHeight(42)
 
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(16, 0, 16, 0)
+        layout.setContentsMargins(10, 0, 10, 0)
         layout.setSpacing(0)
 
         for label, stretch in columns:
             lbl = QLabel(label.upper())
             lbl.setObjectName("table_header_cell")
-            lbl.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+            lbl.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
+            lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             layout.addWidget(lbl, stretch)
 
 
@@ -69,25 +70,31 @@ class TableRow(QFrame):
     def __init__(self, cells: list[tuple[str | QWidget, int]], parent=None):
         super().__init__(parent)
         self.setObjectName("table_row")
-        self.setFixedHeight(52)
+        self.setFixedHeight(50)
 
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(16, 0, 16, 0)
+        layout.setContentsMargins(10, 0, 10, 0)
         layout.setSpacing(0)
 
         for i, (item, stretch) in enumerate(cells):
             if isinstance(item, str):
                 lbl = QLabel(item)
-                lbl.setObjectName("table_cell")
-                lbl.setFont(QFont("Segoe UI", 12))
+            
+                lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 if i == 0:
-                    # ID column: subtle monospace style
                     lbl.setObjectName("table_cell_id")
                 else:
                     lbl.setObjectName("table_cell")
                 layout.addWidget(lbl, stretch)
             else:
-                layout.addWidget(item, stretch)
+                # Wrap widget in a centered container
+                container = QWidget()
+                c_lay = QHBoxLayout(container)
+                c_lay.setContentsMargins(0, 0, 0, 0)
+                c_lay.setSpacing(0)
+                c_lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                c_lay.addWidget(item)
+                layout.addWidget(container, stretch)
 
 
 # ── Data Table Container ───────────────────────────────────────────────────
@@ -168,8 +175,8 @@ class _AvailabilityPill(QWidget):
     """
 
     _W = 120
-    _H = 30
-    _RADIUS = 7.0
+    _H = 26
+    _RADIUS = 6.0
 
     def __init__(self, available: int, total: int, parent=None):
         super().__init__(parent)
@@ -257,13 +264,21 @@ class AvailabilityBadge(QWidget):
 
 class StatChip(QFrame):
     """
-    Card-style status indicator.
+    Card-style status indicator with icon.
 
-    Layout:  ● [bold count] [label]
-    Styled with a colored left accent border + white card background.
+    Layout:  [icon] [bold count] [label]
+    Styled with a colored left accent border + white card background + subtle elevation.
     """
 
-    def __init__(self, dot_color: str, label: str, value: int = 0, parent=None):
+    # Icon mapping for common stat labels
+    _ICONS = {
+        "available": "fa5s.check-circle",
+        "rented":    "fa5s.clock",
+        "cleaning":  "fa5s.broom",
+        "damaged":   "fa5s.exclamation-triangle",
+    }
+
+    def __init__(self, dot_color: str, label: str, value: int = 0, icon_name: str = "", parent=None):
         super().__init__(parent)
         self.setObjectName("stat_chip")
         self._label_text = label
@@ -272,20 +287,26 @@ class StatChip(QFrame):
         self._apply_style(dot_color)
 
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(10, 7, 14, 7)
-        lay.setSpacing(6)
+        lay.setContentsMargins(12, 8, 16, 8)
+        lay.setSpacing(8)
 
-        # Dot
-        dot = QLabel("●")
-        dot.setFont(QFont("Segoe UI", 9))
-        dot.setStyleSheet(f"color: {dot_color}; background: transparent;")
-        dot.setFixedWidth(13)
-        dot.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
-        lay.addWidget(dot)
+        # Icon (resolved from label or explicit)
+        resolved_icon = icon_name or self._ICONS.get(label.lower(), "")
+        if resolved_icon:
+            try:
+                import qtawesome as qta
+                icon_lbl = QLabel()
+                icon_lbl.setPixmap(qta.icon(resolved_icon, color=dot_color).pixmap(14, 14))
+                icon_lbl.setStyleSheet("background: transparent;")
+                icon_lbl.setFixedSize(16, 16)
+                icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                lay.addWidget(icon_lbl)
+            except ImportError:
+                pass
 
         # Count (bold, colored)
         self._count_lbl = QLabel(str(value))
-        self._count_lbl.setFont(QFont("Segoe UI", 13, QFont.Weight.Bold))
+        self._count_lbl.setFont(QFont("Segoe UI", 14, QFont.Weight.ExtraBold))
         self._count_lbl.setStyleSheet(f"color: {dot_color}; background: transparent;")
         self._count_lbl.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
         lay.addWidget(self._count_lbl)
@@ -293,16 +314,20 @@ class StatChip(QFrame):
         # Label (gray, smaller)
         self._label_lbl = QLabel(label)
         self._label_lbl.setObjectName("stat_chip_label")
-        self._label_lbl.setFont(QFont("Segoe UI", 11))
+        self._label_lbl.setFont(QFont("Segoe UI", 10))
+        self._label_lbl.setStyleSheet("color: #9ca3af; background: transparent;")
         lay.addWidget(self._label_lbl)
 
     def _apply_style(self, color: str):
         self.setStyleSheet(f"""
             QFrame#stat_chip {{
                 background: white;
-                border: 1px solid #E9ECEF;
-                border-left: 3px solid {color};
-                border-radius: 7px;
+                border: 1px solid #EAEDF1;
+                border-left: 4px solid {color};
+                border-radius: 12px;
+            }}
+            QFrame#stat_chip:hover {{
+                border-color: #CBD5E1;
             }}
         """)
 

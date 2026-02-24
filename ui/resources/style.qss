@@ -15,8 +15,8 @@ QMainWindow {
    ============================================ */
 
 Sidebar {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f8f9fa, stop:1 #e9ecef);
-    border-right: 2px solid #dee2e6;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f8f9fa, stop:1 #edf0f4);
+    border-right: 1px solid #dee2e6;
 }
 
 /* Sidebar Header */
@@ -38,12 +38,20 @@ Sidebar {
 }
 
 #system_section_label {
-    color: #6c757d;
-    font-size: 12px;
+    color: #9ca3af;
+    font-size: 10px;
     font-weight: 700;
-    padding: 12px 20px 12px 20px;
+    letter-spacing: 1px;
+    padding: 16px 20px 10px 20px;
     text-transform: uppercase;
     background: transparent;
+}
+
+#system_divider {
+    background-color: #dee2e6;
+    border: none;
+    max-height: 1px;
+    margin: 8px 16px 0px 16px;
 }
 
 /* NavButton Styles - Default (Inactive) */
@@ -89,20 +97,20 @@ NavButton:hover #nav_text {
 
 /* Active/Checked State */
 NavButton:checked {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(36, 51, 80, 0.18), stop:1 rgba(36, 51, 80, 0.06));
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(28, 44, 85, 0.14), stop:1 rgba(28, 44, 85, 0.04));
     border: none;
-    border-left: 4px solid #243350;
+    border-left: 4px solid #1C2C55;
     border-radius: 8px;
 }
 
 NavButton:checked #nav_icon {
-    color: #243350;
-    font-weight: 700;
+    color: #1C2C55;
+    font-weight: 800;
 }
 
 NavButton:checked #nav_text {
-    color: #243350;
-    font-weight: 600;
+    color: #1C2C55;
+    font-weight: 700;
 }
 
 /* Logout Button */
@@ -136,7 +144,7 @@ NavButton:checked #nav_text {
 
 #top_bar {
     background-color: #ffffff;
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: 1px solid #E5E7EB;
 }
 
 /* Page Title */
@@ -150,9 +158,9 @@ NavButton:checked #nav_text {
 /* Search Container */
 #search_container {
     background-color: #f8f9fa;
-    border: 2px solid #cdcdcd;
+    border: 1.5px solid #dee2e6;
     border-radius: 10px;
-    min-height: 45px;
+    max-height: 38px;
 }
 
 #search_icon {
@@ -193,11 +201,14 @@ NavButton:checked #nav_text {
 /* User Profile Container */
 #profile_container {
     background-color: transparent;
-    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 4px 8px;
 }
 
 #profile_container:hover {
     background-color: #f8f9fa;
+    border: 1px solid #E5E7EB;
 }
 
 #user_name {
@@ -288,34 +299,32 @@ QLabel {
 #table_frame,
 #data_table {
     background-color: #ffffff;
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
+    border: 1px solid #EAEDF1;
+    border-radius: 12px;
 }
 
 #table_header_row {
-    background-color: #f8f9fa;
-    border-bottom: 2px solid #dee2e6;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+    background-color: #243350;
+    border-bottom: 1px solid #E2E8F0;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
 }
 
 #table_header_cell {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
-    color: #6c757d;
-    /* text-transform: uppercase — not supported in Qt QSS; applied in Python via .upper() */
-    /* letter-spacing — not supported in Qt QSS */
+    color: #9BA8BE;
+    letter-spacing: 0.5px;
     background: transparent;
 }
 
-/* NOTE: TableRow inline stylesheet has been removed — these QSS rules now apply correctly */
 #table_row {
     background-color: #ffffff;
-    border-bottom: 1px solid #f1f3f5;
+    border-bottom: 1px solid #F1F5F9;
 }
 
 #table_row:hover {
-    background-color: #F8FAFD;
+    background-color: #F8FAFC;
 }
 
 /* DataTable scrollbar */
@@ -346,7 +355,7 @@ QScrollBar::sub-line:vertical {
 }
 
 #table_cell {
-    font-size: 13px;
+    font-size: 15px;
     color: #212529;
     background: transparent;
 }
@@ -357,20 +366,21 @@ QScrollBar::sub-line:vertical {
 
 #stat_card {
     background-color: #ffffff;
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
+    border: 1px solid #EAEDF1;
+    border-radius: 12px;
 }
 
 #stat_number {
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 32px;
+    font-weight: 800;
     color: #1C2C55;
     background: transparent;
 }
 
 #stat_label {
-    font-size: 13px;
-    color: #6c757d;
+    font-size: 12px;
+    color: #9ca3af;
+    font-weight: 500;
     background: transparent;
 }
 
@@ -513,25 +523,27 @@ QScrollBar::sub-line:vertical {
 
 /* Category tab bar buttons */
 _CategoryTab {
-    background: transparent;
-    color: #6C757D;
-    border: none;
-    border-bottom: 3px solid transparent;
-    border-radius: 0px;
+    background: #FFFFFF;
+    color: #64748b;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
     font-size: 13px;
-    font-weight: 500;
-    padding: 0 16px;
+    font-weight: 600;
+    padding: 8px 20px;
+    margin: 0px 3px;
 }
 
 _CategoryTab:checked {
-    color: #1C2C55;
-    border-bottom: 3px solid #1C2C55;
+    background: #1C2C55;
+    color: #FFFFFF;
+    border: 1px solid #1C2C55;
     font-weight: 700;
 }
 
 _CategoryTab:hover:!checked {
-    color: #343A40;
-    background: #F8F9FA;
+    background: #F1F5F9;
+    color: #334155;
+    border-color: #CBD5E1;
 }
 
 /* Add New dropdown menu */
@@ -620,26 +632,12 @@ ConfirmationDialog {
     background: #F8F9FA;
 }
 
-/* ============================================
-   DATA TABLE — EXTRA
-   ============================================ */
-
-#table_header_cell {
-    color: #9BA3AE;
-    background: transparent;
-}
-
-#table_cell {
-    color: #212529;
-    background: transparent;
-    font-size: 13px;
-}
 
 #table_cell_id {
     color: #6C757D;
     background: transparent;
     font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 #rows_container {
@@ -679,8 +677,8 @@ _BaseFormDialog {
 
 #form_card {
     background: white;
-    border: 1px solid #E4E8EE;
-    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
 }
 
 #form_card QLabel {
@@ -756,13 +754,14 @@ _BaseFormDialog QComboBox,
 _BaseFormDialog QSpinBox,
 _BaseFormDialog QDoubleSpinBox,
 _BaseFormDialog QTextEdit {
-    background: #F8F9FA;
-    border: 1.5px solid #DEE2E6;
-    border-radius: 7px;
-    padding: 8px 12px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 10px 14px;
     font-size: 13px;
-    color: #212529;
+    color: #1E293B;
     selection-background-color: #1C2C55;
+    selection-color: white;
 }
 
 _BaseFormDialog QLineEdit:focus,
@@ -770,36 +769,90 @@ _BaseFormDialog QComboBox:focus,
 _BaseFormDialog QSpinBox:focus,
 _BaseFormDialog QDoubleSpinBox:focus,
 _BaseFormDialog QTextEdit:focus {
-    border-color: #1C2C55;
+    border: 1.5px solid #1C2C55;
     background: white;
 }
 
 _BaseFormDialog QComboBox::drop-down {
     border: none;
-    width: 28px;
+    border-left: 1px solid #E2E8F0;
+    width: 34px;
 }
 
 _BaseFormDialog QComboBox::down-arrow {
-    width: 12px;
-    height: 12px;
+    image: none; /* use standard text if qtawesome arrow isn't rendered, or let Qt render default triangle */
+    width: 14px;
+    height: 14px;
 }
 
 _BaseFormDialog QComboBox QAbstractItemView {
     background: white;
-    border: 1px solid #DEE2E6;
+    border: 1px solid #E2E8F0;
     border-radius: 6px;
-    selection-background-color: #EEF2FF;
+    selection-background-color: #F8FAFC;
     selection-color: #1C2C55;
-    padding: 4px;
+    padding: 6px;
+    outline: none;
+}
+
+_BaseFormDialog QComboBox QAbstractItemView::item {
+    padding: 8px 12px;
+    border-radius: 4px;
+    color: #1E293B;
+    font-size: 13px;
+    margin: 2px 0;
+}
+
+_BaseFormDialog QComboBox QAbstractItemView::item:selected {
+    background: #1C2C55;
+    color: white;
+}
+
+_BaseFormDialog QCheckBox {
+    font-size: 13px;
+    color: #1E293B;
+    spacing: 12px;
+}
+
+_BaseFormDialog QCheckBox::indicator {
+    width: 20px;
+    height: 20px;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    background: white;
+}
+
+_BaseFormDialog QCheckBox::indicator:hover {
+    border: 1px solid #1C2C55;
+}
+
+_BaseFormDialog QCheckBox::indicator:checked {
+    background: #1C2C55;
+    border: 1px solid #1C2C55;
 }
 
 _BaseFormDialog QSpinBox::up-button,
+_BaseFormDialog QDoubleSpinBox::up-button {
+    background: transparent;
+    border-left: 1px solid #E2E8F0;
+    width: 28px;
+    border-top-right-radius: 8px;
+}
+
 _BaseFormDialog QSpinBox::down-button,
-_BaseFormDialog QDoubleSpinBox::up-button,
 _BaseFormDialog QDoubleSpinBox::down-button {
-    background: #DEE2E6;
-    border-radius: 3px;
-    width: 20px;
+    background: transparent;
+    border-left: 1px solid #E2E8F0;
+    border-top: 1px solid #E2E8F0;
+    width: 28px;
+    border-bottom-right-radius: 8px;
+}
+
+_BaseFormDialog QSpinBox::up-button:hover,
+_BaseFormDialog QSpinBox::down-button:hover,
+_BaseFormDialog QDoubleSpinBox::up-button:hover,
+_BaseFormDialog QDoubleSpinBox::down-button:hover {
+    background: #F1F5F9;
 }
 
 /* Form radio buttons */
@@ -870,4 +923,391 @@ _BaseFormDialog QCheckBox::indicator:checked {
 #settings_placeholder_sub {
     font-size: 18px;
     color: #bdc3c7;
+}
+
+/* ============================================
+   INVENTORY DETAILS DIALOG
+   ============================================ */
+
+InventoryDetailsDialog {
+    background: #FFFFFF;
+}
+
+/* ── Header ───────────────────────────────── */
+
+#detail_header_title {
+    color: white;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 16px;
+    font-weight: 700;
+}
+
+#detail_header_sub {
+    color: rgba(255, 255, 255, 0.70);
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 10px;
+}
+
+#detail_header_icon {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 23px;
+}
+
+#detail_id_badge {
+    color: white;
+    background: rgba(255, 255, 255, 0.20);
+    border-radius: 14px;
+    padding: 0 14px;
+    font-family: "Consolas";
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ── Tabs ─────────────────────────────────── */
+
+QTabWidget#detail_tabs {
+    background: #F5F7FA;
+    border: none;
+}
+
+QTabWidget#detail_tabs::pane {
+    border: none;
+    background: #F5F7FA;
+}
+
+QTabWidget#detail_tabs::tab-bar {
+    alignment: left;
+}
+
+#detail_tabs QTabBar::tab {
+    background: #FFFFFF;
+    color: #6C757D;
+    border: none;
+    border-bottom: 2px solid #E2E8F0;
+    padding: 10px 20px;
+    font-family: "Segoe UI";
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 120px;
+}
+
+#detail_tabs QTabBar::tab:selected {
+    color: #1C2C55;
+    border-bottom: 2px solid #1C2C55;
+    font-weight: 700;
+    background: #FFFFFF;
+}
+
+#detail_tabs QTabBar::tab:hover:!selected {
+    background: #F8FAFC;
+    color: #334155;
+    border-bottom: 2px solid #CBD5E1;
+}
+
+/* ── Tab body / scroll areas ──────────────── */
+
+#detail_tab_scroll {
+    background: #F5F7FA;
+    border: none;
+}
+
+#detail_tab_body {
+    background: #F5F7FA;
+}
+
+/* ── Stat chips (inside overview) ──────────── */
+
+#detail_stat_chip {
+    background: #FFFFFF;
+    border: 1px solid #EAEDF1;
+    border-radius: 12px;
+}
+
+#detail_stat_chip QLabel {
+    border: none;
+    background: transparent;
+}
+
+#detail_stat_num {
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 22px;
+    font-weight: 800;
+}
+
+#detail_stat_label {
+    color: #9CA3AF;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 9px;
+}
+
+/* ── Section titles ───────────────────────── */
+
+#detail_section_title {
+    color: #9CA3AF;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+/* ── Dividers ─────────────────────────────── */
+
+#detail_divider {
+    background: #EAEDF1;
+    border: none;
+}
+
+/* ── Piece type chips ──────────────────────── */
+
+#piece_type_chip {
+    background: #FFFFFF;
+    border: 1px solid #EAEDF1;
+    border-radius: 10px;
+}
+
+#piece_type_chip QLabel {
+    border: none;
+    background: transparent;
+}
+
+#piece_type_num {
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#piece_type_label {
+    color: #9CA3AF;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 10px;
+}
+
+/* ── Info rows ────────────────────────────── */
+
+#detail_info_row {
+    background: transparent;
+}
+
+#detail_info_row QLabel {
+    background: transparent;
+    border: none;
+}
+
+#detail_info_label {
+    color: #6C757D;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 11px;
+}
+
+#detail_info_value {
+    color: #212529;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ── Filter bar ───────────────────────────── */
+
+#pieces_filter_bar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #EAEDF1;
+    border-top: none;
+}
+
+#pieces_search {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #1E293B;
+}
+
+#pieces_search:focus {
+    border: 1.5px solid #1C2C55;
+    background: #FFFFFF;
+}
+
+#pieces_filter_combo {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #1E293B;
+    min-width: 90px;
+}
+
+#pieces_filter_combo:focus {
+    border: 1.5px solid #1C2C55;
+}
+
+#pieces_filter_combo::drop-down {
+    border: none;
+    width: 20px;
+}
+
+#pieces_filter_combo QAbstractItemView {
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    selection-background-color: #1C2C55;
+    selection-color: white;
+    padding: 4px;
+    outline: none;
+}
+
+#pieces_filter_combo QAbstractItemView::item {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #1E293B;
+}
+
+#pieces_filter_label {
+    color: #6C757D;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 11px;
+}
+
+#pieces_count_label {
+    color: #9CA3AF;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 11px;
+}
+
+/* ── Pieces table header ──────────────────── */
+
+#pieces_table_header {
+    background: #243350;
+    border-bottom: 1px solid #1C2C55;
+}
+
+#pieces_header_cell {
+    color: #9BA8BE;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 0 4px;
+}
+
+/* ── Piece rows ───────────────────────────── */
+
+#pieces_scroll {
+    background: #FFFFFF;
+    border: none;
+}
+
+#pieces_rows_container {
+    background: #FFFFFF;
+}
+
+#piece_row {
+    background: #FFFFFF;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+#piece_row:hover {
+    background: #F8FAFC;
+}
+
+#piece_cell {
+    background: transparent;
+}
+
+#piece_cell QLabel {
+    background: transparent;
+    border: none;
+}
+
+#pieces_empty {
+    background: transparent;
+    color: #ADB5BD;
+    font-size: 13px;
+    padding: 40px;
+}
+
+/* ── Piece row cells ──────────────────────── */
+
+#piece_display_id {
+    color: #1C2C55;
+    background: transparent;
+    font-family: "Consolas";
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#piece_cell_text {
+    color: #212529;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 12px;
+}
+
+#piece_notes {
+    color: #6C757D;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 11px;
+}
+
+/* ── Pants length tab ─────────────────────── */
+
+#pants_table_header {
+    background: #F8FAFC;
+    border: 1px solid #EAEDF1;
+    border-radius: 8px 8px 0 0;
+}
+
+#pants_header_cell {
+    color: #6C757D;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 4px;
+}
+
+#pants_detail_row {
+    background: #FFFFFF;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+#pants_detail_row QLabel {
+    background: transparent;
+    border: none;
+}
+
+#pants_count_label {
+    color: #212529;
+    background: transparent;
+    font-family: "Segoe UI";
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#pants_bar_bg {
+    background: #F1F5F9;
+    border-radius: 4px;
+    min-width: 40px;
+}
+
+/* ── Dialog footer ────────────────────────── */
+
+#detail_footer {
+    background: #F8F9FA;
+    border-top: 1px solid #E5E7EB;
 }

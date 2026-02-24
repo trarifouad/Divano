@@ -69,6 +69,15 @@ class Sidebar(QWidget):
         # === BOTTOM SECTION ===
         bottom_layout = QVBoxLayout()
         bottom_layout.setSpacing(5)
+
+        # Divider line above SYSTEM
+        divider = QFrame()
+        divider.setObjectName("system_divider")
+        divider.setFrameShape(QFrame.Shape.HLine)
+        divider.setFixedHeight(1)
+        bottom_layout.addWidget(divider)
+        bottom_layout.addSpacing(4)
+
         bottom_label = QLabel("SYSTEM")
         bottom_label.setObjectName("system_section_label")
         bottom_layout.addWidget(bottom_label)

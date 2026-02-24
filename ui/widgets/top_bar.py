@@ -124,7 +124,7 @@ class TopBar(QWidget):
 
     def _build_ui(self):
         main_layout = QHBoxLayout(self)
-        main_layout.setContentsMargins(30, 0, 30, 0)
+        main_layout.setContentsMargins(30, 8, 30, 8)
         main_layout.setSpacing(20)
 
         # ── LEFT: Page Title ────────────────────────────────────
@@ -193,8 +193,8 @@ class TopBar(QWidget):
         self.profile_container.setObjectName("profile_container")
         self.profile_container.setCursor(Qt.CursorShape.PointingHandCursor)
         profile_layout = QHBoxLayout(self.profile_container)
-        profile_layout.setContentsMargins(12, 8, 12, 8)
-        profile_layout.setSpacing(12)
+        profile_layout.setContentsMargins(10, 6, 10, 6)
+        profile_layout.setSpacing(10)
 
         user_info_layout = QVBoxLayout()
         user_info_layout.setSpacing(2)
@@ -208,6 +208,16 @@ class TopBar(QWidget):
         user_info_layout.addWidget(self.user_role_label)
 
         profile_layout.addLayout(user_info_layout)
+
+        # Chevron icon
+        chevron = QLabel()
+        if QTAWESOME_AVAILABLE:
+            chevron.setPixmap(
+                qta.icon("fa5s.chevron-down", color="#9ca3af").pixmap(10, 10))
+        else:
+            chevron.setText("▼")
+        chevron.setStyleSheet("background: transparent;")
+        profile_layout.addWidget(chevron)
 
         self.profile_picture = QLabel()
         self.profile_picture.setObjectName("profile_picture")

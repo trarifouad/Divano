@@ -22,6 +22,7 @@ from ui.views.inventory.inventory_forms import (
     ChaussureFormDialog,
     AccessoireFormDialog,
 )
+from ui.views.inventory.inventory_details import InventoryDetailsDialog
 
 
 # ── Category tab bar ───────────────────────────────────────────────────────
@@ -34,11 +35,10 @@ class _CategoryTab(QPushButton):
         self._label = label
         self._count = count
         self._update_text()
-        self.setFixedHeight(36)
         # Styled via style.qss _CategoryTab selector
 
     def _update_text(self):
-        self.setText(f"  {self._label}  {self._count}")
+        self.setText(f" {self._label}  {self._count} ")
         self.setFont(QFont("Segoe UI", 12))
 
     def set_count(self, count):
@@ -67,15 +67,14 @@ class InventoryView(QWidget):
 
     def _build_ui(self):
         root = QVBoxLayout(self)
-        root.setContentsMargins(24, 20, 24, 24)
+        root.setContentsMargins(32, 24, 32, 32)
         root.setSpacing(0)
         root.addWidget(self._build_header())
-        root.addSpacing(12)
+        root.addSpacing(20)
         root.addWidget(self._build_tab_bar())
-        root.addWidget(self._build_divider())
-        root.addSpacing(10)
+        root.addSpacing(24)
         root.addWidget(self._build_stats_bar())
-        root.addSpacing(12)
+        root.addSpacing(28)
         self._table = DataTable()
         root.addWidget(self._table, 1)
 
@@ -83,10 +82,7 @@ class InventoryView(QWidget):
         w = QWidget()
         lay = QHBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(12)
-        title = QLabel("Inventory")
-        title.setObjectName("view_title")
-        title.setFont(QFont("Segoe UI", 20, QFont.Weight.Bold))
-        lay.addWidget(title); lay.addStretch()
+        lay.addStretch()
         self._add_btn = Btn("Add New", "fa5s.plus", "primary", size=40)
         self._add_btn.clicked.connect(self._show_add_menu)
         lay.addWidget(self._add_btn)
@@ -114,13 +110,6 @@ class InventoryView(QWidget):
         self._tabs["all"].setChecked(True)
         lay.addStretch()
         return w
-
-    def _build_divider(self):
-        line = QFrame()
-        line.setObjectName("inventory_divider")
-        line.setFrameShape(QFrame.Shape.HLine)
-        line.setFixedHeight(1)
-        return line
 
     def _build_stats_bar(self):
         self._stats = StatsBar()
@@ -243,36 +232,147 @@ class InventoryView(QWidget):
     def _load_sample_data(self):
         self._costumes = [
             {"id": "s15", "name": "Classic Navy Blue", "type": "3-piece",
-             "color": "Navy Blue", "sizes": "46→58", "total": 18, "available": 12},
+             "color": "Navy Blue", "sizes": "46→58", "total": 18, "available": 12,
+             "pieces": [
+                 {"display_id": "s15v46", "piece_type": "Vest",    "size": 46, "condition": "good",    "status": "available"},
+                 {"display_id": "s15p46", "piece_type": "Pants",   "size": 46, "condition": "good",    "status": "rented", "length": 100},
+                 {"display_id": "s15j46", "piece_type": "Jacket",  "size": 46, "condition": "new",     "status": "available"},
+                 {"display_id": "s15v50", "piece_type": "Vest",    "size": 50, "condition": "good",    "status": "available"},
+                 {"display_id": "s15p50", "piece_type": "Pants",   "size": 50, "condition": "fair",    "status": "cleaning", "length": 104},
+                 {"display_id": "s15j50", "piece_type": "Jacket",  "size": 50, "condition": "good",    "status": "rented"},
+                 {"display_id": "s15v54", "piece_type": "Vest",    "size": 54, "condition": "new",     "status": "available"},
+                 {"display_id": "s15p54", "piece_type": "Pants",   "size": 54, "condition": "good",    "status": "available", "length": 108},
+                 {"display_id": "s15j54", "piece_type": "Jacket",  "size": 54, "condition": "good",    "status": "available"},
+                 {"display_id": "s15v58", "piece_type": "Vest",    "size": 58, "condition": "damaged", "status": "damaged"},
+                 {"display_id": "s15p58", "piece_type": "Pants",   "size": 58, "condition": "good",    "status": "rented", "length": 112},
+                 {"display_id": "s15j58", "piece_type": "Jacket",  "size": 58, "condition": "good",    "status": "available"},
+             ]},
             {"id": "s7",  "name": "Luxury Black Eve",  "type": "3-piece",
-             "color": "Black",     "sizes": "44→56", "total": 15, "available": 10},
+             "color": "Black",     "sizes": "44→56", "total": 15, "available": 10,
+             "pieces": [
+                 {"display_id": "s7v44", "piece_type": "Vest",   "size": 44, "condition": "good",  "status": "available"},
+                 {"display_id": "s7p44", "piece_type": "Pants",  "size": 44, "condition": "good",  "status": "available", "length": 98},
+                 {"display_id": "s7j44", "piece_type": "Jacket", "size": 44, "condition": "new",   "status": "available"},
+                 {"display_id": "s7v48", "piece_type": "Vest",   "size": 48, "condition": "good",  "status": "rented"},
+                 {"display_id": "s7p48", "piece_type": "Pants",  "size": 48, "condition": "fair",  "status": "rented", "length": 102},
+                 {"display_id": "s7j48", "piece_type": "Jacket", "size": 48, "condition": "good",  "status": "rented"},
+             ]},
             {"id": "s3",  "name": "Modern Gray",       "type": "2-piece",
-             "color": "Gray",      "sizes": "46→60", "total": 20, "available": 6},
+             "color": "Gray",      "sizes": "46→60", "total": 20, "available": 6,
+             "pieces": [
+                 {"display_id": "s3v46", "piece_type": "Vest",  "size": 46, "condition": "good",    "status": "rented"},
+                 {"display_id": "s3p46", "piece_type": "Pants", "size": 46, "condition": "good",    "status": "rented", "length": 100},
+                 {"display_id": "s3v50", "piece_type": "Vest",  "size": 50, "condition": "good",    "status": "available"},
+                 {"display_id": "s3p50", "piece_type": "Pants", "size": 50, "condition": "good",    "status": "available", "length": 104},
+                 {"display_id": "s3v54", "piece_type": "Vest",  "size": 54, "condition": "damaged", "status": "damaged"},
+                 {"display_id": "s3p54", "piece_type": "Pants", "size": 54, "condition": "fair",    "status": "cleaning", "length": 108},
+             ]},
             {"id": "s11", "name": "Charcoal Classic",  "type": "3-piece",
-             "color": "Charcoal",  "sizes": "48→54", "total": 9,  "available": 1},
+             "color": "Charcoal",  "sizes": "48→54", "total": 9,  "available": 1,
+             "pieces": [
+                 {"display_id": "s11v48", "piece_type": "Vest",   "size": 48, "condition": "good", "status": "rented"},
+                 {"display_id": "s11p48", "piece_type": "Pants",  "size": 48, "condition": "good", "status": "rented", "length": 102},
+                 {"display_id": "s11j48", "piece_type": "Jacket", "size": 48, "condition": "good", "status": "rented"},
+                 {"display_id": "s11v52", "piece_type": "Vest",   "size": 52, "condition": "fair", "status": "cleaning"},
+                 {"display_id": "s11p52", "piece_type": "Pants",  "size": 52, "condition": "good", "status": "rented", "length": 106},
+                 {"display_id": "s11j52", "piece_type": "Jacket", "size": 52, "condition": "good", "status": "available"},
+             ]},
         ]
         self._chemises = [
             {"id": "ch1", "name": "Slim Fit White",  "color": "White",
-             "sizes": "XS S M L XL",    "total": 10, "available": 8},
+             "sizes": "XS S M L XL",    "total": 10, "available": 8,
+             "pieces": [
+                 {"display_id": "ch1-XS-1", "size": "XS", "condition": "new",  "status": "available"},
+                 {"display_id": "ch1-XS-2", "size": "XS", "condition": "new",  "status": "available"},
+                 {"display_id": "ch1-S-1",  "size": "S",  "condition": "good", "status": "available"},
+                 {"display_id": "ch1-S-2",  "size": "S",  "condition": "good", "status": "available"},
+                 {"display_id": "ch1-M-1",  "size": "M",  "condition": "good", "status": "available"},
+                 {"display_id": "ch1-M-2",  "size": "M",  "condition": "good", "status": "available"},
+                 {"display_id": "ch1-L-1",  "size": "L",  "condition": "good", "status": "rented"},
+                 {"display_id": "ch1-L-2",  "size": "L",  "condition": "good", "status": "rented"},
+                 {"display_id": "ch1-XL-1", "size": "XL", "condition": "fair", "status": "available"},
+                 {"display_id": "ch1-XL-2", "size": "XL", "condition": "fair", "status": "available"},
+             ]},
             {"id": "ch2", "name": "Classic Oxford",  "color": "Ivory",
-             "sizes": "S M L XL 2XL",   "total": 5,  "available": 5},
+             "sizes": "S M L XL 2XL",   "total": 5,  "available": 5,
+             "pieces": [
+                 {"display_id": "ch2-S",   "size": "S",   "condition": "new", "status": "available"},
+                 {"display_id": "ch2-M",   "size": "M",   "condition": "new", "status": "available"},
+                 {"display_id": "ch2-L",   "size": "L",   "condition": "new", "status": "available"},
+                 {"display_id": "ch2-XL",  "size": "XL",  "condition": "new", "status": "available"},
+                 {"display_id": "ch2-2XL", "size": "2XL", "condition": "new", "status": "available"},
+             ]},
             {"id": "ch3", "name": "Luxury Satin",    "color": "White",
-             "sizes": "M L XL 2XL",     "total": 4,  "available": 2},
+             "sizes": "M L XL 2XL",     "total": 4,  "available": 2,
+             "pieces": [
+                 {"display_id": "ch3-M",   "size": "M",   "condition": "good", "status": "rented"},
+                 {"display_id": "ch3-L",   "size": "L",   "condition": "good", "status": "rented"},
+                 {"display_id": "ch3-XL",  "size": "XL",  "condition": "good", "status": "available"},
+                 {"display_id": "ch3-2XL", "size": "2XL", "condition": "fair", "status": "available"},
+             ]},
         ]
         self._chaussures = [
             {"id": "sh1", "name": "Classic Black Oxford", "color": "Black",
-             "sizes": "40 41 42 43", "total": 4, "available": 3},
+             "sizes": "40 41 42 43", "total": 4, "available": 3,
+             "pieces": [
+                 {"display_id": "sh1-40", "size": 40, "condition": "good", "status": "available"},
+                 {"display_id": "sh1-41", "size": 41, "condition": "good", "status": "available"},
+                 {"display_id": "sh1-42", "size": 42, "condition": "good", "status": "rented"},
+                 {"display_id": "sh1-43", "size": 43, "condition": "new",  "status": "available"},
+             ]},
             {"id": "sh2", "name": "Brown Derby",          "color": "Brown",
-             "sizes": "41 42 43 44", "total": 4, "available": 1},
+             "sizes": "41 42 43 44", "total": 4, "available": 1,
+             "pieces": [
+                 {"display_id": "sh2-41", "size": 41, "condition": "fair",    "status": "rented"},
+                 {"display_id": "sh2-42", "size": 42, "condition": "good",    "status": "rented"},
+                 {"display_id": "sh2-43", "size": 43, "condition": "good",    "status": "rented"},
+                 {"display_id": "sh2-44", "size": 44, "condition": "good",    "status": "available"},
+             ]},
             {"id": "sh3", "name": "White Formal",         "color": "White",
-             "sizes": "39 40 41 42", "total": 4, "available": 4},
+             "sizes": "39 40 41 42", "total": 4, "available": 4,
+             "pieces": [
+                 {"display_id": "sh3-39", "size": 39, "condition": "new",  "status": "available"},
+                 {"display_id": "sh3-40", "size": 40, "condition": "new",  "status": "available"},
+                 {"display_id": "sh3-41", "size": 41, "condition": "new",  "status": "available"},
+                 {"display_id": "sh3-42", "size": 42, "condition": "new",  "status": "available"},
+             ]},
         ]
         self._accessoires = [
-            {"id": "ac1", "type": "Papillon", "color": "Black",     "total": 5, "available": 3},
-            {"id": "ac2", "type": "Papillon", "color": "Navy Blue", "total": 3, "available": 1},
-            {"id": "ac3", "type": "Cravate",  "color": "Black",     "total": 4, "available": 4},
-            {"id": "ac4", "type": "Cravate",  "color": "Red",       "total": 2, "available": 0},
-            {"id": "ac5", "type": "Fleur",    "color": "White",     "total": 6, "available": 5},
+            {"id": "ac1", "type": "Papillon", "color": "Black",     "total": 5, "available": 3,
+             "pieces": [
+                 {"display_id": "ac1-1", "condition": "good", "status": "available"},
+                 {"display_id": "ac1-2", "condition": "good", "status": "available"},
+                 {"display_id": "ac1-3", "condition": "good", "status": "rented"},
+                 {"display_id": "ac1-4", "condition": "fair", "status": "rented"},
+                 {"display_id": "ac1-5", "condition": "good", "status": "available"},
+             ]},
+            {"id": "ac2", "type": "Papillon", "color": "Navy Blue", "total": 3, "available": 1,
+             "pieces": [
+                 {"display_id": "ac2-1", "condition": "good", "status": "rented"},
+                 {"display_id": "ac2-2", "condition": "good", "status": "rented"},
+                 {"display_id": "ac2-3", "condition": "good", "status": "available"},
+             ]},
+            {"id": "ac3", "type": "Cravate",  "color": "Black",     "total": 4, "available": 4,
+             "pieces": [
+                 {"display_id": "ac3-1", "condition": "new", "status": "available"},
+                 {"display_id": "ac3-2", "condition": "new", "status": "available"},
+                 {"display_id": "ac3-3", "condition": "new", "status": "available"},
+                 {"display_id": "ac3-4", "condition": "new", "status": "available"},
+             ]},
+            {"id": "ac4", "type": "Cravate",  "color": "Red",       "total": 2, "available": 0,
+             "pieces": [
+                 {"display_id": "ac4-1", "condition": "good", "status": "rented"},
+                 {"display_id": "ac4-2", "condition": "good", "status": "rented"},
+             ]},
+            {"id": "ac5", "type": "Fleur",    "color": "White",     "total": 6, "available": 5,
+             "pieces": [
+                 {"display_id": "ac5-1", "condition": "new",  "status": "available"},
+                 {"display_id": "ac5-2", "condition": "new",  "status": "available"},
+                 {"display_id": "ac5-3", "condition": "new",  "status": "available"},
+                 {"display_id": "ac5-4", "condition": "good", "status": "available"},
+                 {"display_id": "ac5-5", "condition": "good", "status": "rented"},
+                 {"display_id": "ac5-6", "condition": "good", "status": "available"},
+             ]},
         ]
         self._update_stats()
         self._update_tab_counts()
@@ -318,15 +418,157 @@ class InventoryView(QWidget):
 
     def _create_actions(self, series_id):
         actions = SeriesActions()
-        actions.details.connect(lambda: self.open_series_details.emit(series_id))
-        actions.edit.connect(lambda: self.edit_series.emit(series_id))
+        actions.details.connect(lambda: self._show_details(series_id))
+        actions.edit.connect(lambda: self._edit_item(series_id))
         actions.delete.connect(lambda: self._confirm_delete(series_id))
         return actions
+
+    def _find_item(self, item_id: str):
+        """Find an item by ID and return (data_dict, category_string)."""
+        for item in self._costumes:
+            if item["id"] == item_id:
+                return item, "costume"
+        for item in self._chemises:
+            if item["id"] == item_id:
+                return item, "chemise"
+        for item in self._chaussures:
+            if item["id"] == item_id:
+                return item, "chaussures"
+        for item in self._accessoires:
+            if item["id"] == item_id:
+                return item, "accessoire"
+        return None, None
+
+    def _show_details(self, item_id: str):
+        data, category = self._find_item(item_id)
+        if data and category:
+            dlg = InventoryDetailsDialog(data, category, parent=self)
+            dlg.exec()
+
+    # ── Edit item — opens pre-filled form dialog ───────────
+
+    def _edit_item(self, item_id: str):
+        data, category = self._find_item(item_id)
+        if not data or not category:
+            return
+
+        if category == "costume":
+            dlg = SeriesFormDialog(parent=self)
+            dlg.setWindowTitle("Edit Costume Series")
+            # Map inventory data → form data shape
+            form_data = {
+                "series_name":   data.get("name", ""),
+                "color":         data.get("color", ""),
+                "costume_type":  data.get("type", "2-piece"),
+            }
+            dlg.set_data(form_data)
+            # Pre-check sizes from the pieces list
+            if data.get("pieces"):
+                existing_sizes = sorted({p["size"] for p in data["pieces"]
+                                         if isinstance(p.get("size"), int)})
+                for sz, cb in dlg._size_checks.items():
+                    cb.setChecked(sz in existing_sizes)
+            dlg.saved.connect(lambda d: self._on_edit_costume(item_id, d))
+            dlg.exec()
+
+        elif category == "chemise":
+            dlg = ChemiseFormDialog(parent=self)
+            dlg.setWindowTitle("Edit Chemise")
+            # Build sizes dict from pieces
+            sizes_dict = {}
+            if data.get("pieces"):
+                for p in data["pieces"]:
+                    sz = p.get("size", "")
+                    sizes_dict[sz] = p.get("quantity", 1)
+            form_data = {
+                "name":  data.get("name", ""),
+                "color": data.get("color", ""),
+                "sizes": sizes_dict,
+            }
+            dlg.set_data(form_data)
+            dlg.saved.connect(lambda d: self._on_edit_chemise(item_id, d))
+            dlg.exec()
+
+        elif category == "chaussures":
+            dlg = ChaussureFormDialog(parent=self)
+            dlg.setWindowTitle("Edit Chaussures")
+            sizes_dict = {}
+            if data.get("pieces"):
+                for p in data["pieces"]:
+                    sz = p.get("size")
+                    if sz is not None:
+                        sizes_dict[sz] = 1
+            form_data = {
+                "name":  data.get("name", ""),
+                "color": data.get("color", ""),
+                "sizes": sizes_dict,
+            }
+            dlg.set_data(form_data)
+            dlg.saved.connect(lambda d: self._on_edit_chaussure(item_id, d))
+            dlg.exec()
+
+        elif category == "accessoire":
+            dlg = AccessoireFormDialog(parent=self)
+            dlg.setWindowTitle("Edit Accessoire")
+            form_data = {
+                "type":     data.get("type", ""),
+                "color":    data.get("color", ""),
+                "quantity":  data.get("total", 1),
+            }
+            dlg.set_data(form_data)
+            dlg.saved.connect(lambda d: self._on_edit_accessoire(item_id, d))
+            dlg.exec()
+
+    # ── Edit save handlers — update in-place + refresh ─────
+
+    def _on_edit_costume(self, item_id: str, data: dict):
+        for item in self._costumes:
+            if item["id"] == item_id:
+                item["name"]  = data["series_name"]
+                item["color"] = data["color"]
+                item["type"]  = data["costume_type"]
+                sizes_str = "→".join(
+                    str(s) for s in data["sizes"][:1] + data["sizes"][-1:]
+                ) if len(data["sizes"]) > 1 else str(data["sizes"][0])
+                item["sizes"] = sizes_str
+                break
+        self.refresh()
+
+    def _on_edit_chemise(self, item_id: str, data: dict):
+        for item in self._chemises:
+            if item["id"] == item_id:
+                item["name"]  = data["name"]
+                item["color"] = data["color"]
+                total = sum(data["sizes"].values())
+                item["sizes"] = " ".join(data["sizes"].keys())
+                item["total"] = total
+                break
+        self.refresh()
+
+    def _on_edit_chaussure(self, item_id: str, data: dict):
+        for item in self._chaussures:
+            if item["id"] == item_id:
+                item["name"]  = data["name"]
+                item["color"] = data["color"]
+                total = sum(data["sizes"].values())
+                item["sizes"] = " ".join(str(s) for s in data["sizes"].keys())
+                item["total"] = total
+                break
+        self.refresh()
+
+    def _on_edit_accessoire(self, item_id: str, data: dict):
+        for item in self._accessoires:
+            if item["id"] == item_id:
+                item["type"]  = data["type"]
+                item["color"] = data["color"]
+                item["total"] = data["quantity"]
+                break
+        self.refresh()
 
     def _render_all(self):
         self._set_header_if_changed("all", [
             ("ID", 1), ("Name / Type", 3), ("Category", 2),
-            ("Total", 1), ("Available", 2), ("Actions", 2),
+            ("Available", 2), ("Actions", 2),
         ])
         self._table.clear_rows()
         combined = []
@@ -345,7 +587,6 @@ class InventoryView(QWidget):
         for item in combined:
             self._table.add_row([
                 (item["id"], 1), (item["_display"], 3), (item["_cat"], 2),
-                (str(item["total"]), 1),
                 (AvailabilityBadge(item["available"], item["total"]), 2),
                 (self._create_actions(item["id"]), 2),
             ])
@@ -353,7 +594,7 @@ class InventoryView(QWidget):
     def _render_costumes(self):
         self._set_header_if_changed("costumes", [
             ("ID", 1), ("Series Name", 3), ("Type", 2), ("Color", 2),
-            ("Sizes", 2), ("Total", 1), ("Available", 2), ("Actions", 2),
+            ("Sizes", 2), ("Available", 2), ("Actions", 2),
         ])
         self._table.clear_rows()
         data = self._filter(self._costumes, "id", "name", "color", "type")
@@ -362,7 +603,7 @@ class InventoryView(QWidget):
         for item in data:
             self._table.add_row([
                 (item["id"], 1), (item["name"], 3), (item["type"], 2), (item["color"], 2),
-                (item["sizes"], 2), (str(item["total"]), 1),
+                (item["sizes"], 2),
                 (AvailabilityBadge(item["available"], item["total"]), 2),
                 (self._create_actions(item["id"]), 2),
             ])
@@ -370,7 +611,7 @@ class InventoryView(QWidget):
     def _render_chemises(self):
         self._set_header_if_changed("chemises", [
             ("ID", 1), ("Name", 3), ("Color", 2), ("Sizes", 3),
-            ("Total", 1), ("Available", 2), ("Actions", 2),
+            ("Available", 2), ("Actions", 2),
         ])
         self._table.clear_rows()
         data = self._filter(self._chemises, "id", "name", "color")
@@ -379,7 +620,6 @@ class InventoryView(QWidget):
         for item in data:
             self._table.add_row([
                 (item["id"], 1), (item["name"], 3), (item["color"], 2), (item["sizes"], 3),
-                (str(item["total"]), 1),
                 (AvailabilityBadge(item["available"], item["total"]), 2),
                 (self._create_actions(item["id"]), 2),
             ])
@@ -387,7 +627,7 @@ class InventoryView(QWidget):
     def _render_chaussures(self):
         self._set_header_if_changed("chaussures", [
             ("ID", 1), ("Name", 3), ("Color", 2), ("Pointures", 3),
-            ("Total", 1), ("Available", 2), ("Actions", 2),
+            ("Available", 2), ("Actions", 2),
         ])
         self._table.clear_rows()
         data = self._filter(self._chaussures, "id", "name", "color")
@@ -396,7 +636,6 @@ class InventoryView(QWidget):
         for item in data:
             self._table.add_row([
                 (item["id"], 1), (item["name"], 3), (item["color"], 2), (item["sizes"], 3),
-                (str(item["total"]), 1),
                 (AvailabilityBadge(item["available"], item["total"]), 2),
                 (self._create_actions(item["id"]), 2),
             ])
@@ -404,7 +643,7 @@ class InventoryView(QWidget):
     def _render_accessoires(self):
         self._set_header_if_changed("accessoires", [
             ("ID", 1), ("Type", 2), ("Color", 2),
-            ("Total", 1), ("Available", 2), ("Actions", 2),
+            ("Available", 2), ("Actions", 2),
         ])
         self._table.clear_rows()
         data = self._filter(self._accessoires, "id", "type", "color")
@@ -413,7 +652,6 @@ class InventoryView(QWidget):
         for item in data:
             self._table.add_row([
                 (item["id"], 1), (item["type"], 2), (item["color"], 2),
-                (str(item["total"]), 1),
                 (AvailabilityBadge(item["available"], item["total"]), 2),
                 (self._create_actions(item["id"]), 2),
             ])
