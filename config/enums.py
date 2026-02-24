@@ -15,10 +15,9 @@ from enum import Enum
 class PieceType(str, Enum):
     """Type de pièce de costume"""
 
-    VEST = "v"  # Gilet
-    PANTS = "p"  # Pantalon
-    JACKET = "j"  # Veste
-
+    GILET = "g"  # Gilet
+    PANTALON = "p"  # Pantalon
+    VESTE = "v"  # Veste
 
 class Condition(str, Enum):
     """État physique d'une pièce
@@ -36,8 +35,8 @@ class Condition(str, Enum):
 class CostumeType(str, Enum):
     """Type de costume (nombre de pièces)"""
 
-    TWO_PIECE = "2-piece"  # Gilet + Pantalon
-    THREE_PIECE = "3-piece"  # Gilet + Pantalon + Veste
+    TWO_PIECE = "2p"  # Veste + Pantalon
+    THREE_PIECE = "3p"  # Gilet + Pantalon + Veste
 
 
 # ──────────────────────────────────────────────
@@ -48,7 +47,7 @@ class CostumeType(str, Enum):
 class ReservationStatus(str, Enum):
     """Cycle de vie d'une réservation :
     PENDING → CONFIRMED → PICKED_UP → RETURNED → CLEANING → COMPLETED
-         ↓
+         ↓      ↓
     CANCELLED  (depuis PENDING ou CONFIRMED)
     """
 
@@ -87,7 +86,7 @@ class PaymentType(str, Enum):
 class PaymentMethod(str, Enum):
     """Méthode de paiement (labels uniquement, pas de traitement en ligne)
 
-    Exemples algériens :
+    Exemples :
     - CASH : Espèces
     - MOBILE_TRANSFER : BaridiMob, Dahabia
     - BANK_TRANSFER : CCP, virement bancaire
