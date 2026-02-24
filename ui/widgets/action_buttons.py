@@ -150,8 +150,8 @@ class IconBtn(QPushButton):
         icon: str,
         color: str = "#495057",
         tooltip: str = "",
-        sz: int = 30,
-        icon_sz: int = 14,
+        sz: int = 34,
+        icon_sz: int = 16,
         parent=None,
     ):
         super().__init__(parent)
@@ -167,8 +167,8 @@ class IconBtn(QPushButton):
                 border: none;
                 border-radius: {sz // 2}px;
             }}
-            QPushButton:hover {{ background: {color}18; }}
-            QPushButton:pressed {{ background: {color}30; }}
+            QPushButton:hover {{ background: {color}1A; }}
+            QPushButton:pressed {{ background: {color}33; }}
         """)
 
 
@@ -180,7 +180,7 @@ def _action_layout(parent: QWidget) -> QHBoxLayout:
     """Return a pre-configured QHBoxLayout for action button groups."""
     lay = QHBoxLayout(parent)
     lay.setContentsMargins(4, 2, 4, 2)
-    lay.setSpacing(2)
+    lay.setSpacing(6)
     lay.setAlignment(Qt.AlignmentFlag.AlignLeft)
     return lay
 
