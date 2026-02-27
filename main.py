@@ -11,22 +11,23 @@ from dotenv import load_dotenv
 
 from database.db_manager import DatabaseManager
 from ui.main_window import MainWindow
+from ui.dialogs.login_screen import LoginScreen, get_users, add_user
+from ui.dialogs.first_time_setup import FirstRunWizard
+from ui.components.session import Session
 from utils.logger import setup_logger
+
 
 
 def main():
     """Application entry point"""
-    # Load environment variables
     load_dotenv()
-    
-    # Setup logging
+
     logger = setup_logger()
     logger.info("=" * 60)
     logger.info("Starting Costume Rental System")
     logger.info("=" * 60)
 
-    
-    # Initialize database
+    # ── Database ───────────────────────────────────────────────
     try:
         db_manager = DatabaseManager()
         db_manager.initialize()
@@ -35,15 +36,12 @@ def main():
         logger.error(f"❌ Failed to initialize database: {e}")
         sys.exit(1)
 
-    
-    # Create Qt application
+    # ── Qt application ─────────────────────────────────────────
     app = QApplication(sys.argv)
     app.setApplicationName("Costume Rental System")
     app.setOrganizationName("Costume Rental")
-    
-    # ============================================================
-    # LOAD BUNDLED FONTS
-    # ============================================================
+
+    # ── Load bundled fonts ─────────────────────────────────────
     fonts_dir = os.path.join(os.path.dirname(__file__), "ui", "resources", "fonts")
     if os.path.isdir(fonts_dir):
         for font_file in glob.glob(os.path.join(fonts_dir, "*.ttf")):
@@ -53,30 +51,26 @@ def main():
                 logger.info(f"✅ Loaded font: {os.path.basename(font_file)} -> {families}")
             else:
                 logger.warning(f"⚠️ Failed to load font: {font_file}")
-    
-    # ============================================================
-    # FORCE LIGHT MODE - Prevent system dark mode override
-    # ============================================================
-    app.setStyle("Fusion")  # Use Fusion style (consistent across platforms)
-    
-    # Set custom palette to force light mode
+
+    # ── Force light mode ───────────────────────────────────────
+    app.setStyle("Fusion")
     palette = QPalette()
-    palette.setColor(QPalette.ColorRole.Window, QColor(255, 255, 255))
-    palette.setColor(QPalette.ColorRole.WindowText, QColor(0, 0, 0))
-    palette.setColor(QPalette.ColorRole.Base, QColor(255, 255, 255))
-    palette.setColor(QPalette.ColorRole.AlternateBase, QColor(245, 245, 245))
-    palette.setColor(QPalette.ColorRole.ToolTipBase, QColor(255, 255, 255))
-    palette.setColor(QPalette.ColorRole.ToolTipText, QColor(0, 0, 0))
-    palette.setColor(QPalette.ColorRole.Text, QColor(0, 0, 0))
-    palette.setColor(QPalette.ColorRole.Button, QColor(240, 240, 240))
-    palette.setColor(QPalette.ColorRole.ButtonText, QColor(0, 0, 0))
-    palette.setColor(QPalette.ColorRole.BrightText, QColor(255, 0, 0))
-    palette.setColor(QPalette.ColorRole.Link, QColor(42, 130, 218))
-    palette.setColor(QPalette.ColorRole.Highlight, QColor(42, 130, 218))
+    palette.setColor(QPalette.ColorRole.Window,          QColor(255, 255, 255))
+    palette.setColor(QPalette.ColorRole.WindowText,      QColor(0,   0,   0  ))
+    palette.setColor(QPalette.ColorRole.Base,            QColor(255, 255, 255))
+    palette.setColor(QPalette.ColorRole.AlternateBase,   QColor(245, 245, 245))
+    palette.setColor(QPalette.ColorRole.ToolTipBase,     QColor(255, 255, 255))
+    palette.setColor(QPalette.ColorRole.ToolTipText,     QColor(0,   0,   0  ))
+    palette.setColor(QPalette.ColorRole.Text,            QColor(0,   0,   0  ))
+    palette.setColor(QPalette.ColorRole.Button,          QColor(240, 240, 240))
+    palette.setColor(QPalette.ColorRole.ButtonText,      QColor(0,   0,   0  ))
+    palette.setColor(QPalette.ColorRole.BrightText,      QColor(255, 0,   0  ))
+    palette.setColor(QPalette.ColorRole.Link,            QColor(42,  130, 218))
+    palette.setColor(QPalette.ColorRole.Highlight,       QColor(42,  130, 218))
     palette.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
     app.setPalette(palette)
-    
-    # Load QSS stylesheet (this will now take precedence)
+
+    # ── Stylesheet ─────────────────────────────────────────────
     qss_path = os.path.join(os.path.dirname(__file__), "ui", "resources", "style.qss")
     if os.path.exists(qss_path):
         with open(qss_path, "r", encoding="utf-8") as f:
@@ -84,31 +78,60 @@ def main():
         logger.info("✅ Custom stylesheet loaded")
     else:
         logger.warning(f"⚠️ Stylesheet not found at {qss_path}")
-        # Fallback font setting
-        app.setStyleSheet("""
-            * {
-                font-family: "Segoe UI", "Noto Color Emoji", Arial, sans-serif;
-            }
-        """)
-    
-    # Create and show main window
-    try:
-        main_window = MainWindow()
-        main_window.show()
-        logger.info("✅ Main window displayed")
-        logger.info("🚀 Application is running...")
-    except Exception as e:
-        logger.error(f"❌ Failed to create main window: {e}")
-        import traceback
-        logger.error(traceback.format_exc())
-        sys.exit(1)
+        app.setStyleSheet('* { font-family: "Segoe UI", Arial, sans-serif; }')
 
-    
-    # Run application
+    # ── Step 1: First-run check ────────────────────────────────
+    def _create_owner(owner_data: dict):
+        """Handle owner account creation from first-run wizard"""
+        add_user({
+            "full_name": owner_data['full_name'],
+            "role": "owner",
+            "auth_mode": owner_data.get('auth_mode', 'pin'),
+            "auth_value": owner_data.get('password', owner_data.get('pin', '1234')),
+        })
+        logger.info(f"Owner account created: {owner_data['full_name']}")
+
+    users = get_users()
+    if not users:
+        logger.info("No users found — launching first-run wizard")
+        wizard = FirstRunWizard()
+        wizard.finished_setup.connect(_create_owner)
+        result = wizard.exec()
+        if result == 0:
+            logger.info("First-run wizard cancelled — exiting")
+            sys.exit(0)
+        logger.info("✅ Owner account created")
+
+    # ── Step 2: Show login, then main window ───────────────────
+    login = LoginScreen()
+    main_window = MainWindow()
+
+    def _on_login(user: dict):
+        Session.login(user)
+        logger.info(f"✅ Logged in: {user['full_name']} ({user['role']})")
+        login.hide()
+        main_window.on_session_started()
+        main_window.showMaximized()
+        logger.info("✅ Main window displayed")
+
+    def _on_logout():
+        Session.logout()
+        logger.info("🚪 User logged out")
+        main_window.hide()
+        login.reset()
+        login.showMaximized()
+        logger.info("🔐 Login screen displayed")
+
+    login.login_success.connect(_on_login)
+    main_window.logout_requested.connect(_on_logout)
+
+    login.showMaximized()
+    logger.info("🔐 Login screen displayed")
+    logger.info("🚀 Application is running...")
+
     exit_code = app.exec()
     logger.info(f"Application exited with code: {exit_code}")
     sys.exit(exit_code)
-
 
 
 if __name__ == "__main__":

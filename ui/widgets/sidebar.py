@@ -87,10 +87,10 @@ class Sidebar(QWidget):
         self.nav_buttons["reports"] = reports_btn
         bottom_layout.addWidget(reports_btn)
 
-        settings_btn = NavButton("Settings", "fa5s.cog")
-        settings_btn.clicked.connect(partial(self.on_nav_clicked, "settings"))
-        self.nav_buttons["settings"] = settings_btn
-        bottom_layout.addWidget(settings_btn)
+        self._settings_btn = NavButton("Settings", "fa5s.cog")
+        self._settings_btn.clicked.connect(partial(self.on_nav_clicked, "settings"))
+        self.nav_buttons["settings"] = self._settings_btn
+        bottom_layout.addWidget(self._settings_btn)
 
         logout_btn = QPushButton("  🚪  Logout")
         logout_btn.setObjectName("logout_btn")
@@ -157,6 +157,10 @@ class Sidebar(QWidget):
         btn.setChecked(True)
         self.current_button = btn
     
+    def set_settings_visible(self, visible: bool):
+        """Show or hide the Settings button (hidden for employees)."""
+        self._settings_btn.setVisible(visible)
+
     def apply_styles(self):
         """Apply sidebar background styles"""
         # Styling moved to QSS

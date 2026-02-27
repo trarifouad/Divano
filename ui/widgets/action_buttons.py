@@ -89,8 +89,8 @@ class Btn(QPushButton):
                     font-family: Segoe UI;
                     font-weight: 600;
                 }}
-                QPushButton:hover {{ background: {bg}18; }}
-                QPushButton:pressed {{ background: {bg}30; }}
+                QPushButton:hover {{ background: #18{bg[1:]}; }}
+                QPushButton:pressed {{ background: #30{bg[1:]}; }}
                 QPushButton:disabled {{ background: #F0F2F5; color: #ADB5BD; border-color: #CED4DA; }}
             """)
             icon_color = bg

@@ -3,8 +3,11 @@ Main application window with TopBar integration
 """
 from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout,
                               QStackedWidget, QVBoxLayout)
+from PyQt6.QtCore import pyqtSignal
+
 from ui.widgets.sidebar import Sidebar
 from ui.widgets.top_bar import TopBar
+from ui.components.session import Session
 
 # === VIEW IMPORTS ===
 from ui.views.dashboard_view import DashboardView
@@ -21,6 +24,10 @@ TOP_BAR_HEIGHT = 64
 
 
 class MainWindow(QMainWindow):
+
+    # Emitted when user clicks Logout — main.py listens to this
+    logout_requested = pyqtSignal()
+
     def __init__(self):
         super().__init__()
         self.setGeometry(100, 100, 1400, 900)
@@ -35,14 +42,41 @@ class MainWindow(QMainWindow):
         # === SIDEBAR ===
         self.sidebar = Sidebar(self)
         self.sidebar.navigation_changed.connect(self.switch_view)
-        self.sidebar.logout_clicked.connect(self.handle_logout)
+        self.sidebar.logout_clicked.connect(self._handle_logout)
         main_layout.addWidget(self.sidebar)
 
         # === CONTENT STACK ===
         self.content_stack = QStackedWidget()
         main_layout.addWidget(self.content_stack, stretch=1)
 
+        # Keep refs to all top bars so we can update them after login
+        self._top_bars: list[TopBar] = []
+
         self.setup_views()
+
+    # ──────────────────────────────────────────────────────────
+    # Session
+    # ──────────────────────────────────────────────────────────
+
+    def on_session_started(self):
+        """
+        Called by main.py right after a successful login.
+        Updates every top bar with the real user name/role,
+        and hides Settings in the sidebar for employees.
+        """
+        name = Session.display_name()
+        role = Session.role_label()
+
+        for top_bar in self._top_bars:
+            top_bar.set_user_name(name)
+            top_bar.set_user_role(role)
+
+        # Employees cannot access Settings
+        self.sidebar.set_settings_visible(Session.is_owner())
+
+    # ──────────────────────────────────────────────────────────
+    # View setup
+    # ──────────────────────────────────────────────────────────
 
     def setup_views(self):
         """Initialize all views and register them in the stack."""
@@ -61,25 +95,28 @@ class MainWindow(QMainWindow):
 
         for view_name, (title, search_placeholder, ViewClass) in view_configs.items():
             content_widget = ViewClass()
-            page = self._wrap_with_topbar(title, search_placeholder, content_widget)
+            page, top_bar = self._wrap_with_topbar(
+                title, search_placeholder, content_widget)
+            self._top_bars.append(top_bar)
             self.views[view_name] = page
             self.content_stack.addWidget(page)
 
         self.content_stack.setCurrentWidget(self.views["dashboard"])
 
-    def _wrap_with_topbar(self, title, search_placeholder, content_widget):
-        """Wrap a content widget with a TopBar."""
+    def _wrap_with_topbar(self, title, search_placeholder,
+                          content_widget) -> tuple[QWidget, TopBar]:
+        """Wrap a content widget with a TopBar. Returns (page, top_bar)."""
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # === TOP BAR ===
         top_bar = TopBar(page)
         top_bar.setFixedHeight(TOP_BAR_HEIGHT)
         top_bar.set_title(title)
-        top_bar.set_user_name("Youness Kabour")   # TODO: pull from user session
-        top_bar.set_user_role("Admin")            # TODO: pull from user session
+        # Placeholder values — overwritten in on_session_started()
+        top_bar.set_user_name("—")
+        top_bar.set_user_role("—")
 
         if search_placeholder:
             top_bar.set_search_placeholder(search_placeholder)
@@ -88,18 +125,15 @@ class MainWindow(QMainWindow):
             top_bar.hide_search()
 
         top_bar.search_changed.connect(
-            lambda text, w=content_widget: self._propagate_search(w, text)
-        )
+            lambda text, w=content_widget: self._propagate_search(w, text))
         top_bar.notification_clicked.connect(self.on_notification_clicked)
         top_bar.settings_clicked.connect(self.on_settings_clicked)
         top_bar.profile_clicked.connect(self.on_profile_clicked)
 
         layout.addWidget(top_bar)
-
-        # === CONTENT ===
         layout.addWidget(content_widget, stretch=1)
 
-        return page
+        return page, top_bar
 
     # ──────────────────────────────────────────────────────────
     # Search propagation
@@ -114,7 +148,7 @@ class MainWindow(QMainWindow):
     # Navigation
     # ──────────────────────────────────────────────────────────
 
-    def switch_view(self, view_name):
+    def switch_view(self, view_name: str):
         if view_name in self.views:
             self.content_stack.setCurrentWidget(self.views[view_name])
             print(f"🔄 Switched to: {view_name}")
@@ -127,14 +161,15 @@ class MainWindow(QMainWindow):
         print("🔔 Notifications clicked")
 
     def on_settings_clicked(self):
-        print("🌐 Settings clicked")
+        self.switch_view("settings")
 
     def on_profile_clicked(self):
         print("👤 Profile clicked")
 
-    def handle_logout(self):
-        """Handle logout"""
-        print("🚪 Logout clicked")
-        # TODO: Add confirmation dialog
-        # TODO: Close database connections
-        # TODO: Return to login screeN
+    # ──────────────────────────────────────────────────────────
+    # Logout
+    # ──────────────────────────────────────────────────────────
+
+    def _handle_logout(self):
+        """Emit logout_requested — main.py handles Session + screen swap."""
+        self.logout_requested.emit()
