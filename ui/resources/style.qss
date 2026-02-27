@@ -1311,3 +1311,488 @@ QTabWidget#detail_tabs::tab-bar {
     background: #F8F9FA;
     border-top: 1px solid #E5E7EB;
 }
+
+/* ============================================
+   AUTH SCREEN  (login_screen.py)
+   ============================================ */
+
+#auth_screen {
+    background-color: #f5f7fa;
+}
+
+#auth_center {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 16px;
+    min-width: 720px;
+    max-width: 1024px;
+}
+
+/* Logo row */
+#auth_logo_icon {
+    background: transparent;
+}
+
+#auth_app_title {
+    color: #1C2C55;
+    font-size: 26px;
+    font-weight: 800;
+    background: transparent;
+}
+
+#auth_app_subtitle {
+    color: #6c757d;
+    font-size: 13px;
+    font-weight: 500;
+    background: transparent;
+}
+
+/* "Who are you?" label */
+#auth_section_label {
+    color: #343a40;
+    font-size: 13px;
+    font-weight: 700;
+    background: transparent;
+}
+
+/* Cards scroll area */
+#auth_cards_scroll {
+    background: transparent;
+    border: none;
+}
+
+#auth_cards_container {
+    background: transparent;
+}
+
+/* User card — default */
+#auth_user_card {
+    background-color: #ffffff;
+    border: 1.5px solid #dee2e6;
+    border-radius: 12px;
+    color: #212529;
+}
+
+#auth_user_card:hover {
+    border-color: #1C2C55;
+    background-color: #f0f4ff;
+}
+
+#auth_user_card:checked {
+    background-color: #eef2ff;
+    border: 2px solid #1C2C55;
+}
+
+/* Avatar circle inside card */
+#auth_avatar {
+    background-color: #eef2ff;
+    border-radius: 22px;
+}
+
+#auth_user_card:checked #auth_avatar {
+    background-color: #dde4f8;
+}
+
+/* Name inside card */
+#auth_user_name {
+    color: #212529;
+    font-size: 12px;
+    font-weight: 700;
+    background: transparent;
+}
+
+/* Role badges */
+#auth_role_owner {
+    color: #1C2C55;
+    background-color: #dde4f8;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+#auth_role_employee {
+    color: #495057;
+    background-color: #e9ecef;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* Auth panel wrapper */
+#auth_panel {
+    background: transparent;
+}
+
+/* PIN dots */
+#auth_pin_dot_empty {
+    color: #dee2e6;
+    font-size: 18px;
+    background: transparent;
+}
+
+#auth_pin_dot_filled {
+    color: #1C2C55;
+    font-size: 18px;
+    background: transparent;
+}
+
+/* Numpad keys */
+#auth_pin_key {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    color: #1C2C55;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#auth_pin_key:hover {
+    background-color: #eef2ff;
+    border-color: #1C2C55;
+}
+
+#auth_pin_key:pressed {
+    background-color: #dde4f8;
+}
+
+/* Backspace / Enter keys */
+#auth_pin_action {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    color: #495057;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#auth_pin_action:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+}
+
+#auth_pin_action:pressed {
+    background-color: #dee2e6;
+}
+
+/* Password input */
+#auth_password_input {
+    background-color: #f8fafc;
+    border: 1.5px solid #dee2e6;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 14px;
+    color: #1e293b;
+    selection-background-color: #1C2C55;
+    selection-color: white;
+}
+
+#auth_password_input:focus {
+    border-color: #1C2C55;
+    background-color: #ffffff;
+}
+
+/* Enter button (password mode) */
+#auth_enter_btn {
+    background-color: #1C2C55;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 16px;
+}
+
+#auth_enter_btn:hover {
+    background-color: #243350;
+}
+
+#auth_enter_btn:pressed {
+    background-color: #16233f;
+}
+
+/* PIN keyboard hint */
+#auth_pin_hint {
+    color: #6c757d;
+    font-size: 11px;
+    font-weight: 500;
+    background: transparent;
+}
+
+/* "Add Employee" card */
+#auth_add_card {
+    background-color: #ffffff;
+    border: 1.5px dashed #adb5bd;
+    border-radius: 12px;
+    color: #6c757d;
+}
+
+#auth_add_card:hover {
+    border-color: #1C2C55;
+    background-color: #f0f4ff;
+}
+
+#auth_add_icon {
+    background-color: #f0f4ff;
+    border-radius: 22px;
+}
+
+#auth_add_label {
+    color: #6c757d;
+    font-size: 11px;
+    font-weight: 600;
+    background: transparent;
+}
+
+/* "Remove Employee" card */
+#auth_remove_card {
+    background-color: #ffffff;
+    border: 1.5px dashed #dc3545;
+    border-radius: 12px;
+    color: #dc3545;
+}
+
+#auth_remove_card:hover {
+    border-color: #bd2130;
+    background-color: #fff5f5;
+}
+
+#auth_remove_icon {
+    background-color: #fff5f5;
+    border-radius: 22px;
+}
+
+#auth_remove_label {
+    color: #dc3545;
+    font-size: 11px;
+    font-weight: 600;
+    background: transparent;
+}
+
+/* Remove Employee button (red) */
+#auth_remove_btn {
+    background-color: #dc3545;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 16px;
+}
+
+#auth_remove_btn:hover {
+    background-color: #c82333;
+}
+
+#auth_remove_btn:pressed {
+    background-color: #bd2130;
+}
+
+/* Warning label in remove dialog */
+#auth_dlg_warn {
+    color: #dc3545;
+    font-size: 12px;
+    font-weight: 500;
+    background: transparent;
+}
+
+/* Add Employee dialog */
+#auth_add_dlg {
+    background-color: #ffffff;
+}
+
+#auth_dlg_title {
+    color: #1C2C55;
+    font-size: 18px;
+    font-weight: 800;
+    background: transparent;
+}
+
+#auth_dlg_desc {
+    color: #6c757d;
+    font-size: 12px;
+    background: transparent;
+}
+
+#auth_dlg_label {
+    color: #343a40;
+    font-size: 12px;
+    font-weight: 600;
+    background: transparent;
+}
+
+#auth_dlg_combo {
+    background-color: #f8fafc;
+    border: 1.5px solid #dee2e6;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #1e293b;
+}
+
+#auth_dlg_combo:focus {
+    border-color: #1C2C55;
+}
+
+/* Error message */
+#auth_error {
+    color: #dc3545;
+    font-size: 12px;
+    font-weight: 600;
+    background: transparent;
+}
+
+
+/* ============================================
+   FIRST RUN WIZARD  (first_run_wizard.py)
+   ============================================ */
+
+#auth_wizard_header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+#auth_wizard_step_wrap {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #eaedf1;
+}
+
+/* Step indicator dots */
+#auth_step_col {
+    background: transparent;
+}
+
+#auth_step_dot_inactive {
+    background-color: #dee2e6;
+    color: #adb5bd;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#auth_step_dot_active {
+    background-color: #1C2C55;
+    color: #ffffff;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#auth_step_dot_done {
+    background-color: #28a745;
+    color: #ffffff;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#auth_step_line {
+    background-color: #dee2e6;
+    border: none;
+}
+
+#auth_step_label {
+    color: #6c757d;
+    font-size: 9px;
+    font-weight: 600;
+    background: transparent;
+}
+
+/* Wizard pages */
+#auth_wizard_stack {
+    background: #ffffff;
+}
+
+#auth_wizard_page {
+    background: #ffffff;
+}
+
+#auth_wizard_title {
+    color: #1C2C55;
+    font-size: 20px;
+    font-weight: 800;
+    background: transparent;
+}
+
+#auth_wizard_body {
+    color: #6c757d;
+    font-size: 13px;
+    background: transparent;
+}
+
+/* Wizard inputs */
+#auth_wizard_input {
+    background-color: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-size: 13px;
+    color: #1e293b;
+    selection-background-color: #1C2C55;
+    selection-color: white;
+}
+
+#auth_wizard_input:focus {
+    border-color: #1C2C55;
+    background-color: #ffffff;
+}
+
+/* Radio buttons in wizard */
+#auth_radio {
+    color: #212529;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    spacing: 8px;
+}
+
+#auth_radio::indicator {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    background: white;
+}
+
+#auth_radio::indicator:checked {
+    background: #1C2C55;
+    border-color: #1C2C55;
+}
+
+#auth_radio::indicator:hover {
+    border-color: #1C2C55;
+}
+
+/* Wizard footer buttons */
+#auth_wizard_back_btn {
+    background-color: transparent;
+    color: #6c757d;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 16px;
+}
+
+#auth_wizard_back_btn:hover {
+    background-color: #f8f9fa;
+    color: #343a40;
+}
+
+#auth_wizard_next_btn {
+    background-color: #1C2C55;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#auth_wizard_next_btn:hover {
+    background-color: #243350;
+}
+
+#auth_wizard_next_btn:pressed {
+    background-color: #16233f;
+}
