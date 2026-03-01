@@ -4,17 +4,17 @@ SQLAlchemy Models — Toutes les définitions de tables
 Basé sur le diagramme de classes Class.puml v3.2
 
 Entités (11) :
-  Core: Client, Series, SeriesPhoto, Piece, Reservation,
+    Core: Client, Series, SeriesPhoto, Piece, Reservation,
         ReservationItem, Payment, CleaningQueue, Settings
-  Notifications: Notification, NotificationPreference, NotificationHistory
+    Notifications: Notification, NotificationPreference, NotificationHistory
 
 Diagramme relationnel :
-  Client ──1:N──▶ Reservation
-                      ├──1:N──▶ ReservationItem ◀──N:1── Piece ──N:1──▶ Series
-                      └──1:N──▶ Payment                                  ├──1:N──▶ SeriesPhoto
-  Piece ──1:N──▶ CleaningQueue
-  Notification ──1:N──▶ NotificationHistory
-  Notification ──polymorphic──▶ Client | Reservation | Piece | Payment
+    Client ──1:N──▶ Reservation
+                        ├──1:N──▶ ReservationItem ◀──N:1── Piece ──N:1──▶ Series
+                        └──1:N──▶ Payment                                  ├──1:N──▶ SeriesPhoto
+    Piece ──1:N──▶ CleaningQueue
+    Notification ──1:N──▶ NotificationHistory
+    Notification ──polymorphic──▶ Client | Reservation | Piece | Payment
 """
 
 from datetime import datetime, timezone
@@ -60,9 +60,9 @@ class Client(Base):
     """Client / Customer
 
     Contraintes :
-      - phone : format +213[567][0-9]{8}, UNIQUE
-      - Soft delete si réservations existent
-      - Hard delete uniquement si aucune réservation
+        - phone : format +213[567][0-9]{8}, UNIQUE
+        - Soft delete si réservations existent
+        - Hard delete uniquement si aucune réservation
     """
 
     __tablename__ = "clients"
@@ -195,8 +195,8 @@ class SeriesPhoto(Base):
     """Photo associée à une série de costumes
 
     Supporte plusieurs photos par série avec :
-      - is_primary : une seule photo principale
-      - display_order : ordre d'affichage dans la galerie
+        - is_primary : une seule photo principale
+        - display_order : ordre d'affichage dans la galerie
     """
 
     __tablename__ = "series_photos"
@@ -233,14 +233,14 @@ class Piece(Base):
     """Pièce individuelle rattachée à une série
 
     display_id : identifiant lisible, format s{series_id}{type}{size}
-      Exemples : s1v46, s15p52, s234j64
-      Type letters : v=Vest, p=Pants, g=Gilet
+        Exemples : s1v46, s15p52, s234j64
+        Type letters : v=Vest, p=Pants, g=Gilet
 
     current_length : uniquement pour les pantalons (88-120 cm)
-      NULL pour les gilets et vestes
+        NULL pour les gilets et vestes
 
     is_lost : drapeau séparé de la condition physique
-      Un pantalon « GOOD » peut être perdu → is_lost=True, condition=good
+        Un pantalon « GOOD » peut être perdu → is_lost=True, condition=good
     """
 
     __tablename__ = "pieces"
@@ -544,10 +544,10 @@ class CleaningQueue(Base):
     """File d'attente de nettoyage
 
     Workflow automatique :
-      1. Auto-ajout quand reservation.status = 'returned'
-      2. expected_ready_time = start_time + cleaning_duration_hours (défaut 24h)
-      3. Auto-complete (lazy) : quand NOW() >= expected_ready_time → completed = True
-      4. Overrides manuels : marquer prêt, étendre, marquer endommagé
+        1. Auto-ajout quand reservation.status = 'returned'
+        2. expected_ready_time = start_time + cleaning_duration_hours (défaut 24h)
+        3. Auto-complete (lazy) : quand NOW() >= expected_ready_time → completed = True
+        4. Overrides manuels : marquer prêt, étendre, marquer endommagé
 
     Contrainte : une seule entrée active (completed=False) par pièce
     """
@@ -649,17 +649,17 @@ class Notification(Base):
     """Notification individuelle
 
     Catégories :
-      - CRITICAL : Toujours affiché, bypass quiet hours
-      - IMPORTANT : Haute priorité, peut être snooze
-      - INFO : Basse priorité, peut être désactivé
+        - CRITICAL : Toujours affiché, bypass quiet hours
+        - IMPORTANT : Haute priorité, peut être snooze
+        - INFO : Basse priorité, peut être désactivé
 
     Liaison polymorphe :
-      related_entity_type + related_entity_id permettent de lier
-      la notification à n'importe quelle entité (Client, Reservation, Piece, Payment)
+        related_entity_type + related_entity_id permettent de lier
+        la notification à n'importe quelle entité (Client, Reservation, Piece, Payment)
 
     Quick actions :
-      JSON array d'actions rapides : ["call_client", "extend_reservation"]
-      Permet des boutons d'action directe dans l'UI
+        JSON array d'actions rapides : ["call_client", "extend_reservation"]
+        Permet des boutons d'action directe dans l'UI
     """
 
     __tablename__ = "notifications"
@@ -756,9 +756,9 @@ class NotificationPreference(Base):
     """Préférence par type de notification
 
     Chaque type de notification a ses propres paramètres :
-      - Activation in-app / desktop / son
-      - Heures calmes (quiet hours)
-      - Limite de fréquence (max_per_hour)
+        - Activation in-app / desktop / son
+        - Heures calmes (quiet hours)
+        - Limite de fréquence (max_per_hour)
 
     Contrainte : une seule préférence par notification_type (UNIQUE)
     """
@@ -840,8 +840,8 @@ class NotificationHistory(Base):
     avec un timestamp pour l'audit trail complet.
 
     Utile pour :
-      - Analytics : temps moyen de réaction aux notifications critiques
-      - Audit : qui a fait quoi et quand
+        - Analytics : temps moyen de réaction aux notifications critiques
+        - Audit : qui a fait quoi et quand
     """
 
     __tablename__ = "notification_history"

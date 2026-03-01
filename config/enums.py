@@ -47,7 +47,7 @@ class CostumeType(str, Enum):
 class ReservationStatus(str, Enum):
     """Cycle de vie d'une réservation :
     PENDING → CONFIRMED → PICKED_UP → RETURNED → CLEANING → COMPLETED
-         ↓      ↓
+        ↓      ↓
     CANCELLED  (depuis PENDING ou CONFIRMED)
     """
 
@@ -142,7 +142,7 @@ class NotificationType(str, Enum):
 
     INFO:
     - CLEANING_COMPLETED, NEW_RESERVATION, PAYMENT_RECEIVED,
-      RESERVATION_CANCELLED, BACKUP_COMPLETED
+        RESERVATION_CANCELLED, BACKUP_COMPLETED
     """
 
     LATE_RETURN = "late_return"
