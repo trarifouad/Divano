@@ -4,7 +4,7 @@ login_screen.py  (redesigned)
 Full-screen login window — split-panel layout.
 
 Left panel  : brand hero (deep navy gradient, logo, tagline, decorative shapes)
-Right panel : user card selector + PIN/password auth
+Right panel : user card selector + password auth
 
 All public signals / methods from the original are preserved:
     login_success(user_dict)    emitted on successful auth
@@ -18,16 +18,15 @@ import qtawesome as qta
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
     QLineEdit, QPushButton, QScrollArea, QSizePolicy,
-    QDialog, QComboBox, QRadioButton, QButtonGroup, QGraphicsDropShadowEffect,
+    QDialog, QComboBox,
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QSize, QPropertyAnimation, QEasingCurve, QRect
+from PyQt6.QtCore import Qt, pyqtSignal, QSize
 from PyQt6.QtGui import (
-    QFont, QKeyEvent, QLinearGradient, QColor, QPainter,
-    QBrush, QPen, QPixmap, QPainterPath,
+    QLinearGradient, QColor, QPainter, QBrush,
 )
 
 from ui.components.session import Session
-from ui.widgets.action_buttons import Btn
+
 
 
 # ─────────────────────────────────────────────────────────────
@@ -54,9 +53,9 @@ _BG          = "#F8FAFC"
 # ─────────────────────────────────────────────────────────────
 
 _STUB_USERS: list[dict] = [
-    {"user_id": 1, "full_name": "Ahmed",  "role": "owner",    "auth_mode": "pin",      "auth_value": "1234"},
+    {"user_id": 1, "full_name": "Ahmed",  "role": "owner",    "auth_mode": "password", "auth_value": "ahmed123"},
     {"user_id": 2, "full_name": "Sara",   "role": "employee", "auth_mode": "password", "auth_value": "sara123"},
-    {"user_id": 3, "full_name": "Karim",  "role": "employee", "auth_mode": "pin",      "auth_value": "0000"},
+    {"user_id": 3, "full_name": "Karim",  "role": "employee", "auth_mode": "password", "auth_value": "karim123"},
 ]
 
 
@@ -268,43 +267,6 @@ class _UserCard(QPushButton):
     @property
     def user(self) -> dict:
         return self._user
-
-
-# ─────────────────────────────────────────────────────────────
-#  PIN DOT DISPLAY  (redesigned)
-# ─────────────────────────────────────────────────────────────
-
-class _PinDots(QWidget):
-    """4 animated dot indicators for PIN entry."""
-
-    MAX = 4
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self._count = 0
-        self.setFixedHeight(18)
-
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(16)
-        lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self._dots: list[QLabel] = []
-        for _ in range(self.MAX):
-            dot = QLabel()
-            dot.setFixedSize(14, 14)
-            dot.setObjectName("auth_dot_empty")
-            dot.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            lay.addWidget(dot)
-            self._dots.append(dot)
-
-    def set_length(self, n: int) -> None:
-        self._count = max(0, min(n, self.MAX))
-        for i, dot in enumerate(self._dots):
-            obj = "auth_dot_filled" if i < self._count else "auth_dot_empty"
-            dot.setObjectName(obj)
-            dot.style().unpolish(dot)
-            dot.style().polish(dot)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -521,7 +483,6 @@ class _AddEmployeeDialog(QDialog):
         self.setFixedSize(420, 460)
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self._owner_user: dict | None = None
-        self._owner_pin = ""
         self._step = 1
         self._build_ui()
 
@@ -577,14 +538,6 @@ class _AddEmployeeDialog(QDialog):
                 badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 s1.addWidget(badge)
 
-        self._dlg_pin_dots = _PinDots()
-        s1.addWidget(self._dlg_pin_dots, alignment=Qt.AlignmentFlag.AlignCenter)
-
-        self._dlg_pin_hint = QLabel("Type your 4-digit PIN on the keyboard")
-        self._dlg_pin_hint.setObjectName("auth_pin_hint")
-        self._dlg_pin_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        s1.addWidget(self._dlg_pin_hint)
-
         self._dlg_pwd_field = _dlg_input(
             "Enter owner password…", echo=QLineEdit.EchoMode.Password)
         self._dlg_pwd_field.returnPressed.connect(self._verify_owner)
@@ -635,25 +588,9 @@ class _AddEmployeeDialog(QDialog):
         self._name_input = _dlg_input("e.g. Karim Boudiaf")
         s2.addWidget(self._name_input)
 
-        s2.addWidget(_dlg_label("Authentication Method"))
-        mode_row = QHBoxLayout()
-        mode_row.setSpacing(16)
-        self._mode_group = QButtonGroup(self)
-        self._pin_radio = QRadioButton("4-digit PIN")
-        self._pin_radio.setObjectName("auth_radio")
-        self._pin_radio.setChecked(True)
-        self._pwd_radio = QRadioButton("Password")
-        self._pwd_radio.setObjectName("auth_radio")
-        self._mode_group.addButton(self._pin_radio, 0)
-        self._mode_group.addButton(self._pwd_radio, 1)
-        mode_row.addWidget(self._pin_radio)
-        mode_row.addWidget(self._pwd_radio)
-        mode_row.addStretch()
-        s2.addLayout(mode_row)
-
-        s2.addWidget(_dlg_label("PIN / Password"))
+        s2.addWidget(_dlg_label("Password"))
         self._value_input = _dlg_input(
-            "4-digit PIN or password…", echo=QLineEdit.EchoMode.Password)
+            "Enter password…", echo=QLineEdit.EchoMode.Password)
         s2.addWidget(self._value_input)
 
         self._form_error = QLabel("")
@@ -682,32 +619,15 @@ class _AddEmployeeDialog(QDialog):
         return self._owner_user
 
     def _refresh_owner_auth_widgets(self):
-        owner = self._current_owner()
-        if owner and owner["auth_mode"] == "pin":
-            self._dlg_pin_dots.setVisible(True)
-            self._dlg_pin_hint.setVisible(True)
-            self._dlg_pwd_field.setVisible(False)
-        else:
-            self._dlg_pin_dots.setVisible(False)
-            self._dlg_pin_hint.setVisible(False)
-            self._dlg_pwd_field.setVisible(True)
-            self._dlg_pwd_field.setFocus()
-
-        if self._owner_combo is not None:
-            try:
-                self._owner_combo.currentIndexChanged.disconnect()
-            except TypeError:
-                pass
-            self._owner_combo.currentIndexChanged.connect(
-                lambda: self._refresh_owner_auth_widgets())
+        self._dlg_pwd_field.setFocus()
 
     def _verify_owner(self):
         owner = self._current_owner()
         if owner is None:
             return
-        entered = self._owner_pin if owner["auth_mode"] == "pin" else self._dlg_pwd_field.text()
+        entered = self._dlg_pwd_field.text()
         if not entered:
-            self._dlg_auth_error.setText("Please enter your PIN or password.")
+            self._dlg_auth_error.setText("Please enter your password.")
             self._dlg_auth_error.setVisible(True)
             return
         if _verify(owner, entered):
@@ -716,10 +636,8 @@ class _AddEmployeeDialog(QDialog):
             self._step2.setVisible(True)
             self._name_input.setFocus()
         else:
-            self._owner_pin = ""
-            self._dlg_pin_dots.set_length(0)
             self._dlg_pwd_field.clear()
-            self._dlg_auth_error.setText("Incorrect credentials. Please try again.")
+            self._dlg_auth_error.setText("Incorrect password. Please try again.")
             self._dlg_auth_error.setVisible(True)
 
     def _save_employee(self):
@@ -728,49 +646,19 @@ class _AddEmployeeDialog(QDialog):
             self._form_error.setText("Full name is required.")
             self._form_error.setVisible(True)
             return
-        is_pin = self._pin_radio.isChecked()
         value = self._value_input.text().strip()
-        if is_pin and (not value.isdigit() or len(value) != 4):
-            self._form_error.setText("PIN must be exactly 4 digits.")
-            self._form_error.setVisible(True)
-            return
         if not value:
-            self._form_error.setText("PIN or password is required.")
+            self._form_error.setText("Password is required.")
             self._form_error.setVisible(True)
             return
         add_user({
             "full_name": name,
             "role": "employee",
-            "auth_mode": "pin" if is_pin else "password",
+            "auth_mode": "password",
             "auth_value": value,
         })
         self.employee_added.emit()
         self.accept()
-
-    def keyPressEvent(self, event: QKeyEvent):
-        if self._step != 1:
-            super().keyPressEvent(event)
-            return
-        owner = self._current_owner()
-        if owner is None or owner["auth_mode"] != "pin":
-            super().keyPressEvent(event)
-            return
-        text = event.text()
-        key = event.key()
-        if text.isdigit() and len(self._owner_pin) < 4:
-            self._owner_pin += text
-            self._dlg_pin_dots.set_length(len(self._owner_pin))
-            self._dlg_auth_error.setVisible(False)
-            if len(self._owner_pin) == 4:
-                self._verify_owner()
-        elif key in (Qt.Key.Key_Backspace, Qt.Key.Key_Delete):
-            self._owner_pin = self._owner_pin[:-1]
-            self._dlg_pin_dots.set_length(len(self._owner_pin))
-        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            if len(self._owner_pin) == 4:
-                self._verify_owner()
-        else:
-            super().keyPressEvent(event)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -787,7 +675,6 @@ class _RemoveEmployeeDialog(QDialog):
         self.setFixedSize(420, 440)
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self._owner_user: dict | None = None
-        self._owner_pin = ""
         self._step = 1
         self._build_ui()
 
@@ -842,14 +729,6 @@ class _RemoveEmployeeDialog(QDialog):
                 badge.setObjectName("auth_dlg_owner_badge")
                 badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 s1.addWidget(badge)
-
-        self._dlg_pin_dots = _PinDots()
-        s1.addWidget(self._dlg_pin_dots, alignment=Qt.AlignmentFlag.AlignCenter)
-
-        self._dlg_pin_hint = QLabel("Type your 4-digit PIN on the keyboard")
-        self._dlg_pin_hint.setObjectName("auth_pin_hint")
-        self._dlg_pin_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        s1.addWidget(self._dlg_pin_hint)
 
         self._dlg_pwd_field = _dlg_input(
             "Enter owner password…", echo=QLineEdit.EchoMode.Password)
@@ -944,31 +823,15 @@ class _RemoveEmployeeDialog(QDialog):
         return self._owner_user
 
     def _refresh_owner_auth_widgets(self):
-        owner = self._current_owner()
-        if owner and owner["auth_mode"] == "pin":
-            self._dlg_pin_dots.setVisible(True)
-            self._dlg_pin_hint.setVisible(True)
-            self._dlg_pwd_field.setVisible(False)
-        else:
-            self._dlg_pin_dots.setVisible(False)
-            self._dlg_pin_hint.setVisible(False)
-            self._dlg_pwd_field.setVisible(True)
-            self._dlg_pwd_field.setFocus()
-        if self._owner_combo is not None:
-            try:
-                self._owner_combo.currentIndexChanged.disconnect()
-            except TypeError:
-                pass
-            self._owner_combo.currentIndexChanged.connect(
-                lambda: self._refresh_owner_auth_widgets())
+        self._dlg_pwd_field.setFocus()
 
     def _verify_owner(self):
         owner = self._current_owner()
         if owner is None:
             return
-        entered = self._owner_pin if owner["auth_mode"] == "pin" else self._dlg_pwd_field.text()
+        entered = self._dlg_pwd_field.text()
         if not entered:
-            self._dlg_auth_error.setText("Please enter your PIN or password.")
+            self._dlg_auth_error.setText("Please enter your password.")
             self._dlg_auth_error.setVisible(True)
             return
         if _verify(owner, entered):
@@ -977,21 +840,29 @@ class _RemoveEmployeeDialog(QDialog):
             self._step2.setVisible(True)
             self._populate_employees()
         else:
-            self._owner_pin = ""
-            self._dlg_pin_dots.set_length(0)
             self._dlg_pwd_field.clear()
-            self._dlg_auth_error.setText("Incorrect credentials. Please try again.")
+            self._dlg_auth_error.setText("Incorrect password. Please try again.")
             self._dlg_auth_error.setVisible(True)
 
     def _populate_employees(self):
+        # Avoid duplicate signal connections and spurious emissions while repopulating.
+        try:
+            self._emp_combo.currentIndexChanged.disconnect(self._on_emp_selected)
+        except TypeError:
+            # Was not connected yet; ignore.
+            pass
+
+        self._emp_combo.blockSignals(True)
         self._emp_combo.clear()
         employees = get_employees()
         if not employees:
             self._form_error.setText("No employees to remove.")
             self._form_error.setVisible(True)
+            self._emp_combo.blockSignals(False)
             return
         for emp in employees:
             self._emp_combo.addItem(emp["full_name"], emp)
+        self._emp_combo.blockSignals(False)
         self._emp_combo.currentIndexChanged.connect(self._on_emp_selected)
         self._on_emp_selected()
 
@@ -1012,31 +883,6 @@ class _RemoveEmployeeDialog(QDialog):
         self.employee_removed.emit()
         self.accept()
 
-    def keyPressEvent(self, event: QKeyEvent):
-        if self._step != 1:
-            super().keyPressEvent(event)
-            return
-        owner = self._current_owner()
-        if owner is None or owner["auth_mode"] != "pin":
-            super().keyPressEvent(event)
-            return
-        text = event.text()
-        key = event.key()
-        if text.isdigit() and len(self._owner_pin) < 4:
-            self._owner_pin += text
-            self._dlg_pin_dots.set_length(len(self._owner_pin))
-            self._dlg_auth_error.setVisible(False)
-            if len(self._owner_pin) == 4:
-                self._verify_owner()
-        elif key in (Qt.Key.Key_Backspace, Qt.Key.Key_Delete):
-            self._owner_pin = self._owner_pin[:-1]
-            self._dlg_pin_dots.set_length(len(self._owner_pin))
-        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            if len(self._owner_pin) == 4:
-                self._verify_owner()
-        else:
-            super().keyPressEvent(event)
-
 
 # ─────────────────────────────────────────────────────────────
 #  LOGIN SCREEN  (redesigned — split panel)
@@ -1047,7 +893,7 @@ class LoginScreen(QWidget):
     Full-screen split-panel login widget.
 
     Left  → brand hero (_BrandPanel, navy gradient)
-    Right → user card selector + PIN / password auth
+    Right → user card selector + password auth
 
     Public API (unchanged from original):
         login_success  pyqtSignal(dict)
@@ -1061,11 +907,9 @@ class LoginScreen(QWidget):
         self.setObjectName("auth_screen")
         self._selected_user: dict | None = None
         self._user_cards:    list[_UserCard] = []
-        self._pin_value = ""
         self._add_card: QPushButton | None = None
         self._build_ui()
         self._load_users()
-        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
     # ── Build ──────────────────────────────────────────────────
 
@@ -1169,27 +1013,11 @@ class LoginScreen(QWidget):
         self._greeting_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         auth_lay.addWidget(self._greeting_lbl)
 
-        # Auth mode label
-        self._auth_mode_lbl = QLabel("")
-        self._auth_mode_lbl.setObjectName("auth_mode_label")
-        self._auth_mode_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        auth_lay.addWidget(self._auth_mode_lbl)
-
         auth_lay.addSpacing(8)
-
-        # PIN dots
-        self._pin_dots = _PinDots()
-        auth_lay.addWidget(self._pin_dots, alignment=Qt.AlignmentFlag.AlignCenter)
-
-        self._pin_hint = QLabel("Type your 4-digit PIN on the keyboard")
-        self._pin_hint.setObjectName("auth_pin_hint")
-        self._pin_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        auth_lay.addWidget(self._pin_hint)
 
         # Password input
         self._pwd_input = _PasswordInput()
         self._pwd_input.submitted.connect(self._try_login)
-        self._pwd_input.setVisible(False)
         auth_lay.addWidget(self._pwd_input)
 
         # Error label
@@ -1285,25 +1113,11 @@ class LoginScreen(QWidget):
 
         self._selected_user = selected.user
         self._error_lbl.setVisible(False)
-        self._pin_value = ""
-        self._pin_dots.set_length(0)
         self._pwd_input.clear()
 
-        name = self._selected_user["full_name"]
-        role = "Owner" if self._selected_user["role"] == "owner" else "Employee"
-        self._greeting_lbl.setText(f"Hello, {name}")
-        is_pin = self._selected_user["auth_mode"] == "pin"
-        self._auth_mode_lbl.setText(
-            "🔢  Enter your 4-digit PIN" if is_pin else "🔒  Enter your password")
-        self._pin_dots.setVisible(is_pin)
-        self._pin_hint.setVisible(is_pin)
-        self._pwd_input.setVisible(not is_pin)
+        self._greeting_lbl.setText(f"Hello, {selected.user['full_name']}")
         self._auth_panel.setVisible(True)
-
-        if not is_pin:
-            self._pwd_input.focus()
-        else:
-            self.setFocus()
+        self._pwd_input.focus()
 
     def _deselect_user(self):
         """Clear selection and return to user card picker."""
@@ -1312,8 +1126,6 @@ class LoginScreen(QWidget):
         self._selected_user = None
         self._auth_panel.setVisible(False)
         self._error_lbl.setVisible(False)
-        self._pin_value = ""
-        self._pin_dots.set_length(0)
         self._pwd_input.clear()
 
     def _try_login(self, value: str):
@@ -1323,35 +1135,9 @@ class LoginScreen(QWidget):
             Session.login(self._selected_user)
             self.login_success.emit(self._selected_user)
         else:
-            self._pin_value = ""
-            self._pin_dots.set_length(0)
             self._pwd_input.clear()
-            self._error_lbl.setText("Incorrect PIN or password. Please try again.")
+            self._error_lbl.setText("Incorrect password. Please try again.")
             self._error_lbl.setVisible(True)
-
-    # ── Keyboard PIN ───────────────────────────────────────────
-
-    def keyPressEvent(self, event: QKeyEvent):
-        if (self._selected_user is not None
-                and self._selected_user["auth_mode"] == "pin"):
-            text = event.text()
-            key = event.key()
-            if text.isdigit() and len(self._pin_value) < 4:
-                self._pin_value += text
-                self._pin_dots.set_length(len(self._pin_value))
-                self._error_lbl.setVisible(False)
-                if len(self._pin_value) == 4:
-                    self._try_login(self._pin_value)
-                return
-            elif key in (Qt.Key.Key_Backspace, Qt.Key.Key_Delete):
-                self._pin_value = self._pin_value[:-1]
-                self._pin_dots.set_length(len(self._pin_value))
-                return
-            elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                if len(self._pin_value) == 4:
-                    self._try_login(self._pin_value)
-                return
-        super().keyPressEvent(event)
 
     # ── Employee Management ────────────────────────────────────
 
@@ -1373,6 +1159,4 @@ class LoginScreen(QWidget):
         self._selected_user = None
         self._auth_panel.setVisible(False)
         self._error_lbl.setVisible(False)
-        self._pin_value = ""
-        self._pin_dots.set_length(0)
         self._pwd_input.clear()

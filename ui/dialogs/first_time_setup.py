@@ -2,7 +2,7 @@
 first_run_wizard.py
 -------------------
 Shown ONCE on first launch when no users exist in the database.
-Creates the owner account (name + auth mode + PIN/password).
+Creates the owner account (name + password).
 
 Wiring in main_window.py:
     users = fetch_users()           # GET /api/users
@@ -17,7 +17,7 @@ from __future__ import annotations
 import qtawesome as qta
 from PyQt6.QtWidgets import (
     QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
-    QLineEdit, QPushButton, QButtonGroup, QRadioButton, QStackedWidget,
+    QLineEdit, QPushButton, QStackedWidget,
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 
@@ -173,7 +173,7 @@ class _Step2Name(QWidget):
 
 
 # ─────────────────────────────────────────────────────────────
-#  STEP 3: Auth mode + credential
+#  STEP 3: Password
 # ─────────────────────────────────────────────────────────────
 
 class _Step3Auth(QWidget):
@@ -183,90 +183,28 @@ class _Step3Auth(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(12)
 
-        lay.addWidget(_section_label("Choose how you want to log in"))
-
-        # Radio buttons: PIN / Password
-        radio_row = QWidget()
-        rr = QHBoxLayout(radio_row)
-        rr.setContentsMargins(0, 0, 0, 0)
-        rr.setSpacing(20)
-
-        self._pin_radio = QRadioButton("4-digit PIN")
-        self._pin_radio.setObjectName("auth_radio")
-        self._pin_radio.setChecked(True)
-
-        self._pwd_radio = QRadioButton("Password")
-        self._pwd_radio.setObjectName("auth_radio")
-
-        group = QButtonGroup(self)
-        group.addButton(self._pin_radio)
-        group.addButton(self._pwd_radio)
-
-        rr.addWidget(self._pin_radio)
-        rr.addWidget(self._pwd_radio)
-        rr.addStretch()
-        lay.addWidget(radio_row)
-
-        # Stacked: PIN fields or password fields
-        self._stack = QStackedWidget()
-        lay.addWidget(self._stack)
-
-        # PIN page
-        pin_w = QWidget()
-        pin_lay = QVBoxLayout(pin_w)
-        pin_lay.setContentsMargins(0, 0, 0, 0)
-        pin_lay.setSpacing(10)
-        pin_lay.addWidget(_section_label("Enter a 4-digit PIN"))
-        self._pin1 = _input("PIN", echo=QLineEdit.EchoMode.Password)
-        self._pin1.setMaxLength(4)
-        pin_lay.addWidget(self._pin1)
-        pin_lay.addWidget(_section_label("Confirm PIN"))
-        self._pin2 = _input("Confirm PIN", echo=QLineEdit.EchoMode.Password)
-        self._pin2.setMaxLength(4)
-        pin_lay.addWidget(self._pin2)
-        pin_lay.addStretch()
-        self._stack.addWidget(pin_w)
-
-        # Password page
-        pwd_w = QWidget()
-        pwd_lay = QVBoxLayout(pwd_w)
-        pwd_lay.setContentsMargins(0, 0, 0, 0)
-        pwd_lay.setSpacing(10)
-        pwd_lay.addWidget(_section_label("Enter a password"))
+        lay.addWidget(_section_label("Enter a password"))
         self._pwd1 = _input("Password", echo=QLineEdit.EchoMode.Password)
-        pwd_lay.addWidget(self._pwd1)
-        pwd_lay.addWidget(_section_label("Confirm password"))
-        self._pwd2 = _input("Confirm password", echo=QLineEdit.EchoMode.Password)
-        pwd_lay.addWidget(self._pwd2)
-        pwd_lay.addStretch()
-        self._stack.addWidget(pwd_w)
+        lay.addWidget(self._pwd1)
 
-        self._pin_radio.toggled.connect(
-            lambda checked: self._stack.setCurrentIndex(0 if checked else 1))
+        lay.addWidget(_section_label("Confirm password"))
+        self._pwd2 = _input("Confirm password", echo=QLineEdit.EchoMode.Password)
+        lay.addWidget(self._pwd2)
 
         lay.addStretch()
 
     def auth_mode(self) -> str:
-        return "pin" if self._pin_radio.isChecked() else "password"
+        return "password"
 
     def auth_value(self) -> str:
-        if self._pin_radio.isChecked():
-            return self._pin1.text().strip()
         return self._pwd1.text().strip()
 
     def is_valid(self) -> tuple[bool, str]:
-        if self._pin_radio.isChecked():
-            v1, v2 = self._pin1.text(), self._pin2.text()
-            if not v1.isdigit() or len(v1) != 4:
-                return False, "PIN must be exactly 4 digits."
-            if v1 != v2:
-                return False, "PINs do not match."
-        else:
-            v1, v2 = self._pwd1.text(), self._pwd2.text()
-            if len(v1) < 4:
-                return False, "Password must be at least 4 characters."
-            if v1 != v2:
-                return False, "Passwords do not match."
+        v1, v2 = self._pwd1.text(), self._pwd2.text()
+        if len(v1) < 4:
+            return False, "Password must be at least 4 characters."
+        if v1 != v2:
+            return False, "Passwords do not match."
         return True, ""
 
 
@@ -319,7 +257,7 @@ class FirstRunWizard(QDialog):
         root.addWidget(header)
 
         # ── Step indicator ────────────────────────────────────
-        self._step_ind = _StepIndicator(["Welcome", "Name", "Security"])
+        self._step_ind = _StepIndicator(["Welcome", "Name", "Password"])
         ind_wrap = QWidget()
         ind_wrap.setObjectName("auth_wizard_step_wrap")
         iw = QVBoxLayout(ind_wrap)
