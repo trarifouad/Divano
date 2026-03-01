@@ -227,7 +227,7 @@ class _BaseFormDialog(QDialog):
         w = QSpinBox()
         w.setRange(min_v, max_v)
         w.setValue(value)
-        w.setFixedHeight(40)
+        w.setFixedHeight(44)
         if suffix:
             w.setSuffix(f" {suffix}")
         return w
@@ -238,7 +238,7 @@ class _BaseFormDialog(QDialog):
         w.setRange(min_v, max_v)
         w.setValue(value)
         w.setDecimals(2)
-        w.setFixedHeight(40)
+        w.setFixedHeight(44)
         if suffix:
             w.setSuffix(f" {suffix}")
         return w
@@ -522,7 +522,7 @@ class ChemiseFormDialog(_BaseFormDialog):
             cb.setFixedWidth(70)
 
             spin = self._spin(0, 999, 1, "pcs")
-            spin.setFixedHeight(36)
+            spin.setFixedHeight(38)
             spin.setEnabled(False)
             cb.toggled.connect(spin.setEnabled)
 
@@ -642,7 +642,7 @@ class ChaussureFormDialog(_BaseFormDialog):
             cb.setFixedWidth(80)
 
             spin = self._spin(0, 99, 1, "pcs")
-            spin.setFixedHeight(36)
+            spin.setFixedHeight(38)
             spin.setEnabled(False)
             cb.toggled.connect(spin.setEnabled)
 

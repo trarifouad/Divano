@@ -549,21 +549,30 @@ _CategoryTab:hover:!checked {
 /* Add New dropdown menu */
 #inventory_add_menu {
     background: white;
-    border: 1px solid #DEE2E6;
-    border-radius: 8px;
-    padding: 4px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 6px;
+    min-width: 180px;
 }
 
 #inventory_add_menu::item {
-    padding: 10px 20px;
+    padding: 10px 16px;
     font-size: 13px;
-    color: #212529;
-    border-radius: 4px;
+    font-weight: 500;
+    color: #1E293B;
+    border-radius: 6px;
+    margin: 1px 0;
 }
 
 #inventory_add_menu::item:selected {
     background: #EEF2FF;
     color: #1C2C55;
+}
+
+#inventory_add_menu::separator {
+    height: 1px;
+    background: #E2E8F0;
+    margin: 4px 8px;
 }
 
 /* ============================================
@@ -773,34 +782,64 @@ _BaseFormDialog QTextEdit:focus {
     background: white;
 }
 
+_BaseFormDialog QComboBox:hover {
+    border-color: #94A3B8;
+    background: #F1F5F9;
+}
+
+_BaseFormDialog QComboBox:on {
+    border: 1.5px solid #1C2C55;
+    background: white;
+}
+
 _BaseFormDialog QComboBox::drop-down {
     border: none;
     border-left: 1px solid #E2E8F0;
     width: 34px;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+_BaseFormDialog QComboBox::drop-down:hover {
+    background: #EEF2FF;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
 }
 
 _BaseFormDialog QComboBox::down-arrow {
-    image: none; /* use standard text if qtawesome arrow isn't rendered, or let Qt render default triangle */
-    width: 14px;
-    height: 14px;
+    image: url(ui/resources/icons/chevron_down.svg);
+    width: 12px;
+    height: 12px;
+}
+
+_BaseFormDialog QComboBox::down-arrow:on {
+    image: url(ui/resources/icons/chevron_up.svg);
+    width: 12px;
+    height: 12px;
 }
 
 _BaseFormDialog QComboBox QAbstractItemView {
     background: white;
-    border: 1px solid #E2E8F0;
+    border: 1.5px solid #1C2C55;
     border-radius: 6px;
-    selection-background-color: #F8FAFC;
-    selection-color: #1C2C55;
-    padding: 6px;
+    selection-background-color: #1C2C55;
+    selection-color: white;
+    padding: 4px;
     outline: none;
 }
 
 _BaseFormDialog QComboBox QAbstractItemView::item {
-    padding: 8px 12px;
+    padding: 10px 14px;
     border-radius: 4px;
     color: #1E293B;
     font-size: 13px;
-    margin: 2px 0;
+    min-height: 30px;
+    margin: 1px 0;
+}
+
+_BaseFormDialog QComboBox QAbstractItemView::item:hover {
+    background: #EEF2FF;
+    color: #1C2C55;
 }
 
 _BaseFormDialog QComboBox QAbstractItemView::item:selected {
@@ -833,26 +872,56 @@ _BaseFormDialog QCheckBox::indicator:checked {
 
 _BaseFormDialog QSpinBox::up-button,
 _BaseFormDialog QDoubleSpinBox::up-button {
-    background: transparent;
+    background: #FAFBFC;
     border-left: 1px solid #E2E8F0;
-    width: 28px;
+    border-bottom: 1px solid #E2E8F0;
+    width: 32px;
     border-top-right-radius: 8px;
+    subcontrol-origin: border;
+    subcontrol-position: top right;
+}
+
+_BaseFormDialog QSpinBox::up-arrow,
+_BaseFormDialog QDoubleSpinBox::up-arrow {
+    image: url(ui/resources/icons/spin_up.svg);
+    width: 10px;
+    height: 10px;
 }
 
 _BaseFormDialog QSpinBox::down-button,
 _BaseFormDialog QDoubleSpinBox::down-button {
-    background: transparent;
+    background: #FAFBFC;
     border-left: 1px solid #E2E8F0;
-    border-top: 1px solid #E2E8F0;
-    width: 28px;
+    width: 32px;
     border-bottom-right-radius: 8px;
+    subcontrol-origin: border;
+    subcontrol-position: bottom right;
+}
+
+_BaseFormDialog QSpinBox::down-arrow,
+_BaseFormDialog QDoubleSpinBox::down-arrow {
+    image: url(ui/resources/icons/spin_down.svg);
+    width: 10px;
+    height: 10px;
 }
 
 _BaseFormDialog QSpinBox::up-button:hover,
+_BaseFormDialog QDoubleSpinBox::up-button:hover {
+    background: #EEF2FF;
+    border-top-right-radius: 8px;
+}
+
 _BaseFormDialog QSpinBox::down-button:hover,
-_BaseFormDialog QDoubleSpinBox::up-button:hover,
 _BaseFormDialog QDoubleSpinBox::down-button:hover {
-    background: #F1F5F9;
+    background: #EEF2FF;
+    border-bottom-right-radius: 8px;
+}
+
+_BaseFormDialog QSpinBox::up-button:pressed,
+_BaseFormDialog QDoubleSpinBox::up-button:pressed,
+_BaseFormDialog QSpinBox::down-button:pressed,
+_BaseFormDialog QDoubleSpinBox::down-button:pressed {
+    background: #DBEAFE;
 }
 
 /* Form radio buttons */
@@ -1151,14 +1220,44 @@ QTabWidget#detail_tabs::tab-bar {
     border: 1.5px solid #1C2C55;
 }
 
+#pieces_filter_combo:hover {
+    border-color: #94A3B8;
+    background: #F1F5F9;
+}
+
+#pieces_filter_combo:on {
+    border: 1.5px solid #1C2C55;
+    background: white;
+}
+
 #pieces_filter_combo::drop-down {
     border: none;
-    width: 20px;
+    width: 28px;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+#pieces_filter_combo::drop-down:hover {
+    background: #EEF2FF;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+#pieces_filter_combo::down-arrow {
+    image: url(ui/resources/icons/chevron_down.svg);
+    width: 10px;
+    height: 10px;
+}
+
+#pieces_filter_combo::down-arrow:on {
+    image: url(ui/resources/icons/chevron_up.svg);
+    width: 10px;
+    height: 10px;
 }
 
 #pieces_filter_combo QAbstractItemView {
     background: white;
-    border: 1px solid #E2E8F0;
+    border: 1.5px solid #1C2C55;
     border-radius: 6px;
     selection-background-color: #1C2C55;
     selection-color: white;
@@ -1167,10 +1266,16 @@ QTabWidget#detail_tabs::tab-bar {
 }
 
 #pieces_filter_combo QAbstractItemView::item {
-    padding: 6px 10px;
+    padding: 8px 12px;
     border-radius: 4px;
     font-size: 12px;
     color: #1E293B;
+    min-height: 28px;
+}
+
+#pieces_filter_combo QAbstractItemView::item:hover {
+    background: #EEF2FF;
+    color: #1C2C55;
 }
 
 #pieces_filter_label {
@@ -1313,49 +1418,110 @@ QTabWidget#detail_tabs::tab-bar {
 }
 
 /* ============================================
-   AUTH SCREEN  (login_screen.py)
+   AUTH SCREEN  (login_screen.py) — Split Panel
    ============================================ */
 
+/* Root widget */
 #auth_screen {
     background-color: #f5f7fa;
 }
 
-#auth_center {
-    background-color: #ffffff;
-    border: 1px solid #dee2e6;
-    border-radius: 16px;
-    min-width: 720px;
-    max-width: 1024px;
+/* ── LEFT: Brand panel ─────────────────────── */
+/* Background is painted in paintEvent (gradient + circles).
+   Only child-label styles are needed here. */
+
+#auth_logo_circle {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 36px;
 }
 
-/* Logo row */
-#auth_logo_icon {
+#auth_brand_name {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
     background: transparent;
 }
 
-#auth_app_title {
+#auth_brand_sys {
+    color: rgba(255, 255, 255, 0.60);
+    font-size: 13px;
+    font-weight: 400;
+    background: transparent;
+}
+
+#auth_brand_divider {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    max-height: 1px;
+}
+
+#auth_brand_tagline {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+    background: transparent;
+}
+
+#auth_brand_feature {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 12px;
+    font-weight: 500;
+    background: transparent;
+}
+
+#auth_brand_ver {
+    color: rgba(255, 255, 255, 0.30);
+    font-size: 10px;
+    font-weight: 400;
+    background: transparent;
+}
+
+/* ── RIGHT: Login panel ────────────────────── */
+
+#auth_right_panel {
+    background-color: #f5f7fa;
+}
+
+#auth_right_scroll {
+    background: transparent;
+    border: none;
+}
+
+#auth_content {
+    background: transparent;
+}
+
+#auth_right_welcome {
     color: #1C2C55;
     font-size: 26px;
     font-weight: 800;
     background: transparent;
 }
 
-#auth_app_subtitle {
+#auth_right_subtitle {
     color: #6c757d;
     font-size: 13px;
     font-weight: 500;
     background: transparent;
 }
 
-/* "Who are you?" label */
-#auth_section_label {
-    color: #343a40;
-    font-size: 13px;
+/* Section divider row — QFrame HLine color is set via border, not color */
+#auth_sec_divider {
+    border: none;
+    border-top: 1px solid #dee2e6;
+}
+
+#auth_sec_label {
+    color: #adb5bd;
+    font-size: 9px;
     font-weight: 700;
+    letter-spacing: 1.2px;
     background: transparent;
 }
 
-/* Cards scroll area */
+/* ── User cards ────────────────────────────── */
+
 #auth_cards_scroll {
     background: transparent;
     border: none;
@@ -1365,7 +1531,7 @@ QTabWidget#detail_tabs::tab-bar {
     background: transparent;
 }
 
-/* User card — default */
+/* User card */
 #auth_user_card {
     background-color: #ffffff;
     border: 1.5px solid #dee2e6;
@@ -1374,8 +1540,8 @@ QTabWidget#detail_tabs::tab-bar {
 }
 
 #auth_user_card:hover {
-    border-color: #1C2C55;
     background-color: #f0f4ff;
+    border: 1.5px solid #a5b4fc;
 }
 
 #auth_user_card:checked {
@@ -1383,133 +1549,101 @@ QTabWidget#detail_tabs::tab-bar {
     border: 2px solid #1C2C55;
 }
 
-/* Avatar circle inside card */
-#auth_avatar {
-    background-color: #eef2ff;
-    border-radius: 22px;
+/* Avatar circles */
+#auth_avatar_owner {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                 stop:0 #1C2C55, stop:1 #4a6fa5);
+    border-radius: 21px;
 }
 
-#auth_user_card:checked #auth_avatar {
-    background-color: #dde4f8;
+#auth_avatar_emp {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                 stop:0 #374151, stop:1 #6B7280);
+    border-radius: 21px;
 }
 
 /* Name inside card */
-#auth_user_name {
+#auth_card_name {
     color: #212529;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     background: transparent;
 }
 
-/* Role badges */
-#auth_role_owner {
+/* Role pills */
+#auth_pill_owner {
     color: #1C2C55;
     background-color: #dde4f8;
     border-radius: 8px;
-    padding: 2px 8px;
+    padding: 1px 8px;
     font-size: 9px;
     font-weight: 700;
 }
 
-#auth_role_employee {
+#auth_pill_emp {
     color: #495057;
     background-color: #e9ecef;
     border-radius: 8px;
-    padding: 2px 8px;
+    padding: 1px 8px;
     font-size: 9px;
     font-weight: 700;
 }
 
-/* Auth panel wrapper */
+/* Add Employee card */
+#auth_add_card {
+    background-color: #ffffff;
+    border: 1.5px dashed #adb5bd;
+    border-radius: 12px;
+    color: #6c757d;
+}
+
+#auth_add_card:hover {
+    background-color: #f8f9fa;
+    border: 1.5px dashed #6c757d;
+}
+
+#auth_add_icon_wrap {
+    background-color: #f1f5f9;
+    border-radius: 21px;
+}
+
+#auth_add_label {
+    color: #6c757d;
+    font-size: 11px;
+    font-weight: 600;
+    background: transparent;
+}
+
+/* ── Auth panel ────────────────────────────── */
+
 #auth_panel {
     background: transparent;
 }
 
-/* PIN dots */
-#auth_pin_dot_empty {
-    color: #dee2e6;
+#auth_greeting {
+    color: #1C2C55;
     font-size: 18px;
+    font-weight: 800;
     background: transparent;
 }
 
-#auth_pin_dot_filled {
-    color: #1C2C55;
-    font-size: 18px;
+#auth_mode_label {
+    color: #6c757d;
+    font-size: 12px;
+    font-weight: 500;
     background: transparent;
 }
 
-/* Numpad keys */
-#auth_pin_key {
-    background-color: #ffffff;
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
-    color: #1C2C55;
-    font-size: 18px;
-    font-weight: 700;
-}
+/* ── PIN dots (solid QLabel boxes) ─────────── */
 
-#auth_pin_key:hover {
-    background-color: #eef2ff;
-    border-color: #1C2C55;
-}
-
-#auth_pin_key:pressed {
-    background-color: #dde4f8;
-}
-
-/* Backspace / Enter keys */
-#auth_pin_action {
-    background-color: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
-    color: #495057;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-#auth_pin_action:hover {
-    background-color: #e9ecef;
-    border-color: #adb5bd;
-}
-
-#auth_pin_action:pressed {
+#auth_dot_empty {
     background-color: #dee2e6;
+    border-radius: 7px;
 }
 
-/* Password input */
-#auth_password_input {
-    background-color: #f8fafc;
-    border: 1.5px solid #dee2e6;
-    border-radius: 10px;
-    padding: 0 14px;
-    font-size: 14px;
-    color: #1e293b;
-    selection-background-color: #1C2C55;
-    selection-color: white;
-}
-
-#auth_password_input:focus {
-    border-color: #1C2C55;
-    background-color: #ffffff;
-}
-
-/* Enter button (password mode) */
-#auth_enter_btn {
+#auth_dot_filled {
     background-color: #1C2C55;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 0 16px;
-}
-
-#auth_enter_btn:hover {
-    background-color: #243350;
-}
-
-#auth_enter_btn:pressed {
-    background-color: #16233f;
+    border-radius: 7px;
 }
 
 /* PIN keyboard hint */
@@ -1520,59 +1654,43 @@ QTabWidget#detail_tabs::tab-bar {
     background: transparent;
 }
 
-/* "Add Employee" card */
-#auth_add_card {
+/* ── Password input frame ──────────────────── */
+
+#auth_input_frame {
     background-color: #ffffff;
-    border: 1.5px dashed #adb5bd;
-    border-radius: 12px;
-    color: #6c757d;
+    border: 1.5px solid #dee2e6;
+    border-radius: 10px;
+}
+/* Note: :focus-within is not supported in Qt QSS.
+   Frame highlight is driven by _PasswordInput.set_focused() in Python. */
+#auth_input_frame[focused="true"] {
+    border: 1.5px solid #1C2C55;
 }
 
-#auth_add_card:hover {
-    border-color: #1C2C55;
-    background-color: #f0f4ff;
-}
-
-#auth_add_icon {
-    background-color: #f0f4ff;
-    border-radius: 22px;
-}
-
-#auth_add_label {
-    color: #6c757d;
-    font-size: 11px;
-    font-weight: 600;
+#auth_pwd_field_inner {
     background: transparent;
+    border: none;
+    color: #212529;
+    font-size: 14px;
+    selection-background-color: #1C2C55;
+    selection-color: white;
 }
 
-/* "Remove Employee" card */
-#auth_remove_card {
-    background-color: #ffffff;
-    border: 1.5px dashed #dc3545;
-    border-radius: 12px;
-    color: #dc3545;
-}
-
-#auth_remove_card:hover {
-    border-color: #bd2130;
-    background-color: #fff5f5;
-}
-
-#auth_remove_icon {
-    background-color: #fff5f5;
-    border-radius: 22px;
-}
-
-#auth_remove_label {
-    color: #dc3545;
-    font-size: 11px;
-    font-weight: 600;
+#auth_eye_btn {
     background: transparent;
+    border: none;
+    border-radius: 6px;
 }
 
-/* Remove Employee button (red) */
-#auth_remove_btn {
-    background-color: #dc3545;
+#auth_eye_btn:hover {
+    background-color: #f1f5f9;
+}
+
+/* ── Sign In button ────────────────────────── */
+
+#auth_signin_btn {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                 stop:0 #1C2C55, stop:1 #4a6fa5);
     color: #ffffff;
     border: none;
     border-radius: 10px;
@@ -1581,30 +1699,78 @@ QTabWidget#detail_tabs::tab-bar {
     padding: 0 16px;
 }
 
-#auth_remove_btn:hover {
-    background-color: #c82333;
+#auth_signin_btn:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                 stop:0 #243464, stop:1 #5a80b8);
 }
 
-#auth_remove_btn:pressed {
-    background-color: #bd2130;
+#auth_signin_btn:pressed {
+    background-color: #1C2C55;
 }
 
-/* Warning label in remove dialog */
-#auth_dlg_warn {
-    color: #dc3545;
+/* ── Switch account link ───────────────────── */
+
+#auth_switch_btn {
+    background: transparent;
+    border: none;
+    color: #4a6fa5;
     font-size: 12px;
     font-weight: 500;
-    background: transparent;
+    padding: 0;
 }
 
-/* Add Employee dialog */
+#auth_switch_btn:hover {
+    color: #1C2C55;
+}
+
+/* ── Manage Employees footer button ───────── */
+
+#auth_manage_link {
+    background: transparent;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 20px;
+    min-height: 38px;
+}
+
+#auth_manage_link:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+    color: #1C2C55;
+}
+
+#auth_manage_link:pressed {
+    background: #E2E8F0;
+    border-color: #1C2C55;
+    color: #1C2C55;
+}
+
+/* ── Error banner ──────────────────────────── */
+
+#auth_error {
+    background-color: #fff5f5;
+    color: #dc3545;
+    border: 1px solid #fecaca;
+    border-left: 3px solid #dc3545;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ── Dialogs ───────────────────────────────── */
+
+#auth_manage_dlg,
 #auth_add_dlg {
     background-color: #ffffff;
 }
 
 #auth_dlg_title {
     color: #1C2C55;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 800;
     background: transparent;
 }
@@ -1612,6 +1778,7 @@ QTabWidget#detail_tabs::tab-bar {
 #auth_dlg_desc {
     color: #6c757d;
     font-size: 12px;
+    font-weight: 400;
     background: transparent;
 }
 
@@ -1622,6 +1789,40 @@ QTabWidget#detail_tabs::tab-bar {
     background: transparent;
 }
 
+#auth_dlg_divider {
+    background-color: #f1f5f9;
+    border: none;
+    max-height: 1px;
+}
+
+/* Owner badge in dialogs */
+#auth_dlg_owner_badge {
+    background-color: #eef2ff;
+    color: #1C2C55;
+    border-radius: 8px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Input inside dialogs */
+#auth_dlg_input {
+    background-color: #f8fafc;
+    border: 1.5px solid #dee2e6;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #1e293b;
+    selection-background-color: #1C2C55;
+    selection-color: white;
+}
+
+#auth_dlg_input:focus {
+    border-color: #1C2C55;
+    background-color: #ffffff;
+}
+
+/* Combo in dialogs */
 #auth_dlg_combo {
     background-color: #f8fafc;
     border: 1.5px solid #dee2e6;
@@ -1631,15 +1832,198 @@ QTabWidget#detail_tabs::tab-bar {
     color: #1e293b;
 }
 
+#auth_dlg_combo:hover {
+    border-color: #94A3B8;
+    background-color: #f1f5f9;
+}
+
 #auth_dlg_combo:focus {
+    border-color: #1C2C55;
+    background-color: #ffffff;
+}
+
+#auth_dlg_combo:on {
+    border-color: #1C2C55;
+    background-color: #ffffff;
+}
+
+#auth_dlg_combo::drop-down {
+    border: none;
+    border-left: 1px solid #e2e8f0;
+    width: 30px;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+#auth_dlg_combo::drop-down:hover {
+    background: #eef2ff;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+#auth_dlg_combo::down-arrow {
+    image: url(ui/resources/icons/chevron_down.svg);
+    width: 11px;
+    height: 11px;
+}
+
+#auth_dlg_combo::down-arrow:on {
+    image: url(ui/resources/icons/chevron_up.svg);
+    width: 11px;
+    height: 11px;
+}
+
+#auth_dlg_combo QAbstractItemView {
+    background: white;
+    border: 1.5px solid #1C2C55;
+    border-radius: 6px;
+    selection-background-color: #1C2C55;
+    selection-color: white;
+    padding: 4px;
+    outline: none;
+}
+
+#auth_dlg_combo QAbstractItemView::item {
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #1e293b;
+    min-height: 30px;
+}
+
+#auth_dlg_combo QAbstractItemView::item:hover {
+    background: #eef2ff;
+    color: #1C2C55;
+}
+
+#auth_dlg_combo QAbstractItemView::item:selected {
+    background: #1C2C55;
+    color: white;
+}
+
+/* Add Employee button in manage dialog */
+#auth_dlg_add_btn {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                 stop:0 #1C2C55, stop:1 #4a6fa5);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 16px;
+}
+
+#auth_dlg_add_btn:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                 stop:0 #243464, stop:1 #5a80b8);
+}
+
+#auth_dlg_add_btn:pressed {
+    background: #1C2C55;
+}
+
+/* Remove Employee button in manage dialog (outlined danger) */
+#auth_dlg_remove_btn {
+    background-color: #ffffff;
+    color: #dc3545;
+    border: 1.5px solid #f5c6cb;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 16px;
+}
+
+#auth_dlg_remove_btn:hover {
+    background-color: #fff5f5;
+    border-color: #f1939c;
+}
+
+/* Cancel button */
+#auth_dlg_cancel_btn {
+    background-color: #f8f9fa;
+    color: #6c757d;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#auth_dlg_cancel_btn:hover {
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+/* Danger (remove) button in remove dialog */
+#auth_danger_btn {
+    background-color: #dc3545;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 16px;
+}
+
+#auth_danger_btn:hover {
+    background-color: #c82333;
+}
+
+#auth_danger_btn:pressed {
+    background-color: #bd2130;
+}
+
+/* Warning banner in remove dialog */
+#auth_warn_banner {
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+}
+
+#auth_warn_text {
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 500;
+    background: transparent;
+}
+
+/* Radio buttons in dialogs */
+#auth_radio {
+    color: #212529;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    spacing: 8px;
+}
+
+#auth_radio::indicator {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    background: white;
+}
+
+#auth_radio::indicator:checked {
+    background: #1C2C55;
     border-color: #1C2C55;
 }
 
-/* Error message */
-#auth_error {
-    color: #dc3545;
-    font-size: 12px;
-    font-weight: 600;
+#auth_radio::indicator:hover {
+    border-color: #1C2C55;
+}
+
+/* ── Welcome label (kept for backward compat) ── */
+#auth_welcome_label {
+    color: #1C2C55;
+    font-size: 18px;
+    font-weight: 700;
+    background: transparent;
+}
+
+#auth_section_label {
+    color: #343a40;
+    font-size: 13px;
+    font-weight: 700;
     background: transparent;
 }
 
@@ -1738,31 +2122,7 @@ QTabWidget#detail_tabs::tab-bar {
     background-color: #ffffff;
 }
 
-/* Radio buttons in wizard */
-#auth_radio {
-    color: #212529;
-    font-size: 13px;
-    font-weight: 600;
-    background: transparent;
-    spacing: 8px;
-}
-
-#auth_radio::indicator {
-    width: 16px;
-    height: 16px;
-    border: 2px solid #dee2e6;
-    border-radius: 8px;
-    background: white;
-}
-
-#auth_radio::indicator:checked {
-    background: #1C2C55;
-    border-color: #1C2C55;
-}
-
-#auth_radio::indicator:hover {
-    border-color: #1C2C55;
-}
+/* #auth_radio rules are defined above ("Radio buttons in dialogs") and apply globally */
 
 /* Wizard footer buttons */
 #auth_wizard_back_btn {

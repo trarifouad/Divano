@@ -125,15 +125,34 @@ class InventoryView(QWidget):
         menu = QMenu(self)
         # QMenu styled via style.qss #inventory_add_menu selector
         menu.setObjectName("inventory_add_menu")
-        menu.addAction(qta.icon("fa5s.tshirt"),      "Costume Series",
-                       self._open_series_form)
-        menu.addAction(qta.icon("fa5s.tshirt"),      "Chemise",
-                       self._open_chemise_form)
-        menu.addAction(qta.icon("fa5s.shoe-prints"), "Chaussures",
-                       self._open_chaussure_form)
-        menu.addAction(qta.icon("fa5s.star"),        "Accessoire",
-                       self._open_accessoire_form)
-        menu.exec(self._add_btn.mapToGlobal(self._add_btn.rect().bottomLeft()))
+
+        # ── Clothing ────────────────────────────────────────────
+        menu.addAction(
+            qta.icon("fa5s.tshirt", color="#1C2C55"),
+            "Costume Series",
+            self._open_series_form,
+        )
+        menu.addAction(
+            qta.icon("fa5s.tshirt", color="#1C2C55"),
+            "Chemise",
+            self._open_chemise_form,
+        )
+        menu.addSeparator()
+        # ── Footwear & accessories ───────────────────────────────
+        menu.addAction(
+            qta.icon("fa5s.shoe-prints", color="#1C2C55"),
+            "Chaussures",
+            self._open_chaussure_form,
+        )
+        menu.addAction(
+            qta.icon("fa5s.gem", color="#1C2C55"),
+            "Accessoire",
+            self._open_accessoire_form,
+        )
+
+        # Position menu flush below the button
+        pos = self._add_btn.mapToGlobal(self._add_btn.rect().bottomLeft())
+        menu.exec(pos)
 
     # ── Dialog launchers ────────────────────────────────────────
 

@@ -25,8 +25,8 @@ class Session:
 
     @classmethod
     def login(cls, user: dict) -> None:
-        """Store the authenticated user dict."""
-        cls._user = user
+        """Store the authenticated user dict (credentials stripped out)."""
+        cls._user = {k: v for k, v in user.items() if k != "auth_value"}
 
     @classmethod
     def logout(cls) -> None:
