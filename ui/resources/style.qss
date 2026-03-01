@@ -1627,33 +1627,6 @@ QTabWidget#detail_tabs::tab-bar {
     background: transparent;
 }
 
-#auth_mode_label {
-    color: #6c757d;
-    font-size: 12px;
-    font-weight: 500;
-    background: transparent;
-}
-
-/* ── PIN dots (solid QLabel boxes) ─────────── */
-
-#auth_dot_empty {
-    background-color: #dee2e6;
-    border-radius: 7px;
-}
-
-#auth_dot_filled {
-    background-color: #1C2C55;
-    border-radius: 7px;
-}
-
-/* PIN keyboard hint */
-#auth_pin_hint {
-    color: #6c757d;
-    font-size: 11px;
-    font-weight: 500;
-    background: transparent;
-}
-
 /* ── Password input frame ──────────────────── */
 
 #auth_input_frame {
@@ -1986,33 +1959,9 @@ QTabWidget#detail_tabs::tab-bar {
     background: transparent;
 }
 
-/* Radio buttons in dialogs */
-#auth_radio {
-    color: #212529;
-    font-size: 13px;
-    font-weight: 600;
-    background: transparent;
-    spacing: 8px;
-}
+/* #auth_radio rules removed — PIN auth no longer used */
 
-#auth_radio::indicator {
-    width: 16px;
-    height: 16px;
-    border: 2px solid #dee2e6;
-    border-radius: 8px;
-    background: white;
-}
-
-#auth_radio::indicator:checked {
-    background: #1C2C55;
-    border-color: #1C2C55;
-}
-
-#auth_radio::indicator:hover {
-    border-color: #1C2C55;
-}
-
-/* ── Welcome label (kept for backward compat) ── */
+/* ── Welcome label (legacy, no longer used in login_screen.py) ── */
 #auth_welcome_label {
     color: #1C2C55;
     font-size: 18px;
