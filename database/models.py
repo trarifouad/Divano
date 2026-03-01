@@ -126,13 +126,13 @@ class Series(Base):
     """Série / gamme de costume (ex. « Karakou Bleu »)
 
     costume_type :
-      - '2-piece' → Veste + Pantalon par taille
-      - '3-piece' → Gilet + Veste + Pantalon par taille
+    - '2-piece' → Veste + Pantalon par taille
+    - '3-piece' → Gilet + Veste + Pantalon par taille
 
     Financial tracking :
-      - purchase_date : Date d'acquisition
-      - purchase_cost : Coût total d'investissement
-      - default_rental_price : Prix de location suggéré
+    - purchase_date : Date d'acquisition
+    - purchase_cost : Coût total d'investissement
+    - default_rental_price : Prix de location suggéré
     """
 
     __tablename__ = "series"
@@ -345,16 +345,16 @@ class Reservation(Base):
     """Réservation / Location
 
     Cycle de vie (v3.2) :
-      PENDING → CONFIRMED → PICKED_UP → RETURNED → CLEANING → COMPLETED
-           ↓
-      CANCELLED  (depuis PENDING ou CONFIRMED)
+    PENDING → CONFIRMED → PICKED_UP → RETURNED → CLEANING → COMPLETED
+        ↓
+    CANCELLED  (depuis PENDING ou CONFIRMED)
 
     Quand status = RETURNED :
-      → Auto-ajout de toutes les pièces dans CleaningQueue
+        → Auto-ajout de toutes les pièces dans CleaningQueue
     Quand status = CLEANING :
-      → Pièces en cours de nettoyage
+        → Pièces en cours de nettoyage
     Quand status = COMPLETED :
-      → Nettoyage terminé, cycle fini
+        → Nettoyage terminé, cycle fini
     """
 
     __tablename__ = "reservations"
