@@ -521,30 +521,6 @@ QScrollBar::sub-line:vertical {
    INVENTORY VIEW
    ============================================ */
 
-/* Category tab bar buttons */
-_CategoryTab {
-    background: #FFFFFF;
-    color: #64748b;
-    border: 1px solid #E2E8F0;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 8px 20px;
-    margin: 0px 3px;
-}
-
-_CategoryTab:checked {
-    background: #1C2C55;
-    color: #FFFFFF;
-    border: 1px solid #1C2C55;
-    font-weight: 700;
-}
-
-_CategoryTab:hover:!checked {
-    background: #F1F5F9;
-    color: #334155;
-    border-color: #CBD5E1;
-}
 
 /* Add New dropdown menu */
 #inventory_add_menu {
@@ -2104,4 +2080,106 @@ QTabWidget#detail_tabs::tab-bar {
 
 #auth_wizard_next_btn:pressed {
     background-color: #16233f;
+}
+
+/* ============================================
+   RESERVATION LIST VIEW
+   ============================================ */
+
+/* Toolbar — Calendar button */
+#res_calendar_btn {
+    background: #ffffff;
+    color: #1C2C55;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 0 18px;
+    font-size: 11pt;
+    font-weight: 500;
+}
+
+#res_calendar_btn:hover {
+    background: #EEF2FF;
+    border-color: #1C2C55;
+}
+
+#res_calendar_btn:pressed {
+    background: #E0E7FF;
+}
+
+/* Toolbar — New Reservation button */
+#res_new_btn {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                stop:0 #1C2C55, stop:1 #4a6fa5);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 0 20px;
+    font-size: 11pt;
+    font-weight: 700;
+}
+
+#res_new_btn:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                stop:0 #243464, stop:1 #5a80b8);
+}
+
+#res_new_btn:pressed {
+    background: #1C2C55;
+}
+
+/* Filter tab strip */
+#res_filter_tab {
+    background: #ffffff;
+    color: #64748B;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 0 18px;
+    min-height: 34px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#res_filter_tab:checked {
+    background: #1C2C55;
+    color: #ffffff;
+    border-color: #1C2C55;
+    font-weight: 700;
+}
+
+#res_filter_tab:hover:!checked {
+    background: #F1F5F9;
+    color: #334155;
+    border-color: #CBD5E1;
+}
+
+/* Pagination — default page button */
+#res_page_btn {
+    background: #ffffff;
+    color: #64748B;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#res_page_btn:hover {
+    background: #EEF2FF;
+    border-color: #1C2C55;
+    color: #1C2C55;
+}
+
+#res_page_btn:pressed {
+    background: #1C2C55;
+    color: white;
+    border-color: #1C2C55;
+}
+
+/* Pagination — active page button */
+#res_page_btn_active {
+    background: #1C2C55;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
 }
