@@ -25,27 +25,6 @@ from ui.views.inventory.inventory_forms import (
 from ui.views.inventory.inventory_details import InventoryDetailsDialog
 
 
-# ── Category tab bar ───────────────────────────────────────────────────────
-
-class _CategoryTab(QPushButton):
-    def __init__(self, label, count, icon_name, parent=None):
-        super().__init__(parent)
-        self.setCheckable(True)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self._label = label
-        self._count = count
-        self._update_text()
-        # Styled via style.qss _CategoryTab selector
-
-    def _update_text(self):
-        self.setText(f" {self._label}  {self._count} ")
-        self.setFont(QFont("Segoe UI", 12))
-
-    def set_count(self, count):
-        self._count = count
-        self._update_text()
-
-
 # ── Main View ──────────────────────────────────────────────────────────────
 
 class InventoryView(QWidget):
@@ -71,9 +50,9 @@ class InventoryView(QWidget):
         root.setSpacing(0)
         root.addWidget(self._build_header())
         root.addSpacing(20)
-        root.addWidget(self._build_tab_bar())
-        root.addSpacing(24)
         root.addWidget(self._build_stats_bar())
+        root.addSpacing(24)
+        root.addWidget(self._build_tab_bar())
         root.addSpacing(28)
         self._table = DataTable()
         root.addWidget(self._table, 1)
@@ -91,25 +70,35 @@ class InventoryView(QWidget):
     def _build_tab_bar(self):
         w = QWidget()
         lay = QHBoxLayout(w)
-        lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(0)
+        lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(6)
         self._tab_group = QButtonGroup(self)
         self._tab_group.setExclusive(True)
         self._tabs = {}
-        for key, label, count, icon in [
-            ("all",         "All",         0, "fa5s.th-list"),
-            ("costumes",    "Costumes",    0, "fa5s.tshirt"),
-            ("chemises",    "Chemises",    0, "fa5s.tshirt"),
-            ("chaussures",  "Chaussures",  0, "fa5s.shoe-prints"),
-            ("accessoires", "Accessoires", 0, "fa5s.star"),
+        self._tab_labels = {}
+        for key, label, count in [
+            ("all",         "All",         0),
+            ("costumes",    "Costumes",    0),
+            ("chemises",    "Chemises",    0),
+            ("chaussures",  "Chaussures",  0),
+            ("accessoires", "Accessoires", 0),
         ]:
-            btn = _CategoryTab(label, count, icon)
+            btn = QPushButton(f" {label}  {count} ")
+            btn.setCheckable(True)
+            btn.setObjectName("res_filter_tab")
+            btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             btn.clicked.connect(lambda checked, k=key: self._on_tab(k))
             self._tab_group.addButton(btn)
             self._tabs[key] = btn
+            self._tab_labels[key] = label
             lay.addWidget(btn)
         self._tabs["all"].setChecked(True)
         lay.addStretch()
         return w
+
+    def _set_tab_count(self, key: str, count: int):
+        """Update the text of a tab button with a new count."""
+        label = self._tab_labels.get(key, key)
+        self._tabs[key].setText(f" {label}  {count} ")
 
     def _build_stats_bar(self):
         self._stats = StatsBar()
@@ -408,11 +397,11 @@ class InventoryView(QWidget):
     def _update_tab_counts(self):
         total = (len(self._costumes) + len(self._chemises) +
                  len(self._chaussures) + len(self._accessoires))
-        self._tabs["all"].set_count(total)
-        self._tabs["costumes"].set_count(len(self._costumes))
-        self._tabs["chemises"].set_count(len(self._chemises))
-        self._tabs["chaussures"].set_count(len(self._chaussures))
-        self._tabs["accessoires"].set_count(len(self._accessoires))
+        self._set_tab_count("all", total)
+        self._set_tab_count("costumes", len(self._costumes))
+        self._set_tab_count("chemises", len(self._chemises))
+        self._set_tab_count("chaussures", len(self._chaussures))
+        self._set_tab_count("accessoires", len(self._accessoires))
 
     def _refresh_table(self):
         tab = self._active_tab

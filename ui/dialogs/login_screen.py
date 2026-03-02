@@ -226,26 +226,26 @@ class _UserCard(QPushButton):
         self._user = user
         self.setCheckable(True)
         self.setObjectName("auth_user_card")
-        self.setFixedSize(108, 118)
+        self.setFixedSize(140, 160)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(10, 14, 10, 12)
-        lay.setSpacing(7)
+        lay.setContentsMargins(12, 18, 12, 16)
+        lay.setSpacing(10)
         lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Avatar
         avatar_wrap = QWidget()
         avatar_wrap.setObjectName(
             "auth_avatar_owner" if user["role"] == "owner" else "auth_avatar_emp")
-        avatar_wrap.setFixedSize(42, 42)
+        avatar_wrap.setFixedSize(56, 56)
         aw = QVBoxLayout(avatar_wrap)
         aw.setContentsMargins(0, 0, 0, 0)
         ic = QLabel()
         ic.setAlignment(Qt.AlignmentFlag.AlignCenter)
         ic_name = "fa5s.user-tie" if user["role"] == "owner" else "fa5s.user"
         ic_color = "#FFFFFF"
-        ic.setPixmap(qta.icon(ic_name, color=ic_color).pixmap(18, 18))
+        ic.setPixmap(qta.icon(ic_name, color=ic_color).pixmap(24, 24))
         aw.addWidget(ic, alignment=Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(avatar_wrap, alignment=Qt.AlignmentFlag.AlignCenter)
 
@@ -985,7 +985,7 @@ class LoginScreen(QWidget):
         self._cards_scroll.setVerticalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._cards_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self._cards_scroll.setFixedHeight(132)
+        self._cards_scroll.setFixedHeight(180)
 
         self._cards_w = QWidget()
         self._cards_w.setObjectName("auth_cards_container")
@@ -1066,22 +1066,22 @@ class LoginScreen(QWidget):
         # Add employee card
         self._add_card = QPushButton()
         self._add_card.setObjectName("auth_add_card")
-        self._add_card.setFixedSize(108, 118)
+        self._add_card.setFixedSize(140, 160)
         self._add_card.setCursor(Qt.CursorShape.PointingHandCursor)
 
         add_lay = QVBoxLayout(self._add_card)
-        add_lay.setContentsMargins(10, 14, 10, 12)
-        add_lay.setSpacing(7)
+        add_lay.setContentsMargins(12, 18, 12, 16)
+        add_lay.setSpacing(10)
         add_lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         plus_wrap = QWidget()
         plus_wrap.setObjectName("auth_add_icon_wrap")
-        plus_wrap.setFixedSize(42, 42)
+        plus_wrap.setFixedSize(56, 56)
         pw = QVBoxLayout(plus_wrap)
         pw.setContentsMargins(0, 0, 0, 0)
         plus_ic = QLabel()
         plus_ic.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        plus_ic.setPixmap(qta.icon("fa5s.plus", color=_TEXT_MUTED).pixmap(16, 16))
+        plus_ic.setPixmap(qta.icon("fa5s.plus", color=_TEXT_MUTED).pixmap(24, 24))
         pw.addWidget(plus_ic, alignment=Qt.AlignmentFlag.AlignCenter)
         add_lay.addWidget(plus_wrap, alignment=Qt.AlignmentFlag.AlignCenter)
 
