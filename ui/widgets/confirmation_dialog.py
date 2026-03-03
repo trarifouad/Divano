@@ -116,7 +116,7 @@ class ConfirmationDialog(QDialog):
 
         msg_label = QLabel(message)
         msg_label.setObjectName("confirm_msg")
-        msg_label.setFont(QFont("Segoe UI", 13, QFont.Weight.Bold))
+        msg_label.setFont(QFont("Poppins", 13, QFont.Weight.Bold))
         msg_label.setWordWrap(True)
 
         msg_row.addWidget(icon_label)
@@ -127,7 +127,7 @@ class ConfirmationDialog(QDialog):
         if detail:
             detail_label = QLabel(detail)
             detail_label.setObjectName("confirm_detail")
-            detail_label.setFont(QFont("Segoe UI", 11))
+            detail_label.setFont(QFont("Poppins", 11))
             detail_label.setWordWrap(True)
             detail_label.setContentsMargins(50, 0, 0, 0)
             content_layout.addWidget(detail_label)

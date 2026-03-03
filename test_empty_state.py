@@ -34,7 +34,7 @@ class TestWindow(QWidget):
         layout.setSpacing(0)
 
         tabs = QTabWidget()
-        tabs.setFont(QFont("Segoe UI", 10))
+        tabs.setFont(QFont("Poppins", 10))
         tabs.setStyleSheet("""
             QTabWidget::pane { border: none; background: white; }
             QTabBar::tab {
@@ -64,7 +64,7 @@ class TestWindow(QWidget):
         widget.setStyleSheet("background: white;")
 
         inner_tabs = QTabWidget()
-        inner_tabs.setFont(QFont("Segoe UI", 9))
+        inner_tabs.setFont(QFont("Poppins", 9))
 
         for preset in PRESET_STATES:
             tab = QWidget()
@@ -167,7 +167,7 @@ class TestWindow(QWidget):
 
         # Result label
         self._signal_result = QLabel("→ Click the button in the empty state below")
-        self._signal_result.setFont(QFont("Segoe UI", 11))
+        self._signal_result.setFont(QFont("Poppins", 11))
         self._signal_result.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._signal_result.setStyleSheet(
             "color: #6C757D; background: white; border: 1px solid #DEE2E6;"

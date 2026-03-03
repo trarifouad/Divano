@@ -190,24 +190,21 @@ def _action_layout(parent: QWidget) -> QHBoxLayout:
 # ─────────────────────────────────────────────────────────────
 
 class ClientActions(QWidget):
-    """Row actions for client table: View · Edit · New Reservation · Delete"""
-    view    = pyqtSignal()
-    edit    = pyqtSignal()
-    reserve = pyqtSignal()
-    delete  = pyqtSignal()
+    """Row actions for client table: View · Edit · Delete"""
+    view   = pyqtSignal()
+    edit   = pyqtSignal()
+    delete = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        v = IconBtn("fa5s.eye",           "#2E75B6", "View")
-        e = IconBtn("fa5s.edit",          "#F57C00", "Edit")
-        r = IconBtn("fa5s.calendar-plus", "#1F4788", "New Reservation")
-        d = IconBtn("fa5s.trash-alt",     "#DC3545", "Delete")
+        v = IconBtn("fa5s.eye",       "#2E75B6", "View")
+        e = IconBtn("fa5s.edit",      "#F57C00", "Edit")
+        d = IconBtn("fa5s.trash-alt", "#DC3545", "Delete")
         v.clicked.connect(self.view)
         e.clicked.connect(self.edit)
-        r.clicked.connect(self.reserve)
         d.clicked.connect(self.delete)
         lay = _action_layout(self)
-        for b in (v, e, r, d):
+        for b in (v, e, d):
             lay.addWidget(b)
 
 

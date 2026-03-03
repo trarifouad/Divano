@@ -57,7 +57,7 @@ class TableHeader(QFrame):
         for label, stretch in columns:
             lbl = QLabel(label.upper())
             lbl.setObjectName("table_header_cell")
-            lbl.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
+            lbl.setFont(QFont("Poppins", 12, QFont.Weight.Bold))
             lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             layout.addWidget(lbl, stretch)
 
@@ -222,7 +222,7 @@ class _AvailabilityPill(QWidget):
         # ── 4. Text ──────────────────────────────────────────────
         text_color = QColor(r, g, b).darker(118)
         painter.setPen(text_color)
-        painter.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        painter.setFont(QFont("Poppins", 10, QFont.Weight.Bold))
         painter.drawText(
             QRect(0, 0, self._W, self._H),
             Qt.AlignmentFlag.AlignCenter,
@@ -306,7 +306,7 @@ class StatChip(QFrame):
 
         # Count (bold, colored)
         self._count_lbl = QLabel(str(value))
-        self._count_lbl.setFont(QFont("Segoe UI", 14, QFont.Weight.ExtraBold))
+        self._count_lbl.setFont(QFont("Poppins", 14, QFont.Weight.ExtraBold))
         self._count_lbl.setStyleSheet(f"color: {dot_color}; background: transparent;")
         self._count_lbl.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
         lay.addWidget(self._count_lbl)
@@ -314,7 +314,7 @@ class StatChip(QFrame):
         # Label (gray, smaller)
         self._label_lbl = QLabel(label)
         self._label_lbl.setObjectName("stat_chip_label")
-        self._label_lbl.setFont(QFont("Segoe UI", 10))
+        self._label_lbl.setFont(QFont("Poppins", 10))
         self._label_lbl.setStyleSheet("color: #9ca3af; background: transparent;")
         lay.addWidget(self._label_lbl)
 

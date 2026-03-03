@@ -72,12 +72,12 @@ class StatusBadge(QWidget):
         layout.setSpacing(6)
 
         dot = QLabel("●")
-        dot.setFont(QFont("Segoe UI", 9))
+        dot.setFont(QFont("Poppins", 9))
         dot.setStyleSheet(f"color: {self._dot_color}; background: transparent;")
         dot.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
 
         text = QLabel(self._label_text)
-        text.setFont(QFont("Segoe UI", 10))
+        text.setFont(QFont("Poppins", 10))
         text.setStyleSheet(f"color: {self._text_color}; background: transparent;")
         text.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
 
@@ -156,7 +156,7 @@ if __name__ == "__main__":
     main.setSpacing(16)
 
     title = QLabel("Status Badges")
-    title.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))
+    title.setFont(QFont("Poppins", 14, QFont.Weight.Bold))
     title.setStyleSheet("color: #212529;")
     main.addWidget(title)
 

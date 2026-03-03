@@ -71,7 +71,7 @@ class StatCard(QFrame):
         # Big number
         self._value_lbl = QLabel("—")
         self._value_lbl.setObjectName("dash_stat_value")
-        self._value_lbl.setFont(QFont("Segoe UI", 26, QFont.Weight.ExtraBold))
+        self._value_lbl.setFont(QFont("Poppins", 26, QFont.Weight.ExtraBold))
         self._value_lbl.setStyleSheet(f"color: {color}; background: transparent;")
         root.addWidget(self._value_lbl)
 

@@ -235,7 +235,7 @@ class DashboardView(QWidget):
         title = QLabel("Late Return" if is_late else "Overdue Payment")
         title.setObjectName("dash_alert_title")
         title.setStyleSheet(f"color: {accent}; background: transparent;")
-        title.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
+        title.setFont(QFont("Poppins", 12, QFont.Weight.Bold))
         top.addWidget(title)
         top.addStretch()
         lay.addLayout(top)
