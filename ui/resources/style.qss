@@ -942,6 +942,25 @@ InventoryDetailsDialog {
     background: #FFFFFF;
 }
 
+/* ── Client detail sub-bar ─────────────────── */
+
+#detail_top_bar {
+    background: #ffffff;
+    border-bottom: 1px solid #EAEDF1;
+    min-height: 58px;
+    max-height: 58px;
+}
+
+/* ── Client avatar circle ──────────────────── */
+
+#client_avatar {
+    background: #1C2C55;
+    color: #ffffff;
+    border-radius: 28px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
 /* ── Stat chips (inside overview) ──────────── */
 
 #detail_stat_chip {

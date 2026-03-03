@@ -101,7 +101,7 @@ class TestWindow(QWidget):
 
         # ── Result label ───────────────────────────────────────
         self.result_label = QLabel("→ Click a button to test a dialog")
-        self.result_label.setFont(QFont("Segoe UI", 11))
+        self.result_label.setFont(QFont("Poppins", 11))
         self.result_label.setStyleSheet(
             "color: #6C757D; background: white; border: 1px solid #DEE2E6;"
             "border-radius: 6px; padding: 10px 16px;"
@@ -111,7 +111,7 @@ class TestWindow(QWidget):
 
     def _section(self, layout, title):
         lbl = QLabel(title)
-        lbl.setFont(QFont("Segoe UI", 11, QFont.Weight.Bold))
+        lbl.setFont(QFont("Poppins", 11, QFont.Weight.Bold))
         lbl.setStyleSheet(
             "color: #1C2C55; border-bottom: 2px solid #1C2C55;"
             "padding-bottom: 4px; background: transparent;"

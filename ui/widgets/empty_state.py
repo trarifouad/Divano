@@ -178,7 +178,7 @@ class EmptyState(QWidget):
         # ── Title ──────────────────────────────────────────────
         title_label = QLabel(title)
         title_label.setObjectName("empty_title")
-        title_label.setFont(QFont("Segoe UI", 15, QFont.Weight.Bold))
+        title_label.setFont(QFont("Poppins", 15, QFont.Weight.Bold))
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title_label)
 
@@ -187,7 +187,7 @@ class EmptyState(QWidget):
         # ── Message ────────────────────────────────────────────
         msg_label = QLabel(message)
         msg_label.setObjectName("empty_msg")
-        msg_label.setFont(QFont("Segoe UI", 11))
+        msg_label.setFont(QFont("Poppins", 11))
         msg_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         msg_label.setWordWrap(True)
         msg_label.setMaximumWidth(400)
@@ -243,7 +243,7 @@ if __name__ == "__main__":
     window.setStyleSheet("background: #F8F9FA;")
 
     tabs = QTabWidget(window)
-    tabs.setFont(QFont("Segoe UI", 10))
+    tabs.setFont(QFont("Poppins", 10))
 
     for label, preset in [
         ("Costumes",     "no_costumes"),

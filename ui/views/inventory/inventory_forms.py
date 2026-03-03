@@ -48,14 +48,14 @@ def _label(text: str, required: bool = False) -> QLabel:
     lbl = QLabel(f"{text}{star}")
     lbl.setObjectName("form_label")
     lbl.setTextFormat(Qt.TextFormat.RichText)
-    lbl.setFont(QFont("Segoe UI", 11, QFont.Weight.Medium))
+    lbl.setFont(QFont("Poppins", 11, QFont.Weight.Medium))
     return lbl
 
 
 def _section_title(text: str) -> QLabel:
     lbl = QLabel(text.upper())
     lbl.setObjectName("form_section_title")
-    lbl.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+    lbl.setFont(QFont("Poppins", 10, QFont.Weight.Bold))
     return lbl
 
 
@@ -165,12 +165,12 @@ class _BaseFormDialog(QDialog):
 
         t = QLabel(title)
         t.setObjectName("form_header_title")
-        t.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold))
+        t.setFont(QFont("Poppins", 16, QFont.Weight.Bold))
         txt.addWidget(t)
 
         s = QLabel(subtitle)
         s.setObjectName("form_header_subtitle")
-        s.setFont(QFont("Segoe UI", 11))
+        s.setFont(QFont("Poppins", 11))
         txt.addWidget(s)
 
         lay.addLayout(txt)
@@ -308,7 +308,7 @@ class SeriesFormDialog(_BaseFormDialog):
         for idx, label in enumerate(["2-Piece (Veste + Pantalon)",
                                      "3-Piece (Veste + Pantalon + Gilet)"]):
             rb = QRadioButton(label)
-            rb.setFont(QFont("Segoe UI", 12))
+            rb.setFont(QFont("Poppins", 12))
             self._type_group.addButton(rb, idx)
             type_row.addWidget(rb)
         self._type_group.button(0).setChecked(True)
@@ -324,7 +324,7 @@ class SeriesFormDialog(_BaseFormDialog):
 
         hint = QLabel("Pieces (veste + pantalon) will be auto-generated for each selected size.")
         hint.setObjectName("form_hint")
-        hint.setFont(QFont("Segoe UI", 11))
+        hint.setFont(QFont("Poppins", 11))
         hint.setWordWrap(True)
         self._sizes_hint = hint  # cached so _on_save() can highlight it on error
         inner2.addWidget(hint)
@@ -336,7 +336,7 @@ class SeriesFormDialog(_BaseFormDialog):
         self._size_checks: dict[int, QCheckBox] = {}
         for i, sz in enumerate(sizes):
             cb = QCheckBox(str(sz))
-            cb.setFont(QFont("Segoe UI", 12))
+            cb.setFont(QFont("Poppins", 12))
             # Default-check the most common sizes
             if sz in (48, 50, 52, 54, 56):
                 cb.setChecked(True)
@@ -391,7 +391,7 @@ class SeriesFormDialog(_BaseFormDialog):
 
         self._photo_name_lbl = QLabel("No file selected")
         self._photo_name_lbl.setObjectName("photo_name")
-        self._photo_name_lbl.setFont(QFont("Segoe UI", 11))
+        self._photo_name_lbl.setFont(QFont("Poppins", 11))
 
         photo_row.addWidget(self._photo_preview)
         photo_info = QVBoxLayout(); photo_info.setSpacing(8)
@@ -508,7 +508,7 @@ class ChemiseFormDialog(_BaseFormDialog):
 
         hint = QLabel("Check each available size and set the quantity in stock.")
         hint.setObjectName("form_hint")
-        hint.setFont(QFont("Segoe UI", 11))
+        hint.setFont(QFont("Poppins", 11))
         hint.setWordWrap(True)
         inner2.addWidget(hint)
 
@@ -518,7 +518,7 @@ class ChemiseFormDialog(_BaseFormDialog):
 
         for i, sz in enumerate(self._SIZES):
             cb = QCheckBox(sz)
-            cb.setFont(QFont("Segoe UI", 12, QFont.Weight.Medium))
+            cb.setFont(QFont("Poppins", 12, QFont.Weight.Medium))
             cb.setFixedWidth(70)
 
             spin = self._spin(0, 999, 1, "pcs")
@@ -621,7 +621,7 @@ class ChaussureFormDialog(_BaseFormDialog):
 
         hint = QLabel("Select available shoe sizes and set the quantity for each.")
         hint.setObjectName("form_hint")
-        hint.setFont(QFont("Segoe UI", 11))
+        hint.setFont(QFont("Poppins", 11))
         hint.setWordWrap(True)
         inner2.addWidget(hint)
 
@@ -638,7 +638,7 @@ class ChaussureFormDialog(_BaseFormDialog):
             row_idx = i // cols
 
             cb = QCheckBox(f"EU {sz}")
-            cb.setFont(QFont("Segoe UI", 12, QFont.Weight.Medium))
+            cb.setFont(QFont("Poppins", 12, QFont.Weight.Medium))
             cb.setFixedWidth(80)
 
             spin = self._spin(0, 99, 1, "pcs")

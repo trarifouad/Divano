@@ -38,7 +38,7 @@ main.setSpacing(16)
 
 def section(title):
     lbl = QLabel(title)
-    lbl.setFont(QFont("Segoe UI", 12, QFont.Weight.Bold))
+    lbl.setFont(QFont("Poppins", 12, QFont.Weight.Bold))
     lbl.setStyleSheet(
         "color:#1F4788; border-bottom:2px solid #1F4788;"
         "padding-bottom:4px; background:transparent; margin-top:12px;"
