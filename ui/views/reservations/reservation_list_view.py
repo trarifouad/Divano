@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt
 
 from ui.widgets.data_table import DataTable, StatsBar
-from ui.widgets.action_buttons import ReservationActions
+from ui.widgets.action_buttons import Btn, ReservationActions
 from ui.widgets.status_badge import StatusBadge
 
 
@@ -75,10 +75,7 @@ class ReservationListView(QWidget):
         self.calendar_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         bar.addWidget(self.calendar_btn)
 
-        self.new_btn = QPushButton("＋  New Reservation")
-        self.new_btn.setObjectName("res_new_btn")
-        self.new_btn.setFixedHeight(40)
-        self.new_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.new_btn = Btn("New Reservation", "fa5s.plus", "primary", size=40)
         bar.addWidget(self.new_btn)
 
         return bar

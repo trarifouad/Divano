@@ -26,6 +26,7 @@ from PyQt6.QtGui import (
 )
 
 from ui.components.session import Session
+from ui.widgets.action_buttons import Btn
 
 
 
@@ -36,16 +37,10 @@ from ui.components.session import Session
 _NAVY        = "#1C2C55"
 _NAVY_DARK   = "#141E3C"
 _NAVY_MID    = "#243464"
-_ACCENT      = "#4F7EF7"       # bright blue accent
-_ACCENT_SOFT = "#EEF2FF"       # very light blue tint
-_SUCCESS     = "#22C55E"
+_ACCENT      = "#4F7EF7"
 _DANGER      = "#EF4444"
-_TEXT_DARK   = "#0F172A"
 _TEXT_MUTED  = "#64748B"
 _TEXT_LIGHT  = "#94A3B8"
-_BORDER      = "#E2E8F0"
-_SURFACE     = "#FFFFFF"
-_BG          = "#F8FAFC"
 
 
 # ─────────────────────────────────────────────────────────────
@@ -321,12 +316,7 @@ class _PasswordInput(QWidget):
         self._input_frame = input_frame
 
         # Enter button
-        enter_btn = QPushButton("Sign In")
-        enter_btn.setObjectName("auth_signin_btn")
-        enter_btn.setFixedHeight(48)
-        enter_btn.setIcon(qta.icon("fa5s.arrow-right", color="white"))
-        enter_btn.setIconSize(QSize(14, 14))
-        enter_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        enter_btn = Btn("Sign In", "fa5s.arrow-right", "primary", size=48)
         enter_btn.clicked.connect(self._submit)
         lay.addWidget(enter_btn)
 
@@ -431,28 +421,17 @@ class _EmployeeManagementDialog(QDialog):
         root.addWidget(div)
         root.addSpacing(4)
 
-        add_btn = QPushButton(" Add New Employee")
-        add_btn.setObjectName("auth_dlg_add_btn")
-        add_btn.setIcon(qta.icon("fa5s.user-plus", color="white"))
-        add_btn.setFixedHeight(46)
-        add_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        add_btn = Btn("Add New Employee", "fa5s.user-plus", "primary", size=46)
         add_btn.clicked.connect(self._add_employee)
         root.addWidget(add_btn)
 
-        remove_btn = QPushButton(" Remove Employee")
-        remove_btn.setObjectName("auth_dlg_remove_btn")
-        remove_btn.setIcon(qta.icon("fa5s.user-minus", color=_DANGER))
-        remove_btn.setFixedHeight(46)
-        remove_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        remove_btn = Btn("Remove Employee", "fa5s.user-minus", "danger", outline=True, size=46)
         remove_btn.clicked.connect(self._remove_employee)
         root.addWidget(remove_btn)
 
         root.addStretch()
 
-        cancel_btn = QPushButton("Cancel")
-        cancel_btn.setObjectName("auth_dlg_cancel_btn")
-        cancel_btn.setFixedHeight(38)
-        cancel_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        cancel_btn = Btn("Cancel", "fa5s.times", "secondary", size=38)
         cancel_btn.clicked.connect(self.close)
         root.addWidget(cancel_btn)
 
@@ -470,10 +449,121 @@ class _EmployeeManagementDialog(QDialog):
 
 
 # ─────────────────────────────────────────────────────────────
+#  SHARED: Owner Verification Step  (used by Add / Remove)
+# ─────────────────────────────────────────────────────────────
+
+def _build_owner_verify_step(dialog, description: str) -> QWidget:
+    """
+    Build the common owner-verification widget (Step 1) and wire it
+    to ``dialog._verify_owner``.  Sets the following attributes on *dialog*:
+
+    * ``_owner_combo``     – QComboBox or None
+    * ``_owner_user``      – dict or None
+    * ``_dlg_pwd_field``   – QLineEdit
+    * ``_dlg_auth_error``  – QLabel
+    """
+    step = QWidget()
+    lay = QVBoxLayout(step)
+    lay.setContentsMargins(0, 0, 0, 0)
+    lay.setSpacing(14)
+
+    # Header
+    hdr = QHBoxLayout()
+    ic = QLabel()
+    ic.setPixmap(qta.icon("fa5s.shield-alt", color=_NAVY).pixmap(20, 20))
+    hdr.addWidget(ic)
+    hdr.addSpacing(8)
+    title = QLabel("Owner Verification")
+    title.setObjectName("auth_dlg_title")
+    hdr.addWidget(title)
+    hdr.addStretch()
+    lay.addLayout(hdr)
+
+    desc = QLabel(description)
+    desc.setObjectName("auth_dlg_desc")
+    desc.setWordWrap(True)
+    lay.addWidget(desc)
+
+    div = QFrame()
+    div.setFrameShape(QFrame.Shape.HLine)
+    div.setObjectName("auth_dlg_divider")
+    lay.addWidget(div)
+
+    # Owner selector
+    owners = get_owners()
+    if len(owners) > 1:
+        lay.addWidget(_dlg_label("Select owner:"))
+        dialog._owner_combo = QComboBox()
+        dialog._owner_combo.setObjectName("auth_dlg_combo")
+        dialog._owner_combo.setFixedHeight(42)
+        for o in owners:
+            dialog._owner_combo.addItem(o["full_name"], o)
+        lay.addWidget(dialog._owner_combo)
+    else:
+        dialog._owner_combo = None
+        if owners:
+            dialog._owner_user = owners[0]
+            badge = QLabel(f"👤  {owners[0]['full_name']}  (Owner)")
+            badge.setObjectName("auth_dlg_owner_badge")
+            badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lay.addWidget(badge)
+
+    dialog._dlg_pwd_field = _dlg_input(
+        "Enter owner password…", echo=QLineEdit.EchoMode.Password)
+    dialog._dlg_pwd_field.returnPressed.connect(dialog._verify_owner)
+    lay.addWidget(dialog._dlg_pwd_field)
+
+    dialog._dlg_auth_error = QLabel("")
+    dialog._dlg_auth_error.setObjectName("auth_error")
+    dialog._dlg_auth_error.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    dialog._dlg_auth_error.setVisible(False)
+    lay.addWidget(dialog._dlg_auth_error)
+
+    lay.addStretch()
+
+    verify_btn = Btn("Verify Identity", "fa5s.check", "primary", size=46)
+    verify_btn.clicked.connect(dialog._verify_owner)
+    lay.addWidget(verify_btn)
+
+    return step
+
+
+class _OwnerVerifyMixin:
+    """Shared owner-verification logic for employee dialogs."""
+
+    def _current_owner(self) -> dict | None:
+        if self._owner_combo is not None:
+            return self._owner_combo.currentData()
+        return self._owner_user
+
+    def _verify_owner(self):
+        owner = self._current_owner()
+        if owner is None:
+            return
+        entered = self._dlg_pwd_field.text()
+        if not entered:
+            self._dlg_auth_error.setText("Please enter your password.")
+            self._dlg_auth_error.setVisible(True)
+            return
+        if _verify(owner, entered):
+            self._step1.setVisible(False)
+            self._step2.setVisible(True)
+            self._on_owner_verified()
+        else:
+            self._dlg_pwd_field.clear()
+            self._dlg_auth_error.setText("Incorrect password. Please try again.")
+            self._dlg_auth_error.setVisible(True)
+
+    def _on_owner_verified(self):
+        """Override in subclass to run after successful owner auth."""
+        raise NotImplementedError
+
+
+# ─────────────────────────────────────────────────────────────
 #  ADD EMPLOYEE DIALOG
 # ─────────────────────────────────────────────────────────────
 
-class _AddEmployeeDialog(QDialog):
+class _AddEmployeeDialog(_OwnerVerifyMixin, QDialog):
     employee_added = pyqtSignal()
 
     def __init__(self, parent=None):
@@ -483,7 +573,6 @@ class _AddEmployeeDialog(QDialog):
         self.setFixedSize(420, 460)
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self._owner_user: dict | None = None
-        self._step = 1
         self._build_ui()
 
     def _build_ui(self):
@@ -491,77 +580,12 @@ class _AddEmployeeDialog(QDialog):
         root.setContentsMargins(32, 32, 32, 32)
         root.setSpacing(0)
 
-        # ── Step 1: Owner auth ──────────────────────────────────
-        self._step1 = QWidget()
-        s1 = QVBoxLayout(self._step1)
-        s1.setContentsMargins(0, 0, 0, 0)
-        s1.setSpacing(14)
-
-        header = QHBoxLayout()
-        ic = QLabel()
-        ic.setPixmap(qta.icon("fa5s.shield-alt", color=_NAVY).pixmap(20, 20))
-        header.addWidget(ic)
-        header.addSpacing(8)
-        s1_title = QLabel("Owner Verification")
-        s1_title.setObjectName("auth_dlg_title")
-        header.addWidget(s1_title)
-        header.addStretch()
-        s1.addLayout(header)
-
-        s1_desc = QLabel(
-            "Only owners can add employees.\n"
-            "Please verify your identity to continue.")
-        s1_desc.setObjectName("auth_dlg_desc")
-        s1_desc.setWordWrap(True)
-        s1.addWidget(s1_desc)
-
-        div = QFrame()
-        div.setFrameShape(QFrame.Shape.HLine)
-        div.setObjectName("auth_dlg_divider")
-        s1.addWidget(div)
-
-        owners = get_owners()
-        if len(owners) > 1:
-            s1.addWidget(_dlg_label("Select owner:"))
-            self._owner_combo = QComboBox()
-            self._owner_combo.setObjectName("auth_dlg_combo")
-            self._owner_combo.setFixedHeight(42)
-            for o in owners:
-                self._owner_combo.addItem(o["full_name"], o)
-            s1.addWidget(self._owner_combo)
-        else:
-            self._owner_combo = None
-            if owners:
-                self._owner_user = owners[0]
-                badge = QLabel(f"👤  {owners[0]['full_name']}  (Owner)")
-                badge.setObjectName("auth_dlg_owner_badge")
-                badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                s1.addWidget(badge)
-
-        self._dlg_pwd_field = _dlg_input(
-            "Enter owner password…", echo=QLineEdit.EchoMode.Password)
-        self._dlg_pwd_field.returnPressed.connect(self._verify_owner)
-        s1.addWidget(self._dlg_pwd_field)
-
-        self._dlg_auth_error = QLabel("")
-        self._dlg_auth_error.setObjectName("auth_error")
-        self._dlg_auth_error.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._dlg_auth_error.setVisible(False)
-        s1.addWidget(self._dlg_auth_error)
-
-        s1.addStretch()
-
-        verify_btn = QPushButton("Verify Identity")
-        verify_btn.setObjectName("auth_signin_btn")
-        verify_btn.setIcon(qta.icon("fa5s.check", color="white"))
-        verify_btn.setFixedHeight(46)
-        verify_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        verify_btn.clicked.connect(self._verify_owner)
-        s1.addWidget(verify_btn)
-
+        # Step 1 — owner auth (shared)
+        self._step1 = _build_owner_verify_step(
+            self, "Only owners can add employees.\nPlease verify your identity to continue.")
         root.addWidget(self._step1)
 
-        # ── Step 2: Employee form ───────────────────────────────
+        # Step 2 — employee form
         self._step2 = QWidget()
         self._step2.setVisible(False)
         s2 = QVBoxLayout(self._step2)
@@ -601,44 +625,15 @@ class _AddEmployeeDialog(QDialog):
 
         s2.addStretch()
 
-        save_btn = QPushButton("Add Employee")
-        save_btn.setObjectName("auth_signin_btn")
-        save_btn.setIcon(qta.icon("fa5s.user-plus", color="white"))
-        save_btn.setFixedHeight(46)
-        save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        save_btn = Btn("Add Employee", "fa5s.user-plus", "primary", size=46)
         save_btn.clicked.connect(self._save_employee)
         s2.addWidget(save_btn)
 
         root.addWidget(self._step2)
-
-        self._refresh_owner_auth_widgets()
-
-    def _current_owner(self) -> dict | None:
-        if self._owner_combo is not None:
-            return self._owner_combo.currentData()
-        return self._owner_user
-
-    def _refresh_owner_auth_widgets(self):
         self._dlg_pwd_field.setFocus()
 
-    def _verify_owner(self):
-        owner = self._current_owner()
-        if owner is None:
-            return
-        entered = self._dlg_pwd_field.text()
-        if not entered:
-            self._dlg_auth_error.setText("Please enter your password.")
-            self._dlg_auth_error.setVisible(True)
-            return
-        if _verify(owner, entered):
-            self._step = 2
-            self._step1.setVisible(False)
-            self._step2.setVisible(True)
-            self._name_input.setFocus()
-        else:
-            self._dlg_pwd_field.clear()
-            self._dlg_auth_error.setText("Incorrect password. Please try again.")
-            self._dlg_auth_error.setVisible(True)
+    def _on_owner_verified(self):
+        self._name_input.setFocus()
 
     def _save_employee(self):
         name = self._name_input.text().strip()
@@ -665,7 +660,7 @@ class _AddEmployeeDialog(QDialog):
 #  REMOVE EMPLOYEE DIALOG
 # ─────────────────────────────────────────────────────────────
 
-class _RemoveEmployeeDialog(QDialog):
+class _RemoveEmployeeDialog(_OwnerVerifyMixin, QDialog):
     employee_removed = pyqtSignal()
 
     def __init__(self, parent=None):
@@ -675,7 +670,6 @@ class _RemoveEmployeeDialog(QDialog):
         self.setFixedSize(420, 440)
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self._owner_user: dict | None = None
-        self._step = 1
         self._build_ui()
 
     def _build_ui(self):
@@ -683,77 +677,12 @@ class _RemoveEmployeeDialog(QDialog):
         root.setContentsMargins(32, 32, 32, 32)
         root.setSpacing(0)
 
-        # ── Step 1 ──────────────────────────────────────────────
-        self._step1 = QWidget()
-        s1 = QVBoxLayout(self._step1)
-        s1.setContentsMargins(0, 0, 0, 0)
-        s1.setSpacing(14)
-
-        header = QHBoxLayout()
-        ic = QLabel()
-        ic.setPixmap(qta.icon("fa5s.shield-alt", color=_NAVY).pixmap(20, 20))
-        header.addWidget(ic)
-        header.addSpacing(8)
-        s1_title = QLabel("Owner Verification")
-        s1_title.setObjectName("auth_dlg_title")
-        header.addWidget(s1_title)
-        header.addStretch()
-        s1.addLayout(header)
-
-        s1_desc = QLabel(
-            "Only owners can remove employees.\n"
-            "Please verify your identity to continue.")
-        s1_desc.setObjectName("auth_dlg_desc")
-        s1_desc.setWordWrap(True)
-        s1.addWidget(s1_desc)
-
-        div = QFrame()
-        div.setFrameShape(QFrame.Shape.HLine)
-        div.setObjectName("auth_dlg_divider")
-        s1.addWidget(div)
-
-        owners = get_owners()
-        if len(owners) > 1:
-            s1.addWidget(_dlg_label("Select owner:"))
-            self._owner_combo = QComboBox()
-            self._owner_combo.setObjectName("auth_dlg_combo")
-            self._owner_combo.setFixedHeight(42)
-            for o in owners:
-                self._owner_combo.addItem(o["full_name"], o)
-            s1.addWidget(self._owner_combo)
-        else:
-            self._owner_combo = None
-            if owners:
-                self._owner_user = owners[0]
-                badge = QLabel(f"👤  {owners[0]['full_name']}  (Owner)")
-                badge.setObjectName("auth_dlg_owner_badge")
-                badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                s1.addWidget(badge)
-
-        self._dlg_pwd_field = _dlg_input(
-            "Enter owner password…", echo=QLineEdit.EchoMode.Password)
-        self._dlg_pwd_field.returnPressed.connect(self._verify_owner)
-        s1.addWidget(self._dlg_pwd_field)
-
-        self._dlg_auth_error = QLabel("")
-        self._dlg_auth_error.setObjectName("auth_error")
-        self._dlg_auth_error.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._dlg_auth_error.setVisible(False)
-        s1.addWidget(self._dlg_auth_error)
-
-        s1.addStretch()
-
-        verify_btn = QPushButton("Verify Identity")
-        verify_btn.setObjectName("auth_signin_btn")
-        verify_btn.setIcon(qta.icon("fa5s.check", color="white"))
-        verify_btn.setFixedHeight(46)
-        verify_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        verify_btn.clicked.connect(self._verify_owner)
-        s1.addWidget(verify_btn)
-
+        # Step 1 — owner auth (shared)
+        self._step1 = _build_owner_verify_step(
+            self, "Only owners can remove employees.\nPlease verify your identity to continue.")
         root.addWidget(self._step1)
 
-        # ── Step 2 ──────────────────────────────────────────────
+        # Step 2 — employee selection
         self._step2 = QWidget()
         self._step2.setVisible(False)
         s2 = QVBoxLayout(self._step2)
@@ -806,43 +735,15 @@ class _RemoveEmployeeDialog(QDialog):
 
         s2.addStretch()
 
-        remove_btn = QPushButton("Remove Employee")
-        remove_btn.setObjectName("auth_danger_btn")
-        remove_btn.setIcon(qta.icon("fa5s.trash-alt", color="white"))
-        remove_btn.setFixedHeight(46)
-        remove_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        remove_btn = Btn("Remove Employee", "fa5s.trash-alt", "danger", size=46)
         remove_btn.clicked.connect(self._do_remove)
         s2.addWidget(remove_btn)
 
         root.addWidget(self._step2)
-        self._refresh_owner_auth_widgets()
-
-    def _current_owner(self) -> dict | None:
-        if self._owner_combo is not None:
-            return self._owner_combo.currentData()
-        return self._owner_user
-
-    def _refresh_owner_auth_widgets(self):
         self._dlg_pwd_field.setFocus()
 
-    def _verify_owner(self):
-        owner = self._current_owner()
-        if owner is None:
-            return
-        entered = self._dlg_pwd_field.text()
-        if not entered:
-            self._dlg_auth_error.setText("Please enter your password.")
-            self._dlg_auth_error.setVisible(True)
-            return
-        if _verify(owner, entered):
-            self._step = 2
-            self._step1.setVisible(False)
-            self._step2.setVisible(True)
-            self._populate_employees()
-        else:
-            self._dlg_pwd_field.clear()
-            self._dlg_auth_error.setText("Incorrect password. Please try again.")
-            self._dlg_auth_error.setVisible(True)
+    def _on_owner_verified(self):
+        self._populate_employees()
 
     def _populate_employees(self):
         # Avoid duplicate signal connections and spurious emissions while repopulating.

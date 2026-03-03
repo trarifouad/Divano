@@ -28,15 +28,6 @@ Sidebar {
 }
 
 /* Navigation Section Labels */
-#nav_section_label {
-    color: #6c757d;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 20px 20px 12px 20px;
-    text-transform: uppercase;
-    background: transparent;
-}
-
 #system_section_label {
     color: #9ca3af;
     font-size: 10px;
@@ -395,60 +386,85 @@ QScrollBar::sub-line:vertical {
 }
 
 /* ============================================
-   INVENTORY
+   DASHBOARD
    ============================================ */
 
-#card_scroll {
-    border: none;
+/* Date label */
+#dash_date {
+    color: #6C757D;
+    font-size: 13px;
+    font-weight: 500;
     background: transparent;
 }
 
-#card_grid_container {
-    background: transparent;
-}
-
-#series_card {
+/* Stat card */
+#dash_stat_card {
     background-color: #ffffff;
-    border: 1px solid #dee2e6;
+    border: 1px solid #EAEDF1;
+    border-radius: 12px;
+}
+
+#dash_stat_card:hover {
+    border-color: #CBD5E1;
+}
+
+#dash_stat_icon {
+    background: transparent;
+}
+
+#dash_stat_value {
+    background: transparent;
+}
+
+#dash_stat_title {
+    color: #9CA3AF;
+    font-size: 12px;
+    font-weight: 500;
+    background: transparent;
+}
+
+/* Section titles */
+#dash_section_title {
+    color: #1C2C55;
+    font-size: 14px;
+    font-weight: 700;
+    background: transparent;
+}
+
+/* Alert card */
+#dash_alert_card {
+    background-color: #ffffff;
+    border: 1px solid #EAEDF1;
     border-radius: 10px;
 }
 
-#series_card:hover {
-    border-color: #1C2C55;
+#dash_alert_card:hover {
+    border-color: #CBD5E1;
 }
 
-#series_card_photo {
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    color: #adb5bd;
-    font-size: 36px;
-}
-
-#series_card_name {
-    font-size: 14px;
-    font-weight: 700;
+#dash_alert_client {
     color: #212529;
+    font-size: 13px;
+    font-weight: 600;
     background: transparent;
 }
 
-#series_card_info {
+#dash_alert_detail {
+    color: #6C757D;
     font-size: 12px;
-    color: #6c757d;
     background: transparent;
 }
 
-#card_action_btn {
-    background-color: #f8f9fa;
-    color: #495057;
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
-    font-size: 12px;
+#dash_alerts_container {
+    background: transparent;
 }
 
-#card_action_btn:hover {
-    background-color: #1C2C55;
-    color: #ffffff;
-    border-color: #1C2C55;
+#dash_all_clear {
+    color: #28A745;
+    font-size: 14px;
+    font-weight: 600;
+    background: transparent;
+    padding: 40px;
 }
 
 /* ============================================
@@ -465,57 +481,11 @@ QScrollBar::sub-line:vertical {
    SETTINGS
    ============================================ */
 
-#settings_tab_list {
-    background-color: #ffffff;
-    border-right: 1px solid #dee2e6;
-}
-
-#settings_tab_btn {
-    background-color: transparent;
-    color: #495057;
-    border: none;
-    border-radius: 0px;
-    border-left: 4px solid transparent;
-    font-size: 14px;
-    font-weight: 500;
-    text-align: left;
-    padding-left: 20px;
-}
-
-#settings_tab_btn:checked {
-    background-color: rgba(28, 44, 85, 0.08);
-    border-left: 4px solid #1C2C55;
-    color: #1C2C55;
-    font-weight: 700;
-}
-
-#settings_tab_btn:hover:!checked {
-    background-color: #f8f9fa;
-    color: #343a40;
-}
-
-#settings_content_panel {
-    background-color: #f5f7fa;
-}
-
-#settings_section {
-    background-color: #ffffff;
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
-    padding: 16px;
-}
-
 #settings_field_label {
     font-size: 13px;
     color: #495057;
     font-weight: 500;
     background: transparent;
-}
-
-#settings_field_input {
-    background-color: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
 }
 /* ============================================
    INVENTORY VIEW
@@ -944,12 +914,6 @@ _BaseFormDialog QCheckBox::indicator:checked {
     border-color: #1C2C55;
 }
 
-/* Inventory divider */
-#inventory_divider {
-    background: #DEE2E6;
-    border: none;
-}
-
 /* ============================================
    SETTINGS VIEW (placeholder)
    ============================================ */
@@ -976,90 +940,6 @@ _BaseFormDialog QCheckBox::indicator:checked {
 
 InventoryDetailsDialog {
     background: #FFFFFF;
-}
-
-/* ── Header ───────────────────────────────── */
-
-#detail_header_title {
-    color: white;
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 16px;
-    font-weight: 700;
-}
-
-#detail_header_sub {
-    color: rgba(255, 255, 255, 0.70);
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 10px;
-}
-
-#detail_header_icon {
-    background: rgba(255, 255, 255, 0.18);
-    border-radius: 23px;
-}
-
-#detail_id_badge {
-    color: white;
-    background: rgba(255, 255, 255, 0.20);
-    border-radius: 14px;
-    padding: 0 14px;
-    font-family: "Consolas";
-    font-size: 12px;
-    font-weight: 700;
-}
-
-/* ── Tabs ─────────────────────────────────── */
-
-QTabWidget#detail_tabs {
-    background: #F5F7FA;
-    border: none;
-}
-
-QTabWidget#detail_tabs::pane {
-    border: none;
-    background: #F5F7FA;
-}
-
-QTabWidget#detail_tabs::tab-bar {
-    alignment: left;
-}
-
-#detail_tabs QTabBar::tab {
-    background: #FFFFFF;
-    color: #6C757D;
-    border: none;
-    border-bottom: 2px solid #E2E8F0;
-    padding: 10px 20px;
-    font-family: "Segoe UI";
-    font-size: 12px;
-    font-weight: 600;
-    min-width: 120px;
-}
-
-#detail_tabs QTabBar::tab:selected {
-    color: #1C2C55;
-    border-bottom: 2px solid #1C2C55;
-    font-weight: 700;
-    background: #FFFFFF;
-}
-
-#detail_tabs QTabBar::tab:hover:!selected {
-    background: #F8FAFC;
-    color: #334155;
-    border-bottom: 2px solid #CBD5E1;
-}
-
-/* ── Tab body / scroll areas ──────────────── */
-
-#detail_tab_scroll {
-    background: #F5F7FA;
-    border: none;
-}
-
-#detail_tab_body {
-    background: #F5F7FA;
 }
 
 /* ── Stat chips (inside overview) ──────────── */
@@ -1089,75 +969,11 @@ QTabWidget#detail_tabs::tab-bar {
     font-size: 9px;
 }
 
-/* ── Section titles ───────────────────────── */
-
-#detail_section_title {
-    color: #9CA3AF;
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 9px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-
 /* ── Dividers ─────────────────────────────── */
 
 #detail_divider {
     background: #EAEDF1;
     border: none;
-}
-
-/* ── Piece type chips ──────────────────────── */
-
-#piece_type_chip {
-    background: #FFFFFF;
-    border: 1px solid #EAEDF1;
-    border-radius: 10px;
-}
-
-#piece_type_chip QLabel {
-    border: none;
-    background: transparent;
-}
-
-#piece_type_num {
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 18px;
-    font-weight: 700;
-}
-
-#piece_type_label {
-    color: #9CA3AF;
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 10px;
-}
-
-/* ── Info rows ────────────────────────────── */
-
-#detail_info_row {
-    background: transparent;
-}
-
-#detail_info_row QLabel {
-    background: transparent;
-    border: none;
-}
-
-#detail_info_label {
-    color: #6C757D;
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 11px;
-}
-
-#detail_info_value {
-    color: #212529;
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 12px;
-    font-weight: 600;
 }
 
 /* ── Filter bar ───────────────────────────── */
@@ -1336,54 +1152,6 @@ QTabWidget#detail_tabs::tab-bar {
     background: transparent;
     font-family: "Segoe UI";
     font-size: 12px;
-}
-
-#piece_notes {
-    color: #6C757D;
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 11px;
-}
-
-/* ── Pants length tab ─────────────────────── */
-
-#pants_table_header {
-    background: #F8FAFC;
-    border: 1px solid #EAEDF1;
-    border-radius: 8px 8px 0 0;
-}
-
-#pants_header_cell {
-    color: #6C757D;
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 11px;
-    font-weight: 700;
-    padding: 0 4px;
-}
-
-#pants_detail_row {
-    background: #FFFFFF;
-    border-bottom: 1px solid #F1F5F9;
-}
-
-#pants_detail_row QLabel {
-    background: transparent;
-    border: none;
-}
-
-#pants_count_label {
-    color: #212529;
-    background: transparent;
-    font-family: "Segoe UI";
-    font-size: 11px;
-    font-weight: 600;
-}
-
-#pants_bar_bg {
-    background: #F1F5F9;
-    border-radius: 4px;
-    min-width: 40px;
 }
 
 /* ── Dialog footer ────────────────────────── */
@@ -1635,28 +1403,6 @@ QTabWidget#detail_tabs::tab-bar {
     background-color: #f1f5f9;
 }
 
-/* ── Sign In button ────────────────────────── */
-
-#auth_signin_btn {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                 stop:0 #1C2C55, stop:1 #4a6fa5);
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 0 16px;
-}
-
-#auth_signin_btn:hover {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                 stop:0 #243464, stop:1 #5a80b8);
-}
-
-#auth_signin_btn:pressed {
-    background-color: #1C2C55;
-}
-
 /* ── Switch account link ───────────────────── */
 
 #auth_switch_btn {
@@ -1850,77 +1596,6 @@ QTabWidget#detail_tabs::tab-bar {
     color: white;
 }
 
-/* Add Employee button in manage dialog */
-#auth_dlg_add_btn {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                 stop:0 #1C2C55, stop:1 #4a6fa5);
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 0 16px;
-}
-
-#auth_dlg_add_btn:hover {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                 stop:0 #243464, stop:1 #5a80b8);
-}
-
-#auth_dlg_add_btn:pressed {
-    background: #1C2C55;
-}
-
-/* Remove Employee button in manage dialog (outlined danger) */
-#auth_dlg_remove_btn {
-    background-color: #ffffff;
-    color: #dc3545;
-    border: 1.5px solid #f5c6cb;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 0 16px;
-}
-
-#auth_dlg_remove_btn:hover {
-    background-color: #fff5f5;
-    border-color: #f1939c;
-}
-
-/* Cancel button */
-#auth_dlg_cancel_btn {
-    background-color: #f8f9fa;
-    color: #6c757d;
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-#auth_dlg_cancel_btn:hover {
-    background-color: #e9ecef;
-    color: #495057;
-}
-
-/* Danger (remove) button in remove dialog */
-#auth_danger_btn {
-    background-color: #dc3545;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 0 16px;
-}
-
-#auth_danger_btn:hover {
-    background-color: #c82333;
-}
-
-#auth_danger_btn:pressed {
-    background-color: #bd2130;
-}
-
 /* Warning banner in remove dialog */
 #auth_warn_banner {
     background-color: #fffbeb;
@@ -1934,24 +1609,6 @@ QTabWidget#detail_tabs::tab-bar {
     font-weight: 500;
     background: transparent;
 }
-
-/* #auth_radio rules removed — PIN auth no longer used */
-
-/* ── Welcome label (legacy, no longer used in login_screen.py) ── */
-#auth_welcome_label {
-    color: #1C2C55;
-    font-size: 18px;
-    font-weight: 700;
-    background: transparent;
-}
-
-#auth_section_label {
-    color: #343a40;
-    font-size: 13px;
-    font-weight: 700;
-    background: transparent;
-}
-
 
 /* ============================================
    FIRST RUN WIZARD  (first_run_wizard.py)
@@ -2104,27 +1761,6 @@ QTabWidget#detail_tabs::tab-bar {
 
 #res_calendar_btn:pressed {
     background: #E0E7FF;
-}
-
-/* Toolbar — New Reservation button */
-#res_new_btn {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                stop:0 #1C2C55, stop:1 #4a6fa5);
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    padding: 0 20px;
-    font-size: 11pt;
-    font-weight: 700;
-}
-
-#res_new_btn:hover {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                stop:0 #243464, stop:1 #5a80b8);
-}
-
-#res_new_btn:pressed {
-    background: #1C2C55;
 }
 
 /* Filter tab strip */
