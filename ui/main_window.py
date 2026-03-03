@@ -10,7 +10,7 @@ from ui.widgets.top_bar import TopBar
 from ui.components.session import Session
 
 # === VIEW IMPORTS ===
-from ui.views.dashboard_view import DashboardView
+from ui.views.dashboard.dashboard_view import DashboardView
 from ui.views.clients.client_list_view import ClientListView
 from ui.views.inventory.inventory_view import InventoryView
 from ui.views.reservations.reservation_list_view import ReservationListView
