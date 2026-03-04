@@ -1,108 +1,357 @@
 """
 Cleaning Queue View
+===================
 Track pieces currently being cleaned or awaiting cleaning.
+
+Uses the shared widget library:
+  - DataTable / TableRow for the table
+  - CleaningActions for row action buttons
+  - StatusBadge for status pills (Cleaning / Available)
+  - EmptyState for no-data / no-results states
+  - StatsBar / StatChip for the summary strip
+  - Filter tabs styled with #res_filter_tab
+
+Note: Search is handled externally by the TopBar widget.
+      Call filter_by_text(text) to push search queries into this view.
 """
+
+from __future__ import annotations
+
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QFrame, QPushButton, QSizePolicy
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
+    QButtonGroup, QPushButton,
 )
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QCursor
+
+from ui.widgets.action_buttons import CleaningActions
+from ui.widgets.data_table import DataTable, StatsBar
+from ui.widgets.status_badge import StatusBadge
+
+# ── Sample data (TODO: wire to API) ────────────────────────────────────────
+SAMPLE_ACTIVE: list[dict] = [
+    {
+        "id": "s1v46",
+        "series": "Classic Navy Blue",
+        "started": "02/28 09:30",
+        "expected": "02/28 15:30",
+        "remaining": "3 hrs 12 min",
+        "status": "cleaning",
+    },
+    {
+        "id": "s3p12",
+        "series": "Luxury Black Eve",
+        "started": "02/28 10:00",
+        "expected": "02/28 16:00",
+        "remaining": "2 hrs 45 min",
+        "status": "cleaning",
+    },
+    {
+        "id": "s7v03",
+        "series": "Modern Gray",
+        "started": "02/28 11:15",
+        "expected": "02/28 17:15",
+        "remaining": "4 hrs 00 min",
+        "status": "cleaning",
+    },
+    {
+        "id": "s2p08",
+        "series": "Charcoal Classic",
+        "started": "02/28 08:00",
+        "expected": "02/28 14:00",
+        "remaining": "0 hrs 48 min",
+        "status": "cleaning",
+    },
+]
+
+SAMPLE_COMPLETED: list[dict] = [
+    {
+        "id": "s1p46",
+        "series": "Classic Navy Blue",
+        "started": "02/27 09:00",
+        "completed": "02/27 14:30",
+        "duration": "5 hrs 30 min",
+        "status": "available",
+    },
+    {
+        "id": "s5v11",
+        "series": "Slim Fit White",
+        "started": "02/27 10:00",
+        "completed": "02/27 15:00",
+        "duration": "5 hrs 00 min",
+        "status": "available",
+    },
+    {
+        "id": "s9p22",
+        "series": "Brown Derby",
+        "started": "02/27 11:30",
+        "completed": "02/27 16:45",
+        "duration": "5 hrs 15 min",
+        "status": "available",
+    },
+    {
+        "id": "s4v17",
+        "series": "Charcoal Classic",
+        "started": "02/27 08:15",
+        "completed": "02/27 13:00",
+        "duration": "4 hrs 45 min",
+        "status": "available",
+    },
+    {
+        "id": "s6p05",
+        "series": "Modern Gray",
+        "started": "02/27 07:30",
+        "completed": "02/27 12:45",
+        "duration": "5 hrs 15 min",
+        "status": "available",
+    },
+    {
+        "id": "s8v33",
+        "series": "Luxury Black Eve",
+        "started": "02/27 09:45",
+        "completed": "02/27 15:30",
+        "duration": "5 hrs 45 min",
+        "status": "available",
+    },
+]
 
 
 class CleaningQueueView(QWidget):
+    """Cleaning queue section with active and completed tables.
+
+    Uses shared DataTable widgets, StatsBar, StatusBadge, CleaningActions.
+    Search is driven externally via filter_by_text() from the TopBar.
+    """
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("view_content")
+
+        self._active_items: list[dict] = list(SAMPLE_ACTIVE)
+        self._completed_items: list[dict] = list(SAMPLE_COMPLETED)
+        self._active_filter = "all"
+        self._search_text = ""
+
         self._build_ui()
+        self._apply_filters()
+
+    # ────────────────────────────────────────────────────────────
+    #  UI BUILD
+    # ────────────────────────────────────────────────────────────
 
     def _build_ui(self):
         root = QVBoxLayout(self)
-        root.setContentsMargins(24, 24, 24, 24)
-        root.setSpacing(16)
+        root.setContentsMargins(32, 24, 32, 32)
+        root.setSpacing(0)
 
-        # ── Toolbar ────────────────────────────────────────────────
-        toolbar = QHBoxLayout()
-        
-        toolbar.addStretch()
-        root.addLayout(toolbar)
+        # ── Header (placeholder for future buttons) ────────────
+        root.addWidget(self._build_header())
+        root.addSpacing(20)
 
-        # ── Stat strip ─────────────────────────────────────────────
-        stats = QHBoxLayout()
-        stats.setSpacing(12)
-        for label in ["In Cleaning: —", "Ready Soon: —",
-                      "Avg Duration: — hrs", "Completed Today: —"]:
-            chip = QLabel(label)
-            chip.setObjectName("stat_chip")
-            stats.addWidget(chip)
-        stats.addStretch()
-        root.addLayout(stats)
+        # ── Stats bar ──────────────────────────────────────────
+        root.addWidget(self._build_stats_bar())
+        root.addSpacing(16)
 
-        # ── Active cleaning table ──────────────────────────────────
-        active_label = QLabel("🧼  Active — In Progress")
+        # ── Filter tabs ────────────────────────────────────────
+        root.addWidget(self._build_filter_bar())
+        root.addSpacing(20)
+
+        # ── Active cleaning table ──────────────────────────────
+        active_label = QLabel("Active — In Progress")
         active_label.setObjectName("section_title")
         root.addWidget(active_label)
+        root.addSpacing(8)
 
-        active_frame = QFrame()
-        active_frame.setObjectName("table_frame")
-        active_layout = QVBoxLayout(active_frame)
-        active_layout.setContentsMargins(0, 0, 0, 0)
-        active_layout.setSpacing(0)
+        self._active_table = DataTable()
+        self._active_table.set_header([
+            ("Piece ID", 1),
+            ("Series", 3),
+            ("Started At", 2),
+            ("Expected Ready", 2),
+            ("Time Remaining", 2),
+            ("Actions", 3),
+        ])
+        self._active_table.setFixedHeight(300)
+        root.addWidget(self._active_table)
+        root.addSpacing(24)
 
-        active_header = self._table_row(
-            ["Piece ID", "Series", "Started At", "Expected Ready", "Time Remaining", "Actions"],
-            is_header=True
-        )
-        active_layout.addWidget(active_header)
-
-        for _ in range(4):
-            row = self._table_row(
-                ["s1v46", "Classic Navy Blue", "—/— —:—", "—/— —:—", "— hrs —  min",
-                 "✔ Mark Ready · ＋ Extend · ✖ Damaged"]
-            )
-            active_layout.addWidget(row)
-
-        root.addWidget(active_frame)
-
-        # ── Completed today ────────────────────────────────────────
-        done_label = QLabel("✅  Completed Today")
+        # ── Completed today table ──────────────────────────────
+        done_label = QLabel("Completed Today")
         done_label.setObjectName("section_title")
         root.addWidget(done_label)
+        root.addSpacing(8)
 
-        done_frame = QFrame()
-        done_frame.setObjectName("table_frame")
-        done_layout = QVBoxLayout(done_frame)
-        done_layout.setContentsMargins(0, 0, 0, 0)
-        done_layout.setSpacing(0)
+        self._completed_table = DataTable()
+        self._completed_table.set_header([
+            ("Piece ID", 1),
+            ("Series", 3),
+            ("Started At", 2),
+            ("Completed At", 2),
+            ("Duration", 2),
+            ("Status", 2),
+        ])
+        root.addWidget(self._completed_table, 1)
 
-        done_header = self._table_row(
-            ["Piece ID", "Series", "Started At", "Completed At", "Duration", "Status"],
-            is_header=True
-        )
-        done_layout.addWidget(done_header)
+    # ── Header ──
 
-        for _ in range(3):
-            row = self._table_row(
-                ["s1p46", "Classic Navy Blue", "—/— —:—", "—/— —:—", "— hrs", "Available"]
-            )
-            done_layout.addWidget(row)
+    def _build_header(self) -> QWidget:
+        w = QWidget()
+        lay = QHBoxLayout(w)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(12)
+        lay.addStretch()
+        return w
 
-        root.addWidget(done_frame, stretch=1)
+    # ── Stats Bar ──
 
-    # ── helpers ────────────────────────────────────────────────────
+    def _build_stats_bar(self) -> QWidget:
+        self._stats = StatsBar()
+        self._stats.add_stat("in_cleaning", "#9C27B0", "In Cleaning")
+        self._stats.add_stat("ready_soon",  "#F57C00", "Ready Soon")
+        self._stats.add_stat("completed",   "#28A745", "Completed Today")
+        return self._stats
 
-    def _table_row(self, columns: list, is_header=False) -> QFrame:
-        row = QFrame()
-        row.setObjectName("table_header_row" if is_header else "table_row")
-        row.setFixedHeight(44)
-        layout = QHBoxLayout(row)
-        layout.setContentsMargins(16, 0, 16, 0)
-        layout.setSpacing(0)
-        for col in columns:
-            lbl = QLabel(col)
-            lbl.setObjectName("table_header_cell" if is_header else "table_cell")
-            lbl.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-            layout.addWidget(lbl)
-        return row
+    # ── Filter Tabs ──
+
+    def _build_filter_bar(self) -> QWidget:
+        w = QWidget()
+        lay = QHBoxLayout(w)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(6)
+
+        self._tab_group = QButtonGroup(self)
+        self._tab_group.setExclusive(True)
+        self._tabs: dict[str, QPushButton] = {}
+
+        for key, label in [("all", "All"), ("active", "In Progress"), ("completed", "Completed")]:
+            btn = QPushButton(f"  {label}  ")
+            btn.setCheckable(True)
+            btn.setObjectName("res_filter_tab")
+            btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            btn.clicked.connect(lambda checked, k=key: self._on_filter_tab(k))
+            self._tab_group.addButton(btn)
+            self._tabs[key] = btn
+            lay.addWidget(btn)
+
+        self._tabs["all"].setChecked(True)
+        lay.addStretch()
+        return w
+
+    # ────────────────────────────────────────────────────────────
+    #  EVENTS
+    # ────────────────────────────────────────────────────────────
+
+    def _on_filter_tab(self, key: str):
+        self._active_filter = key
+        self._apply_filters()
+
+    def _on_view_piece(self, piece_id: str):
+        print(f"[CleaningQueueView] view piece: {piece_id}")
+
+    def _on_mark_complete(self, piece_id: str):
+        print(f"[CleaningQueueView] mark complete: {piece_id}")
+
+    def _on_mark_damaged(self, piece_id: str):
+        print(f"[CleaningQueueView] mark damaged: {piece_id}")
+
+    # ────────────────────────────────────────────────────────────
+    #  FILTERING + TABLE REFRESH
+    # ────────────────────────────────────────────────────────────
+
+    def _apply_filters(self):
+        """Rebuild table rows based on active filter + search text."""
+        query = self._search_text.lower()
+
+        # Filter active items
+        active = list(self._active_items)
+        completed = list(self._completed_items)
+
+        if query:
+            active = [
+                i for i in active
+                if query in i["id"].lower()
+                or query in i["series"].lower()
+            ]
+            completed = [
+                i for i in completed
+                if query in i["id"].lower()
+                or query in i["series"].lower()
+            ]
+
+        # Update stats
+        self._stats.set_value("in_cleaning", len(self._active_items))
+        ready_soon = sum(1 for i in self._active_items if "0 hrs" in i.get("remaining", ""))
+        self._stats.set_value("ready_soon", ready_soon)
+        self._stats.set_value("completed", len(self._completed_items))
+
+        # Determine visibility based on filter
+        show_active = self._active_filter in ("all", "active")
+        show_completed = self._active_filter in ("all", "completed")
+
+        # Rebuild active table
+        self._active_table.clear_rows()
+        self._active_table.setVisible(show_active)
+        # Also toggle the section_title above (parent layout handles this)
+
+        if show_active:
+            if not active:
+                self._active_table.show_empty("no_cleaning")
+            else:
+                for item in active:
+                    self._add_active_row(item)
+
+        # Rebuild completed table
+        self._completed_table.clear_rows()
+        self._completed_table.setVisible(show_completed)
+
+        if show_completed:
+            if not completed:
+                self._completed_table.show_empty("no_cleaning")
+            else:
+                for item in completed:
+                    self._add_completed_row(item)
+
+    def _add_active_row(self, item: dict):
+        """Add a single active-cleaning row to the active DataTable."""
+        pid = item["id"]
+
+        # Action buttons
+        actions = CleaningActions()
+        actions.view.connect(lambda _pid=pid: self._on_view_piece(_pid))
+        actions.complete.connect(lambda _pid=pid: self._on_mark_complete(_pid))
+        actions.damaged.connect(lambda _pid=pid: self._on_mark_damaged(_pid))
+
+        self._active_table.add_row([
+            (pid, 1),
+            (item["series"], 3),
+            (item["started"], 2),
+            (item["expected"], 2),
+            (item["remaining"], 2),
+            (actions, 3),
+        ])
+
+    def _add_completed_row(self, item: dict):
+        """Add a single completed row to the completed DataTable."""
+        badge = StatusBadge(item.get("status", "available"))
+
+        self._completed_table.add_row([
+            (item["id"], 1),
+            (item["series"], 3),
+            (item["started"], 2),
+            (item.get("completed", "—"), 2),
+            (item.get("duration", "—"), 2),
+            (badge, 2),
+        ])
+
+    # ────────────────────────────────────────────────────────────
+    #  PUBLIC API (called by TopBar search via MainWindow)
+    # ────────────────────────────────────────────────────────────
 
     def filter_by_text(self, text: str):
-        print(f"[CleaningQueueView] filter: {text!r}")
+        """Called by MainWindow when TopBar search changes."""
+        self._search_text = text.strip()
+        self._apply_filters()
+
+    def refresh(self):
+        """Reload data from backend. TODO: wire to API."""
+        self._apply_filters()
