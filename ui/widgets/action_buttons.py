@@ -274,6 +274,70 @@ class ReservationActions(QWidget):
             lay.addWidget(b)
 
 
+class ReservationRowActions(QWidget):
+    """
+    Context-aware row actions for the reservation table.
+    Only shows buttons that are valid for the current status.
+
+    Workflow:
+        unconfirmed ──[collect_deposit]──▶ confirmed
+        confirmed   ──[checkout]─────────▶ picked_up
+        picked_up   ──[checkin]──────────▶ returned
+        unconfirmed / confirmed ──[cancel]▶ cancelled
+
+    Visible buttons per status:
+        unconfirmed  →  👁 View  |  💰 Collect Deposit  |  ✏ Edit  |  ✕ Cancel
+        confirmed    →  👁 View  |  ✏ Edit  |  → Check Out  |  ✕ Cancel
+        picked_up    →  👁 View  |  ← Check In
+        returned     →  👁 View
+        cancelled    →  👁 View
+    """
+
+    view            = pyqtSignal()
+    collect_deposit = pyqtSignal()   # unconfirmed → confirmed
+    checkout        = pyqtSignal()   # confirmed   → picked_up
+    checkin         = pyqtSignal()   # picked_up   → returned
+    edit            = pyqtSignal()   # unconfirmed / confirmed only
+    cancel          = pyqtSignal()   # unconfirmed / confirmed only
+
+    def __init__(self, status: str, parent=None):
+        super().__init__(parent)
+        lay = _action_layout(self)
+        s = status.lower().strip()
+
+        # View — always present
+        v = IconBtn("fa5s.eye", "#2E75B6", "View Details")
+        v.clicked.connect(self.view)
+        lay.addWidget(v)
+
+        if s == "unconfirmed":
+            dep = IconBtn("fa5s.dollar-sign",  "#28A745", "Collect Deposit → Confirm")
+            e   = IconBtn("fa5s.edit",         "#F57C00", "Edit")
+            c   = IconBtn("fa5s.times-circle", "#DC3545", "Cancel Reservation")
+            dep.clicked.connect(self.collect_deposit)
+            e.clicked.connect(self.edit)
+            c.clicked.connect(self.cancel)
+            for b in (dep, e, c):
+                lay.addWidget(b)
+
+        elif s == "confirmed":
+            e  = IconBtn("fa5s.edit",         "#F57C00", "Edit")
+            co = IconBtn("fa5s.sign-out-alt", "#1F4788", "Check Out — Hand Costume to Client")
+            c  = IconBtn("fa5s.times-circle", "#DC3545", "Cancel Reservation")
+            e.clicked.connect(self.edit)
+            co.clicked.connect(self.checkout)
+            c.clicked.connect(self.cancel)
+            for b in (e, co, c):
+                lay.addWidget(b)
+
+        elif s == "picked_up":
+            ci = IconBtn("fa5s.sign-in-alt", "#9C27B0", "Check In — Costume Returned")
+            ci.clicked.connect(self.checkin)
+            lay.addWidget(ci)
+
+        # returned / cancelled → View only (already added above)
+
+
 class PaymentActions(QWidget):
     """Row actions for payment table: View · Receipt · Refund · Delete"""
     view   = pyqtSignal()

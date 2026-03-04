@@ -48,7 +48,7 @@ _TEXT_LIGHT  = "#94A3B8"
 # ─────────────────────────────────────────────────────────────
 
 _STUB_USERS: list[dict] = [
-    {"user_id": 1, "full_name": "Ahmed",  "role": "owner",    "auth_mode": "password", "auth_value": "ahmed123"},
+    {"user_id": 1, "full_name": "Ahmed",  "role": "owner",    "auth_mode": "password", "auth_value": "123"},
     {"user_id": 2, "full_name": "Sara",   "role": "employee", "auth_mode": "password", "auth_value": "sara123"},
     {"user_id": 3, "full_name": "Karim",  "role": "employee", "auth_mode": "password", "auth_value": "karim123"},
 ]
@@ -221,26 +221,26 @@ class _UserCard(QPushButton):
         self._user = user
         self.setCheckable(True)
         self.setObjectName("auth_user_card")
-        self.setFixedSize(140, 160)
+        self.setFixedSize(168, 196)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(12, 18, 12, 16)
-        lay.setSpacing(10)
+        lay.setContentsMargins(14, 22, 14, 20)
+        lay.setSpacing(12)
         lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         # Avatar
         avatar_wrap = QWidget()
         avatar_wrap.setObjectName(
             "auth_avatar_owner" if user["role"] == "owner" else "auth_avatar_emp")
-        avatar_wrap.setFixedSize(56, 56)
+        avatar_wrap.setFixedSize(72, 72)
         aw = QVBoxLayout(avatar_wrap)
         aw.setContentsMargins(0, 0, 0, 0)
         ic = QLabel()
         ic.setAlignment(Qt.AlignmentFlag.AlignCenter)
         ic_name = "fa5s.user-tie" if user["role"] == "owner" else "fa5s.user"
         ic_color = "#FFFFFF"
-        ic.setPixmap(qta.icon(ic_name, color=ic_color).pixmap(24, 24))
+        ic.setPixmap(qta.icon(ic_name, color=ic_color).pixmap(30, 30))
         aw.addWidget(ic, alignment=Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(avatar_wrap, alignment=Qt.AlignmentFlag.AlignCenter)
 
@@ -273,6 +273,7 @@ class _PasswordInput(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.setMinimumWidth(380)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
@@ -886,7 +887,7 @@ class LoginScreen(QWidget):
         self._cards_scroll.setVerticalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._cards_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self._cards_scroll.setFixedHeight(180)
+        self._cards_scroll.setFixedHeight(212)
 
         self._cards_w = QWidget()
         self._cards_w.setObjectName("auth_cards_container")
@@ -903,7 +904,8 @@ class LoginScreen(QWidget):
         self._auth_panel = QFrame()
         self._auth_panel.setObjectName("auth_panel")
         self._auth_panel.setVisible(False)
-        self._auth_panel.setMaximumWidth(460)
+        self._auth_panel.setMinimumWidth(400)
+        self._auth_panel.setMaximumWidth(520)
         auth_lay = QVBoxLayout(self._auth_panel)
         auth_lay.setContentsMargins(0, 0, 0, 0)
         auth_lay.setSpacing(12)
@@ -967,26 +969,26 @@ class LoginScreen(QWidget):
         # Add employee card
         self._add_card = QPushButton()
         self._add_card.setObjectName("auth_add_card")
-        self._add_card.setFixedSize(140, 160)
+        self._add_card.setFixedSize(168, 196)
         self._add_card.setCursor(Qt.CursorShape.PointingHandCursor)
 
         add_lay = QVBoxLayout(self._add_card)
-        add_lay.setContentsMargins(12, 18, 12, 16)
-        add_lay.setSpacing(10)
+        add_lay.setContentsMargins(14, 22, 14, 20)
+        add_lay.setSpacing(12)
         add_lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         plus_wrap = QWidget()
         plus_wrap.setObjectName("auth_add_icon_wrap")
-        plus_wrap.setFixedSize(56, 56)
+        plus_wrap.setFixedSize(72, 72)
         pw = QVBoxLayout(plus_wrap)
         pw.setContentsMargins(0, 0, 0, 0)
         plus_ic = QLabel()
         plus_ic.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        plus_ic.setPixmap(qta.icon("fa5s.plus", color=_TEXT_MUTED).pixmap(24, 24))
+        plus_ic.setPixmap(qta.icon("fa5s.plus", color=_TEXT_MUTED).pixmap(30, 30))
         pw.addWidget(plus_ic, alignment=Qt.AlignmentFlag.AlignCenter)
         add_lay.addWidget(plus_wrap, alignment=Qt.AlignmentFlag.AlignCenter)
 
-        add_lbl = QLabel("Add\nEmployee")
+        add_lbl = QLabel("Add Employee")
         add_lbl.setObjectName("auth_add_label")
         add_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         add_lbl.setWordWrap(True)

@@ -40,6 +40,13 @@ STATUS_CONFIG = {
     "inactive":    ("#ECEFF1", "#37474F", "#546E7A", "Inactive"),
     "low stock":   ("#FFF3E0", "#7f4f00", "#F57C00", "Low Stock"),
     "all rented":  ("#FFEBEE", "#B71C1C", "#DC3545", "All Rented"),
+    "income":      ("#ECFDF5", "#065F46", "#059669", "Income"),
+    "expense":     ("#FEF2F2", "#991B1B", "#DC2626", "Expense"),
+    # ── Reservation workflow statuses ─────────────────────────────────────
+    "unconfirmed": ("#FFF7ED", "#9A3412", "#EA580C", "Unconfirmed"),  # orange  — deposit < 2000 DZD
+    "confirmed":   ("#EFF6FF", "#1E40AF", "#3B82F6", "Confirmed"),    # blue    — deposit ≥ 2000 DZD
+    "picked up":   ("#F5F3FF", "#5B21B6", "#7C3AED", "Picked Up"),    # purple  — costume with client
+    "late":        ("#FEF2F2", "#991B1B", "#EF4444", "Late"),          # red     — overdue return
 }
 
 
@@ -138,6 +145,26 @@ class ConditionBadge(StatusBadge):
 
     def __init__(self, condition: str, parent=None):
         super().__init__(self._MAP.get(condition.lower(), "fair"), parent)
+
+
+class LateBadge(StatusBadge):
+    """
+    Compact red 'LATE · Xd' pill.
+    Shown in the End Date column when status == picked_up AND end_date < today.
+
+    Usage:
+        badge = LateBadge(days_late=3)   # renders "LATE · 3d"
+    """
+
+    def __init__(self, days_late: int, parent=None):
+        super().__init__("late", parent)
+        # Override the label text injected by _build_ui
+        for i in range(self.layout().count()):
+            widget = self.layout().itemAt(i).widget()
+            if isinstance(widget, QLabel) and widget.text() not in ("●",):
+                widget.setText(f"LATE · {days_late}d")
+                self.adjustSize()
+                break
 
 
 # ── Quick demo ──────────────────────────────────────────────────────────────
