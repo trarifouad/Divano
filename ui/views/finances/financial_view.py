@@ -22,10 +22,11 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QButtonGroup, QPushButton,
+    QButtonGroup, QPushButton, QFrame, QSizePolicy,
+    QGraphicsDropShadowEffect,
 )
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QCursor
+from PyQt6.QtGui import QCursor, QFont, QColor
 
 from ui.widgets.action_buttons import Btn, IconBtn
 from ui.widgets.data_table import DataTable, StatsBar
@@ -143,12 +144,17 @@ SAMPLE_EXPENSES: list[dict] = [
 
 def _format_amount(amount: float, txn_type: str = "") -> str:
     """Format amount as DZD with sign."""
-    formatted = f"{amount:,.0f} DZD"
+    formatted = f"{amount:,.0f} DA"
     if txn_type == "income":
         return f"+{formatted}"
     elif txn_type == "expense":
         return f"-{formatted}"
     return formatted
+
+
+def _format_dz(value: float) -> str:
+    """Format a monetary value with DZD suffix."""
+    return f"{value:,.0f} DA"
 
 
 class FinancialView(QWidget):
@@ -181,15 +187,15 @@ class FinancialView(QWidget):
 
         # ── Header ──────────────────────────────────────────────
         root.addWidget(self._build_header())
-        root.addSpacing(20)
+        root.addSpacing(24)
 
-        # ── Stats bar ──────────────────────────────────────────
-        root.addWidget(self._build_stats_bar())
+        # ── Stats cards ────────────────────────────────────────
+        root.addWidget(self._build_finance_cards())
+        root.addSpacing(24)
+
+        # ── Table section title + filter tabs row ──────────────
+        root.addWidget(self._build_table_toolbar())
         root.addSpacing(16)
-
-        # ── Filter tabs ────────────────────────────────────────
-        root.addWidget(self._build_filter_bar())
-        root.addSpacing(20)
 
         # ── Transactions table ─────────────────────────────────
         self._table = DataTable()
@@ -199,8 +205,8 @@ class FinancialView(QWidget):
             ("Category", 2),
             ("Amount", 2),
             ("Method", 2),
-            ("Type", 2),
-            ("Actions", 2),
+            ("Type", 1),
+            ("Actions", 1),
         ])
         root.addWidget(self._table, 1)
 
@@ -221,37 +227,140 @@ class FinancialView(QWidget):
         lay.addWidget(self._add_expense_btn)
         return w
 
-    # ── Stats Bar ──
+    # ── Finance Summary Cards ──
 
-    def _build_stats_bar(self) -> QWidget:
-        self._stats = StatsBar()
-        self._stats.add_stat("total_income",  "#28A745", "Total Income")
-        self._stats.add_stat("total_expense", "#DC3545", "Total Expenses")
-        self._stats.add_stat("net_balance",   "#1C2C55", "Net Balance")
-        self._stats.add_stat("transactions",  "#6C757D", "Transactions")
-        return self._stats
+    def _build_finance_cards(self) -> QWidget:
+        """Build prominent financial summary cards with icons and colored accents."""
+        container = QWidget()
+        row = QHBoxLayout(container)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(16)
 
-    # ── Filter Tabs ──
+        self._card_widgets: dict[str, dict] = {}
 
-    def _build_filter_bar(self) -> QWidget:
+        cards_config = [
+            ("total_income",  "Total Income",    "#059669", "#ECFDF5", "fa5s.arrow-down"),
+            ("total_expense", "Total Expenses",  "#DC2626", "#FEF2F2", "fa5s.arrow-up"),
+            ("net_balance",   "Net Balance",     "#1C2C55", "#EEF2FF", "fa5s.wallet"),
+            ("transactions",  "Transactions",    "#6366F1", "#EEF2FF", "fa5s.exchange-alt"),
+        ]
+
+        for key, label, color, bg_color, icon_name in cards_config:
+            card = self._create_summary_card(key, label, color, bg_color, icon_name)
+            row.addWidget(card, 1)
+
+        return container
+
+    def _create_summary_card(
+        self, key: str, label: str, color: str, bg_color: str, icon_name: str
+    ) -> QFrame:
+        """Create a single financial summary card."""
+        card = QFrame()
+        card.setObjectName("fin_summary_card")
+        card.setFixedHeight(100)
+        card.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        card.setStyleSheet(f"""
+            QFrame#fin_summary_card {{
+                background: #FFFFFF;
+                border: 1px solid #EAEDF1;
+                border-radius: 14px;
+                border-left: 4px solid {color};
+            }}
+            QFrame#fin_summary_card:hover {{
+                border-color: #CBD5E1;
+                border-left: 4px solid {color};
+            }}
+        """)
+
+        # Drop shadow
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(16)
+        shadow.setOffset(0, 2)
+        shadow.setColor(QColor(0, 0, 0, 18))
+        card.setGraphicsEffect(shadow)
+
+        lay = QHBoxLayout(card)
+        lay.setContentsMargins(18, 16, 18, 16)
+        lay.setSpacing(14)
+
+        # Icon circle
+        icon_wrap = QFrame()
+        icon_wrap.setFixedSize(44, 44)
+        icon_wrap.setStyleSheet(f"""
+            background: {bg_color};
+            border-radius: 22px;
+            border: none;
+        """)
+        icon_lay = QHBoxLayout(icon_wrap)
+        icon_lay.setContentsMargins(0, 0, 0, 0)
+        try:
+            import qtawesome as qta
+            icon_lbl = QLabel()
+            icon_lbl.setPixmap(qta.icon(icon_name, color=color).pixmap(20, 20))
+            icon_lbl.setStyleSheet("background: transparent; border: none;")
+            icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            icon_lay.addWidget(icon_lbl)
+        except ImportError:
+            pass
+        lay.addWidget(icon_wrap)
+
+        # Text column
+        text_col = QVBoxLayout()
+        text_col.setContentsMargins(0, 0, 0, 0)
+        text_col.setSpacing(4)
+
+        title_lbl = QLabel(label)
+        title_lbl.setFont(QFont("Poppins", 10, QFont.Weight.Medium))
+        title_lbl.setStyleSheet("color: #9CA3AF; background: transparent; border: none;")
+        text_col.addWidget(title_lbl)
+
+        value_lbl = QLabel("0 DA")
+        value_lbl.setFont(QFont("Poppins", 20, QFont.Weight.ExtraBold))
+        value_lbl.setStyleSheet(f"color: {color}; background: transparent; border: none;")
+        text_col.addWidget(value_lbl)
+
+        lay.addLayout(text_col, 1)
+
+        self._card_widgets[key] = {
+            "card": card,
+            "value_lbl": value_lbl,
+            "color": color,
+        }
+        return card
+
+    # ── Table toolbar (section title + filter tabs) ──
+
+    def _build_table_toolbar(self) -> QWidget:
         w = QWidget()
         lay = QHBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(6)
 
+        # Filter tabs (left-aligned, like other views)
         self._tab_group = QButtonGroup(self)
         self._tab_group.setExclusive(True)
         self._tabs: dict[str, QPushButton] = {}
 
-        for key, label in [
-            ("all", "All Transactions"),
-            ("income", "Income"),
-            ("expense", "Expenses"),
+        for key, label, icon_name in [
+            ("all",     "All",       "fa5s.list"),
+            ("income",  "Income",    "fa5s.arrow-down"),
+            ("expense", "Expenses",  "fa5s.arrow-up"),
         ]:
-            btn = QPushButton(f"  {label}  ")
+            btn = QPushButton()
             btn.setCheckable(True)
-            btn.setObjectName("res_filter_tab")
+            btn.setObjectName("fin_filter_tab")
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            btn.setFixedHeight(34)
+
+            # Set icon + text
+            try:
+                import qtawesome as qta
+                color_map = {"all": "#64748B", "income": "#059669", "expense": "#DC2626"}
+                btn.setIcon(qta.icon(icon_name, color=color_map.get(key, "#64748B")))
+            except ImportError:
+                pass
+            btn.setText(f"  {label}  ")
+
             btn.clicked.connect(lambda checked, k=key: self._on_filter_tab(k))
             self._tab_group.addButton(btn)
             self._tabs[key] = btn
@@ -351,20 +460,15 @@ class FinancialView(QWidget):
                 or query in str(t.get("amount", ""))
             ]
 
-        # Update stats
+        # Update summary cards
         total_income = sum(t["amount"] for t in self._income)
         total_expense = sum(t["amount"] for t in self._expenses)
         net = total_income - total_expense
 
-        self._stats.set_value("total_income", total_income)
-        self._stats.set_value("total_expense", total_expense)
-        self._stats.set_value("net_balance", net)
-        self._stats.set_value("transactions", len(all_txns))
-
-        # Color net balance based on positive/negative
-        chip = self._stats.get_chip("net_balance")
-        if chip:
-            chip.set_color("#28A745" if net >= 0 else "#DC3545")
+        self._update_card("total_income",  total_income)
+        self._update_card("total_expense", total_expense)
+        self._update_card("net_balance",   net, positive_color="#059669", negative_color="#DC2626")
+        self._update_card("transactions",  len(all_txns), is_count=True)
 
         # Rebuild table
         self._table.clear_rows()
@@ -379,6 +483,23 @@ class FinancialView(QWidget):
         for txn in filtered:
             self._add_transaction_row(txn)
 
+    def _update_card(self, key: str, value, positive_color: str = "",
+                     negative_color: str = "", is_count: bool = False):
+        """Update a summary card's displayed value."""
+        info = self._card_widgets.get(key)
+        if not info:
+            return
+        lbl = info["value_lbl"]
+        if is_count:
+            lbl.setText(str(value))
+        else:
+            lbl.setText(_format_dz(abs(value) if isinstance(value, (int, float)) else value))
+
+        # Dynamic color for net balance
+        if positive_color and negative_color:
+            color = positive_color if value >= 0 else negative_color
+            lbl.setStyleSheet(f"color: {color}; background: transparent; border: none;")
+
     @staticmethod
     def _parse_date_key(date_str: str) -> str:
         """Convert dd-mm-yyyy → yyyy-mm-dd for sorting."""
@@ -392,11 +513,22 @@ class FinancialView(QWidget):
         txn_id = txn["id"]
         txn_type = txn.get("type", "income")
 
-        # Type badge
-        badge = StatusBadge("paid" if txn_type == "income" else "unpaid")
+        # Type badge — use "income" / "expense" labels
+        badge = StatusBadge("income" if txn_type == "income" else "expense")
 
         # Amount label with color
         amount_text = _format_amount(txn["amount"], txn_type)
+        amount_widget = QLabel(amount_text)
+        amount_widget.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        amount_widget.setFont(QFont("Poppins", 12, QFont.Weight.Bold))
+        if txn_type == "income":
+            amount_widget.setStyleSheet(
+                "color: #059669; background: transparent;"
+            )
+        else:
+            amount_widget.setStyleSheet(
+                "color: #DC2626; background: transparent;"
+            )
 
         # Actions
         actions = QWidget()
@@ -422,10 +554,10 @@ class FinancialView(QWidget):
             (txn.get("date", "—"), 2),
             (txn.get("description", "—"), 4),
             (txn.get("category", "—"), 2),
-            (amount_text, 2),
+            (amount_widget, 2),
             (txn.get("method", "—"), 2),
-            (badge, 2),
-            (actions, 2),
+            (badge, 1),
+            (actions, 1),
         ])
 
     # ────────────────────────────────────────────────────────────
