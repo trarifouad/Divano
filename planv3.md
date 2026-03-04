@@ -1,4 +1,5 @@
 # 🎨 COSTUME RENTAL SYSTEM — FRONTEND DEVELOPMENT PLAN
+
 ## Version 3.0 | Ground Truth Edition | February 2026
 
 ---
@@ -23,23 +24,23 @@ Do NOT re-create these — they are done.
 
 ### Core Widget Library (`ui/widgets/`)
 
-| File | Status | Notes |
-|---|---|---|
-| `style.qss` | ✅ Done | All invalid CSS removed, hover states fixed, scrollbar rules added, inventory menu + category tab rules added |
-| `action_buttons.py` | ✅ Done | Stylesheet cache added, factory functions accept `parent=`, icon spacing hack removed |
-| `status_badge.py` | ✅ Done | In-place update (no teardown/rebuild), fixed height conflict |
-| `data_table.py` | ✅ Done | `hex_to_rgb` removed, O(1) row counter, inline styles removed, hover fixed |
-| `confirmation_dialog.py` | ✅ Done | Module-level import, `SetFixedSize` constraint replaces `adjustSize()` |
-| `empty_state.py` | ✅ Done | In-place state update, no more flicker |
-| `nav_button.py` | ✅ Done | `Optional[str]` type hint, Python 3.8/3.9 compatible |
-| `sidebar.py` | ✅ Done | `Path(__file__)` logo path, dead `apply_styles()` removed |
-| `top_bar.py` | ✅ Done | `_ClickableWidget` helper, integer counter, `99+` formatting |
+| File                     | Status  | Notes                                                                                                         |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `style.qss`              | ✅ Done | All invalid CSS removed, hover states fixed, scrollbar rules added, inventory menu + category tab rules added |
+| `action_buttons.py`      | ✅ Done | Stylesheet cache added, factory functions accept `parent=`, icon spacing hack removed                         |
+| `status_badge.py`        | ✅ Done | In-place update (no teardown/rebuild), fixed height conflict                                                  |
+| `data_table.py`          | ✅ Done | `hex_to_rgb` removed, O(1) row counter, inline styles removed, hover fixed                                    |
+| `confirmation_dialog.py` | ✅ Done | Module-level import, `SetFixedSize` constraint replaces `adjustSize()`                                        |
+| `empty_state.py`         | ✅ Done | In-place state update, no more flicker                                                                        |
+| `nav_button.py`          | ✅ Done | `Optional[str]` type hint, Python 3.8/3.9 compatible                                                          |
+| `sidebar.py`             | ✅ Done | `Path(__file__)` logo path, dead `apply_styles()` removed                                                     |
+| `top_bar.py`             | ✅ Done | `_ClickableWidget` helper, integer counter, `99+` formatting                                                  |
 
 ### Inventory Module (`ui/views/inventory/`)
 
-| File | Status | Notes |
-|---|---|---|
-| `inventory_view.py` | ✅ Done | Dead signals removed, header rebuilt only on tab change, `_next_id()` collision-safe, QMenu moved to QSS |
+| File                 | Status  | Notes                                                                                                     |
+| -------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `inventory_view.py`  | ✅ Done | Dead signals removed, header rebuilt only on tab change, `_next_id()` collision-safe, QMenu moved to QSS  |
 | `inventory_forms.py` | ✅ Done | Module-level `qta`, `_validate_required()` base helper, `SetFixedSize` constraint, letter-spacing removed |
 
 ### What This Means For You
@@ -59,7 +60,7 @@ not duplicate it. In particular:
 
 ## 🏗️ CURRENT FILE STRUCTURE
 
-```
+```text
 ui/
 ├── widgets/                    ← DONE (do not touch)
 │   ├── style.qss
@@ -121,11 +122,11 @@ RETURNED     = "#28A745"   # Green
 CANCELLED    = "#6C757D"   # Gray
 
 # Typography — Segoe UI throughout
-FONT_TITLE   = QFont("Segoe UI", 20, QFont.Weight.Bold)   # Page titles
-FONT_SECTION = QFont("Segoe UI", 10, QFont.Weight.Bold)   # Card section headers (UPPERCASED)
-FONT_LABEL   = QFont("Segoe UI", 11, QFont.Weight.Medium) # Field labels
-FONT_BODY    = QFont("Segoe UI", 13)                       # Body / table text
-FONT_SMALL   = QFont("Segoe UI", 11)                       # Captions, muted text
+FONT_TITLE   = QFont("Poppins", 20, QFont.Weight.Bold)   # Page titles
+FONT_SECTION = QFont("Poppins", 10, QFont.Weight.Bold)   # Card section headers (UPPERCASED)
+FONT_LABEL   = QFont("Poppins", 11, QFont.Weight.Medium) # Field labels
+FONT_BODY    = QFont("Poppins", 13)                       # Body / table text
+FONT_SMALL   = QFont("Poppins", 11)                       # Captions, muted text
 
 # Spacing
 MARGIN_PAGE  = 24          # Outer page margins
@@ -154,7 +155,8 @@ Base URL: `http://localhost:8000/api`
 All requests/responses: JSON. No auth headers needed (localhost only).
 
 ### Clients
-```
+
+```text
 GET    /api/clients/search?query={text}  → list of clients (search by name/phone)
 GET    /api/clients/{id}                  → full client with reservations + payments
 POST   /api/clients                       → create client
@@ -163,7 +165,8 @@ DELETE /api/clients/{id}                  → delete (soft if has reservations)
 ```
 
 ### Inventory
-```
+
+```text
 GET    /api/series                        → list of all series
 GET    /api/series/{id}                   → series detail + pieces
 POST   /api/series         (multipart)    → create series + auto-generate pieces
@@ -177,7 +180,8 @@ PATCH  /api/pieces/{id}/condition        → update condition (New/Good/Fair/Dam
 ```
 
 ### Reservations
-```
+
+```text
 GET    /api/reservations                  → list (with filters: status, date_from, date_to, client_id)
 GET    /api/reservations/{id}             → full reservation with items + payments
 POST   /api/reservations                  → create reservation
@@ -188,21 +192,24 @@ GET    /api/availability?start={date}&end={date}&size={n}  → available pieces 
 ```
 
 ### Payments
-```
+
+```text
 GET    /api/payments?reservation_id={id} → payments for a reservation
 POST   /api/payments                      → record a payment
 DELETE /api/payments/{id}                 → reverse/refund
 ```
 
 ### Cleaning
-```
+
+```text
 GET    /api/cleaning/queue                → active cleaning queue
 PATCH  /api/cleaning/{id}/complete       → mark ready early
 PATCH  /api/cleaning/{id}/extend         → extend duration
 ```
 
 ### Settings
-```
+
+```text
 GET    /api/settings                      → all settings as key-value
 PUT    /api/settings                      → update settings
 POST   /api/backup                        → trigger manual backup
@@ -216,13 +223,15 @@ POST   /api/restore                       → restore from backup file
 ---
 
 ## PHASE 1 — DASHBOARD (Week 1–2)
-**Priority: HIGH | Complexity: Medium**
+
+### Priority: HIGH | Complexity: Medium
 
 The dashboard is the first screen the user sees every day. It must
 be fast, clear, and immediately useful.
 
 ### Files to Create
-```
+
+```text
 ui/views/dashboard/
 ├── dashboard_view.py       ← main view
 └── stat_card.py            ← reusable stat card widget
@@ -232,6 +241,7 @@ ui/views/dashboard/
 
 A simple reusable widget. Build it as a standalone class, then import it
 into the dashboard. It has:
+
 - A large number (e.g. "12")
 - A label below it (e.g. "Active Reservations")
 - A colored left border strip
@@ -247,36 +257,40 @@ class StatCard(QFrame):
 
 **Layout (top → bottom):**
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
-│ Dashboard                            [Saturday, 21 Feb 2026] │
+│ Dashboard                           [Saturday, 21 Feb 2026] │
 ├─────────────────────────────────────────────────────────────┤
-│  [Pickups Today]  [Returns Today]  [In Cleaning]  [Revenue]  │ ← StatCards row
+│  [Pickups Today]  [Returns Today]  [In Cleaning] [Revenue]  │ ← StatCards row
 ├─────────────────────────────────────────────────────────────┤
-│ [Quick Actions: New Reservation | Add Client | Check In/Out] │
+│[Quick Actions: New Reservation | Add Client | Check In/Out] │
 ├──────────────────────────────┬──────────────────────────────┤
-│ Today's Reservations         │ Alerts                        │
-│  (table: ID / Client /       │  (late returns, overdue       │
-│   Pickup / Return / Status)  │   payments — red badges)      │
+│ Today's Reservations         │ Alerts                       │
+│  (table: ID / Client /       │  (late returns, overdue      │
+│   Pickup / Return / Status)  │   payments — red badges)     │
 └──────────────────────────────┴──────────────────────────────┘
 ```
 
 **Stat cards (4):**
+
 - Pickups Today — blue, `fa5s.arrow-up`
 - Returns Due Today — orange, `fa5s.arrow-down`
 - Items in Cleaning — purple, `fa5s.soap`
 - Month Revenue (DZD) — green, `fa5s.coins`
 
 **Today's Reservations table columns:**
+
 `ID | Client | Pickup Date | Return Date | Status | Payment | Actions`
 
 **Alerts panel (right column):**
+
 - Late returns (days overdue, client name, red badge)
 - Overdue payments (outstanding DZD, client name)
 - Each item has a quick-action button (View Reservation)
 - If none: show a green "All clear" empty state
 
 **API calls on load:**
+
 ```python
 GET /api/reservations?status=PickedUp        # for late returns check
 GET /api/reservations?date_from=today&date_to=today  # today's activity
@@ -289,6 +303,7 @@ which re-fetches and updates all stat cards and tables without rebuilding
 the layout.
 
 **Deliverables:**
+
 - ✅ 4 stat cards showing live data
 - ✅ Today's reservations table populated from API
 - ✅ Alerts panel showing late returns and overdue payments
@@ -298,10 +313,12 @@ the layout.
 ---
 
 ## PHASE 2 — CLIENT MANAGEMENT (Week 3–4)
-**Priority: HIGH | Complexity: Medium**
 
-### Files to Create
-```
+### Priority: HIGH | Complexity: Medium — Clients
+
+### Files to Create — Clients
+
+```text
 ui/views/clients/
 ├── client_list_view.py     ← main list
 ├── client_form_dialog.py   ← add/edit form (extends _BaseFormDialog)
@@ -316,8 +333,9 @@ ui/views/clients/
 On text change: `GET /api/clients/search?query={text}` and reload table.
 
 **Table columns:**
-```
-ID | Full Name | Phone | Email | Total Reservations | Last Rental | Status | Actions
+
+```text
+ID | Full Name | Phone | Total Reservations | Last Rental | Status | Actions
 ```
 
 - Phone displayed with spaces: `+213 5 55 12 34 56`
@@ -336,16 +354,18 @@ Extends `_BaseFormDialog`. Title: "New Client" / "Edit Client".
 Icon: `fa5s.user-plus`.
 
 **Fields (Card 1 — Basic Info):**
+
 - Full Name (required) — `_line()`
 - Phone Number (required) — `_line()` with `+213` prefix hint
   - Validate: regex `^\+213[567][0-9]{8}$` before allowing save
   - Show red border + tooltip "Invalid Algerian phone format" on error
-- Email (optional) — `_line()`, validate format if filled
 
 **Fields (Card 2 — Additional):**
+
 - Notes — `_textarea()`
 
 **Phone validation helper:**
+
 ```python
 import re
 _PHONE_RE = re.compile(r"^\+213[567][0-9]{8}$")
@@ -373,26 +393,28 @@ display with spaces.
 Full-page view (replaces center content when user clicks View on a client).
 
 **Layout:**
-```
+
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │ [← Back]  Ahmed Ben Ali  [Edit] [New Reservation]           │
 ├──────────────────────┬──────────────────────────────────────┤
 │  Client Card         │  Reservation History Table           │
 │  ─────────────────   │  ─────────────────────────────────── │
 │  📞 +213 5 55 12 34  │  ID | Dates | Status | Price | Paid  │
-│  ✉ ahmed@...        │                                       │
-│  📅 Member since...  │                                       │
-│  ─────────────────   │                                       │
+│  ✉ ahmed@...         │                                      │
+│                      |                                      │
+│  ─────────────────   │                                      │
 │  Stats:              │  Payment History Table               │
 │  Total Rentals: 7    │  ─────────────────────────────────── │
 │  Total Spent: 35000  │  Date | Amount | Method | Type       │
-│  Outstanding: 2000   │                                       │
+│  Outstanding: 2000   │                                      │
 └──────────────────────┴──────────────────────────────────────┘
 ```
 
 **API call:** `GET /api/clients/{id}` — returns client + embedded reservations + payments.
 
 **Deliverables:**
+
 - ✅ Client list with search
 - ✅ Add/Edit client form with Algerian phone validation
 - ✅ Client profile page with history
@@ -401,13 +423,15 @@ Full-page view (replaces center content when user clicks View on a client).
 ---
 
 ## PHASE 3 — RESERVATION SYSTEM (Week 5–8)
-**Priority: CRITICAL | Complexity: Very High**
+
+### Priority: CRITICAL | Complexity: Very High
 
 This is the most complex module. Take your time. The multi-step wizard
 is the core of the entire app.
 
-### Files to Create
-```
+### Files to Create — Reservations
+
+```text
 ui/views/reservations/
 ├── reservation_list_view.py     ← main list
 ├── reservation_wizard.py        ← multi-step creation wizard
@@ -421,12 +445,14 @@ ui/views/reservations/
 **Header:** "Reservations" + `btn_new_reservation()`.
 
 **Filter bar (below header, horizontal):**
+
 - Status dropdown: All / Confirmed / Picked Up / Returned / Cancelled
 - Date range: "From" + "To" date pickers
 - Search: client name or reservation ID
 
 **Table columns:**
-```
+
+```text
 ID | Client | Pickup | Return | Days | Pieces | Total | Paid | Status | Actions
 ```
 
@@ -448,15 +474,15 @@ A `QDialog` with a step indicator at the top and `Back`/`Next`/`Save` buttons.
 Use a `QStackedWidget` for the 5 steps.
 
 **Step indicator widget:**
+
 ```python
 class _StepIndicator(QWidget):
     """Shows numbered circles: ① Client → ② Dates → ③ Pieces → ④ Payment → ⑤ Review"""
 ```
+
 Active step: filled navy circle. Done steps: filled with checkmark. Future: gray outline.
 
----
-
-**Step 1: Client Selection**
+### Step 1: Client Selection
 
 - Large search bar: type name or phone → debounced `GET /api/clients/search?query=`
 - Results shown as clickable cards (name + phone + last rental date)
@@ -465,9 +491,7 @@ Active step: filled navy circle. Done steps: filled with checkmark. Future: gray
 - Selected client shown in a confirmation strip: "✓ Ahmed Ben Ali (+213...)"
 - Next button disabled until client selected
 
----
-
-**Step 2: Date Selection**
+### Step 2: Date Selection
 
 - Two `QDateEdit` widgets side by side: Pickup Date | Return Date
 - Return Date auto-updates to Pickup + 1 day minimum
@@ -475,9 +499,7 @@ Active step: filled navy circle. Done steps: filled with checkmark. Future: gray
 - Validation: return >= pickup
 - Next button disabled until both dates valid
 
----
-
-**Step 3: Piece Selection**
+### Step 3: Piece Selection
 
 This is the most complex step.
 
@@ -485,14 +507,15 @@ This is the most complex step.
 Returns list of available pieces, grouped by series + size.
 
 **Layout:**
-```
+
+```text
 ┌────────────────────────────────────────────────────────────┐
-│ Filter: [All Sizes ▼]  [All Series ▼]  [Type: All ▼]      │
+│ Filter: [All Sizes ▼]  [All Series ▼]  [Type: All ▼]       │
 ├──────────────────────────────┬─────────────────────────────┤
 │  Available Pieces            │  Selected Pieces (cart)     │
 │  ─────────────────────────── │  ─────────────────────────  │
-│  Series 1 — Classic Navy     │  s1v48  (Vest, size 48)  ✕ │
-│    s1v48 ✓Exact  [Add]       │  s1p48  (Pants, 95cm)    ✕ │
+│  Series 1 — Classic Navy     │  s1v48  (Vest, size 48)  ✕  │
+│    s1v48 ✓Exact  [Add]       │  s1p48  (Pants, 95cm)    ✕  │
 │    s1p48 ✓Exact  [Add]       │                             │
 │    s1j48 ✓Exact  [Add]       │  Total pieces: 2            │
 │  ─────────────────────────── │                             │
@@ -503,6 +526,7 @@ Returns list of available pieces, grouped by series + size.
 ```
 
 **Pants length matching display:**
+
 - When a pants piece is shown, display its priority tier:
   - `✓ Exact (95cm)` — green
   - `≈ Close (93cm, ±2cm)` — blue
@@ -511,25 +535,23 @@ Returns list of available pieces, grouped by series + size.
 - Sort by priority automatically (Exact first)
 
 **Pants length input:**
+
 A small `QSpinBox` above the piece list: "Client's needed pants length (cm)".
 When filled, the matching algorithm re-sorts the pants pieces.
 
 **Next button disabled** until at least 1 piece selected.
 
----
-
-**Step 4: Payment**
+### Step 4: Payment
 
 - Summary box: pieces selected, total price field (editable `QDoubleSpinBox`)
 - "Record advance payment?" toggle checkbox
 - If checked: show amount + method (Cash / Mobile Transfer) fields
 - Payment is optional at this step — can skip
 
----
-
-**Step 5: Review & Confirm**
+### Step 5: Review & Confirm
 
 Full summary read-only view:
+
 - Client name + phone
 - Dates + duration
 - Pieces (list with IDs)
@@ -540,32 +562,32 @@ Full summary read-only view:
 **On success:** Close wizard, navigate to the new reservation's detail view.
 Show a success toast/banner: "Reservation #234 created."
 
----
-
 ### `reservation_detail_view.py`
 
 Full page shown when user clicks View on a reservation.
 
 **Layout:**
-```
+
+```text
 ┌───────────────────────────────────────────────────────────────┐
-│ [← Back]  Reservation #234  [Edit] [Print]  Status: Confirmed │
+│ [← Back] Reservation #234  [Edit] [Print]  Status: Confirmed│
 ├──────────────────┬────────────────────────────────────────────┤
-│ Client           │ Pieces                                      │
-│ Ahmed Ben Ali    │ s1v48 — Vest, Size 48    [Condition: Good]  │
-│ +213 555...      │ s1p48 — Pants, Size 48   [Condition: Good]  │
-│                  │ s1j48 — Jacket, Size 48  [Condition: Good]  │
+│ Client           │ Pieces                                     │
+│ Ahmed Ben Ali    │ s1v48 — Vest, Size 48    [Condition: Good] │
+│ +213 555...      │ s1p48 — Pants, Size 48   [Condition: Good  │
+│                  │ s1j48 — Jacket, Size 48  [Condition: Good] │
 ├──────────────────┼────────────────────────────────────────────┤
-│ Dates            │ Payments                                    │
-│ Pickup: Mar 10   │ Total:     5,000 DZD                        │
-│ Return: Mar 12   │ Paid:      3,000 DZD  (60%)                 │
-│ Duration: 3 days │ Remaining: 2,000 DZD  [Record Payment]      │
+│ Dates            │ Payments                                   │
+│ Pickup: Mar 10   │ Total:     5,000 DZD                       │
+│ Return: Mar 12   │ Paid:      3,000 DZD  (60%)                │
+│ Duration: 3 days │ Remaining: 2,000 DZD  [Record Payment]     │
 ├──────────────────┴────────────────────────────────────────────┤
 │ [Mark Picked Up]  [Mark Returned]  [Cancel Reservation]       │
 └───────────────────────────────────────────────────────────────┘
 ```
 
 **Payment section:**
+
 - Show paid amount as a colored progress bar (0–100%)
 - Payment status badge: Unpaid (red) / Partial (orange) / Paid (green)
 - "Record Payment" button → opens inline payment form
@@ -576,6 +598,7 @@ On confirm: `PATCH /api/reservations/{id}/status` with `Returned`.
 The backend auto-creates cleaning queue entries.
 
 **Deliverables:**
+
 - ✅ Reservation list with filters and status color coding
 - ✅ 5-step creation wizard
 - ✅ Pants length matching display in piece selector
@@ -585,10 +608,12 @@ The backend auto-creates cleaning queue entries.
 ---
 
 ## PHASE 4 — PAYMENTS (Week 9–10)
-**Priority: HIGH | Complexity: Medium**
 
-### Files to Create
-```
+### Priority: HIGH | Complexity: Medium — Payments
+
+### Files to Create — Payments
+
+```text
 ui/views/payments/
 ├── payment_list_view.py       ← global payment ledger
 └── record_payment_dialog.py   ← quick payment dialog
@@ -599,12 +624,14 @@ ui/views/payments/
 **Header:** "Payments" + Export button (later).
 
 **Filters:**
+
 - Date range
 - Payment method (All / Cash / Mobile Transfer)
 - Payment type (All / Advance / Remaining / Full)
 
 **Table columns:**
-```
+
+```text
 ID | Date | Client | Reservation | Amount (DZD) | Method | Type
 ```
 
@@ -614,10 +641,12 @@ when filters change.
 ### `record_payment_dialog.py`
 
 Small focused dialog. Can be opened from:
+
 - Reservation detail view ("Record Payment" button)
 - Reservation list view (via action button)
 
 **Fields:**
+
 - Reservation selector (pre-filled if opened from detail)
 - Shows: Total / Already Paid / Remaining (auto-calculated, read-only)
 - Amount (DZD) — `QDoubleSpinBox`, max = remaining balance
@@ -628,6 +657,7 @@ Small focused dialog. Can be opened from:
 **On save:** `POST /api/payments`. Update the reservation detail view if open.
 
 **Deliverables:**
+
 - ✅ Payment ledger with filters
 - ✅ Record payment dialog with balance calculation
 - ✅ Payment status (Unpaid/Partial/Paid) visible on reservations
@@ -635,10 +665,12 @@ Small focused dialog. Can be opened from:
 ---
 
 ## PHASE 5 — CLEANING QUEUE (Week 11)
-**Priority: MEDIUM | Complexity: Low**
 
-### Files to Create
-```
+### Priority: MEDIUM | Complexity: Low
+
+### Files to Create — Cleaning
+
+```text
 ui/views/cleaning/
 └── cleaning_view.py           ← queue + history tabs
 ```
@@ -650,7 +682,8 @@ Two tabs: "In Progress" and "Completed".
 **In Progress tab:**
 
 Table columns:
-```
+
+```text
 Piece ID | Series | Size | Type | Started | Expected Ready | Time Left | Status | Actions
 ```
 
@@ -673,6 +706,7 @@ Table of all completed cleanings with date, duration, piece ID.
 Filter by date range.
 
 **Deliverables:**
+
 - ✅ Active cleaning queue with time countdown
 - ✅ Manual overrides (ready early, extend, damaged)
 - ✅ Auto-refresh
@@ -681,12 +715,14 @@ Filter by date range.
 ---
 
 ## PHASE 6 — INVENTORY SERIES DETAIL (Week 12)
-**Priority: MEDIUM | Complexity: Medium**
+
+### Priority: MEDIUM | Complexity: Medium
 
 The inventory list view is done. This phase adds the drill-down.
 
-### Files to Create
-```
+### Files to Create — Inventory Detail
+
+```text
 ui/views/inventory/
 ├── series_detail_view.py      ← individual series page
 └── piece_detail_dialog.py     ← single piece popup
@@ -697,27 +733,29 @@ ui/views/inventory/
 Opened when user clicks "Details" on a series in `InventoryView`.
 
 **Layout:**
-```
+
+```text
 ┌────────────────────────────────────────────────────────────┐
 │ [← Back]  Classic Navy Blue  [Edit] [Delete]               │
 ├──────────────────────┬─────────────────────────────────────┤
-│  [Photo]             │  Type: 3-piece                       │
-│                      │  Color: Navy Blue                    │
+│  [Photo]             │  Type: 3-piece                      │
+│                      │  Color: Navy Blue                   │
 │                      │  Sizes: 46 → 58                     │
 │                      │  Total pieces: 18                   │
 │                      │  Available: 12 | Rented: 4 | ...    │
 ├──────────────────────┴─────────────────────────────────────┤
-│  Pieces                                    [Filter by size] │
-│  ┌──────────────────────────────────────────────────────┐   │
+│  Pieces                                   [Filter by size] │
+│  ┌─────────────────────────────────────────────────────┐   │
 │  │ s1v46 | Vest | 46 | Good | Available | —            │   │
-│  │ s1p46 | Pants | 46 | 95cm | Good | Available | —   │   │
-│  │ s1j46 | Jacket | 46 | Good | Rented | Mar 10-12    │   │
-│  └──────────────────────────────────────────────────────┘   │
+│  │ s1p46 | Pants | 46 | 95cm | Good | Available | —    │   │
+│  │ s1j46 | Jacket | 46 | Good | Rented | Mar 10-12     │   │
+│  └─────────────────────────────────────────────────────┘   │
 └────────────────────────────────────────────────────────────┘
 ```
 
 **Piece table columns:**
-```
+
+```text
 Display ID | Type | Size | Length (pants only) | Condition | Status | Current Reservation
 ```
 
@@ -728,6 +766,7 @@ Display ID | Type | Size | Length (pants only) | Condition | Status | Current Re
 ### `piece_detail_dialog.py`
 
 Small dialog (not full page). Shows:
+
 - Piece ID, type, size, condition
 - Current status and if rented: who has it, return date
 - For pants: current length with an "Update Length" button
@@ -735,6 +774,7 @@ Small dialog (not full page). Shows:
 - Rental history (last 5 entries)
 
 **Deliverables:**
+
 - ✅ Series detail page with all pieces
 - ✅ Pants length editing
 - ✅ Piece condition updating
@@ -743,10 +783,12 @@ Small dialog (not full page). Shows:
 ---
 
 ## PHASE 7 — REPORTS (Week 13–14)
-**Priority: MEDIUM | Complexity: Medium**
 
-### Files to Create
-```
+### Priority: MEDIUM | Complexity: Medium — Reports
+
+### Files to Create — Reports
+
+```text
 ui/views/reports/
 ├── reports_view.py            ← tabbed report container
 └── report_widgets.py          ← reusable chart/table components
@@ -757,31 +799,37 @@ ui/views/reports/
 5 tabs, each a self-contained report. All reports have a "date range" filter
 at the top and an "Export to Excel" button.
 
-**Tab 1 — Revenue Report**
+#### Tab 1 — Revenue Report
+
 - Stat cards: This Month / Last Month / This Year
 - Table: Date | Reservations | Revenue | Paid | Outstanding
 - Chart: Bar chart of daily revenue (use `matplotlib` embedded in `FigureCanvas`)
 
-**Tab 2 — Reservations Report**
+#### Tab 2 — Reservations Report
+
 - Filters: Status, date range, client
 - Table: Full reservation list (same columns as reservation list view)
 - Summary: Count by status
 
-**Tab 3 — Inventory Utilization**
+#### Tab 3 — Inventory Utilization
+
 - Table: Series | Total Pieces | Times Rented | Utilization % | Last Rented
 - Sort by utilization (highest → lowest shows most popular)
 - Most-rented series highlighted
 
-**Tab 4 — Client Activity**
+#### Tab 4 — Client Activity
+
 - Table: Client | Total Rentals | Total Spent | Avg Duration | Last Rental | Status
 - "Top clients" sorted by revenue
 
-**Tab 5 — Pants Length Report**
+#### Tab 5 — Pants Length Report
+
 - Table: Piece ID | Current Length | Original (120cm) | Times Modified
 - Summary: Most common length, count of unmodified pants
 - Useful for planning inventory purchases
 
 **Chart implementation:**
+
 ```python
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
@@ -791,7 +839,7 @@ class RevenueChart(FigureCanvasQTAgg):
         fig = Figure(figsize=(8, 3), facecolor="#F5F7FA")
         self.axes = fig.add_subplot(111)
         super().__init__(fig)
-    
+
     def plot(self, dates: list[str], amounts: list[float]):
         self.axes.clear()
         self.axes.bar(dates, amounts, color="#1C2C55")
@@ -800,12 +848,14 @@ class RevenueChart(FigureCanvasQTAgg):
 ```
 
 **Export:**
+
 ```python
 import openpyxl
 # Write table data to .xlsx, save to user-chosen path via QFileDialog
 ```
 
 **Deliverables:**
+
 - ✅ Revenue report with chart
 - ✅ Reservation report with filters
 - ✅ Inventory utilization ranking
@@ -816,10 +866,12 @@ import openpyxl
 ---
 
 ## PHASE 8 — SETTINGS (Week 15)
-**Priority: LOW | Complexity: Low**
 
-### Files to Create
-```
+### Priority: LOW | Complexity: Low
+
+### Files to Create — Settings
+
+```text
 ui/views/settings/
 └── settings_view.py           ← settings page
 ```
@@ -828,28 +880,33 @@ ui/views/settings/
 
 Use a left-tab sidebar + right content panel pattern.
 
-**Tab 1 — Business**
+#### Tab 1 — Business
+
 - Business Name (`QLineEdit`)
 - Cleaning Duration (hours, `QSpinBox`, default 24)
 - Size Ranges: Regular (44–58), Big (58–66) — allow customization
 
-**Tab 2 — Authentication**
+#### Tab 2 — Authentication
+
 - Auth mode: PIN (4-digit) or Password
 - Change PIN / Change Password button → small dialog
 
-**Tab 3 — Backup & Restore**
+#### Tab 3 — Backup & Restore
+
 - Last backup date shown
 - "Backup Now" button → `POST /api/backup` → saves to user-chosen folder
 - "Restore from Backup" button → `QFileDialog` to pick .zip →
   warning dialog: "This will replace all data!" → `POST /api/restore`
 - Auto-backup toggle + frequency (Daily / Weekly)
 
-**Tab 4 — About**
+#### Tab 4 — About
+
 - App version, database path, total records count
 
 **All settings saved with `PUT /api/settings`.**
 
 **Deliverables:**
+
 - ✅ Business settings configurable
 - ✅ PIN/Password auth configurable
 - ✅ Manual backup/restore functional
@@ -884,13 +941,13 @@ The `_NotificationBell` in `top_bar.py` already has `set_count(n)` and
 
 ### What Triggers Notifications
 
-| Trigger | When | Bell Color | Action |
-|---|---|---|---|
-| Late return | `status == PickedUp AND today > end_date` | Red | "View Reservation" |
-| Overdue payment | `remaining > 0 AND end_date < today` | Red | "Record Payment" |
-| Pickup today | `status == Confirmed AND start_date == today` | Orange | "View Reservation" |
-| Return due today | `status == PickedUp AND end_date == today` | Orange | "View Reservation" |
-| Cleaning ready | `expected_ready_time <= now AND completed == False` | Blue | "View Queue" |
+| Trigger          | When                                                | Bell Color | Action             |
+| ---------------- | --------------------------------------------------- | ---------- | ------------------ |
+| Late return      | `status == PickedUp AND today > end_date`           | Red        | "View Reservation" |
+| Overdue payment  | `remaining > 0 AND end_date < today`                | Red        | "Record Payment"   |
+| Pickup today     | `status == Confirmed AND start_date == today`       | Orange     | "View Reservation" |
+| Return due today | `status == PickedUp AND end_date == today`          | Orange     | "View Reservation" |
+| Cleaning ready   | `expected_ready_time <= now AND completed == False` | Blue       | "View Queue"       |
 
 ### Notification Dropdown
 
@@ -972,22 +1029,25 @@ single-user app without these heavyweight dependencies.
 ## 📋 FULL TASK CHECKLIST
 
 ### Phase 1 — Dashboard
-- [ ] `stat_card.py` widget
-- [ ] `dashboard_view.py` with 4 stat cards
-- [ ] Today's reservations table
-- [ ] Alerts panel (late returns, overdue payments)
-- [ ] Auto-refresh `QTimer`
-- [ ] Wire to `main_window.py`
+
+- [x] `stat_card.py` widget
+- [x] `dashboard_view.py` with 4 stat cards
+- [x] Today's reservations table
+- [x] Alerts panel (late returns, overdue payments)
+- [x] Auto-refresh `QTimer`
+- [x] Wire to `main_window.py`
 
 ### Phase 2 — Clients
-- [ ] `client_list_view.py` with search
-- [ ] `client_form_dialog.py` with phone validation
-- [ ] `client_detail_view.py` with history
-- [ ] `open_client` signal → navigate to detail
-- [ ] Connect `btn_add_client()` to form dialog
-- [ ] Wire to `main_window.py`
+
+- [x] `client_list_view.py` with search
+- [x] `client_form_dialog.py` with phone validation
+- [x] `client_detail_view.py` with history
+- [x] `open_client` signal → navigate to detail
+- [x] Connect `btn_add_client()` to form dialog
+- [x] Wire to `main_window.py`
 
 ### Phase 3 — Reservations
+
 - [ ] `reservation_list_view.py` with status filters + late row coloring
 - [ ] `reservation_wizard.py` — Step 1: client search
 - [ ] `reservation_wizard.py` — Step 2: date selection
@@ -999,24 +1059,28 @@ single-user app without these heavyweight dependencies.
 - [ ] Wire to `main_window.py`
 
 ### Phase 4 — Payments
+
 - [ ] `payment_list_view.py` with filters
 - [ ] `record_payment_dialog.py` with balance display
 - [ ] Wire "Record Payment" in reservation detail view
 - [ ] Wire to `main_window.py`
 
 ### Phase 5 — Cleaning
+
 - [ ] `cleaning_view.py` with In Progress / Completed tabs
 - [ ] Auto-refresh timer
 - [ ] Mark Ready / Extend / Mark Damaged actions
 - [ ] Wire to `main_window.py`
 
 ### Phase 6 — Inventory Detail
+
 - [ ] `series_detail_view.py` with pieces table
 - [ ] Pants length inline editing
 - [ ] `piece_detail_dialog.py`
 - [ ] Wire `open_series_details` signal (already exists in `InventoryView`)
 
 ### Phase 7 — Reports
+
 - [ ] `reports_view.py` container with tabs
 - [ ] Revenue chart (matplotlib)
 - [ ] Reservations report
@@ -1026,6 +1090,7 @@ single-user app without these heavyweight dependencies.
 - [ ] Excel export
 
 ### Phase 8 — Settings
+
 - [ ] `settings_view.py` with tabbed layout
 - [ ] Business settings
 - [ ] PIN/password change
@@ -1033,6 +1098,7 @@ single-user app without these heavyweight dependencies.
 - [ ] Wire to `main_window.py`
 
 ### Notification System (ongoing)
+
 - [ ] `QTimer` poller in `MainWindow`
 - [ ] Late returns check → bell badge
 - [ ] Overdue payments check → bell badge
@@ -1044,17 +1110,17 @@ single-user app without these heavyweight dependencies.
 
 ## ⏱️ REALISTIC TIMELINE
 
-| Phase | Module | Weeks |
-|---|---|---|
-| 1 | Dashboard | 1–2 |
-| 2 | Client Management | 3–4 |
-| 3 | Reservation System | 5–8 |
-| 4 | Payments | 9–10 |
-| 5 | Cleaning Queue | 11 |
-| 6 | Inventory Series Detail | 12 |
-| 7 | Reports | 13–14 |
-| 8 | Settings | 15 |
-| — | Bug fixes + polish | 16 |
+| Phase | Module                  | Weeks |
+| ----- | ----------------------- | ----- |
+| 1     | Dashboard               | 1–2   |
+| 2     | Client Management       | 3–4   |
+| 3     | Reservation System      | 5–8   |
+| 4     | Payments                | 9–10  |
+| 5     | Cleaning Queue          | 11    |
+| 6     | Inventory Series Detail | 12    |
+| 7     | Reports                 | 13–14 |
+| 8     | Settings                | 15    |
+| —     | Bug fixes + polish      | 16    |
 
 **Total: 16 weeks** (4 months). The old plan said 23 weeks — that was
 inflated by the full notification center page and features that don't

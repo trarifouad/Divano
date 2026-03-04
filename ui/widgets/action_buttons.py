@@ -297,18 +297,21 @@ class PaymentActions(QWidget):
 
 
 class CleaningActions(QWidget):
-    """Row actions for cleaning queue: View Piece · Mark Complete"""
+    """Row actions for cleaning queue: View Piece · Mark Complete · Damaged"""
     view     = pyqtSignal()
     complete = pyqtSignal()
+    damaged  = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        v = IconBtn("fa5s.eye",          "#2E75B6", "View Piece")
-        c = IconBtn("fa5s.check-circle", "#28A745", "Mark Complete")
+        v = IconBtn("fa5s.eye",                  "#2E75B6", "View Piece")
+        c = IconBtn("fa5s.check-circle",         "#28A745", "Mark Complete")
+        d = IconBtn("fa5s.exclamation-triangle", "#795548", "Mark Damaged")
         v.clicked.connect(self.view)
         c.clicked.connect(self.complete)
+        d.clicked.connect(self.damaged)
         lay = _action_layout(self)
-        for b in (v, c):
+        for b in (v, c, d):
             lay.addWidget(b)
 
 
@@ -407,6 +410,7 @@ def btn_add_series():      return Btn("New Series",       "fa5s.plus-circle",   
 def btn_add_piece():       return Btn("Add Piece",        "fa5s.plus",          "primary",   size=38)
 def btn_record_payment():  return Btn("Record Payment",   "fa5s.dollar-sign",   "success",   size=38)
 def btn_backup():          return Btn("Backup Now",       "fa5s.save",          "secondary", size=38)
+def btn_add_expense():     return Btn("Add Expense",      "fa5s.minus-circle",  "danger",    size=38)
 
 # -- Detail page actions --
 def btn_check_in():    return Btn("Check In",           "fa5s.sign-in-alt",  "success")

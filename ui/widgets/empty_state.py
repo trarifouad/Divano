@@ -114,6 +114,13 @@ PRESET_STATES = {
         "action_text": None,
         "action_icon": None,
     },
+    "no_finances": {
+        "icon": "fa5s.wallet",
+        "title": "No Transactions Yet",
+        "message": "Income from reservations and expenses will appear here.",
+        "action_text": "Add Expense",
+        "action_icon": "fa5s.minus-circle",
+    },
     "error": {
         "icon": "fa5s.exclamation-circle",
         "title": "Failed to Load Data",
