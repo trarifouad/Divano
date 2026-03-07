@@ -3,9 +3,7 @@
    ============================================ */
 * {
     font-family: "Poppins", "Segoe UI", "Noto Color Emoji", "DejaVu Sans", sans-serif;
-}
-
-QMainWindow {
+}                                                                                                                                        QMainWindow {
     color: #212529;
     background-color: #ffffff;
 }
@@ -133,7 +131,9 @@ NavButton:checked #nav_text {
    TOP BAR STYLES
    ============================================ */
 
-#top_bar {
+#top_bar,
+#res_form_header,
+QFrame#res_detail_header {
     background-color: #ffffff;
     border-bottom: 1px solid #E5E7EB;
 }
@@ -355,7 +355,8 @@ QScrollBar::sub-line:vertical {
    STAT / KPI CARDS
    ============================================ */
 
-#stat_card {
+#stat_card,
+#dash_stat_card {
     background-color: #ffffff;
     border: 1px solid #EAEDF1;
     border-radius: 12px;
@@ -379,15 +380,12 @@ QScrollBar::sub-line:vertical {
    DASHBOARD
    ============================================ */
 
-#section_frame {
+#section_frame,
+#chart_placeholder {
     background-color: #ffffff;
     border: 1px solid #dee2e6;
     border-radius: 10px;
 }
-
-/* ============================================
-   DASHBOARD
-   ============================================ */
 
 /* Date label */
 #dash_date {
@@ -395,13 +393,6 @@ QScrollBar::sub-line:vertical {
     font-size: 13px;
     font-weight: 500;
     background: transparent;
-}
-
-/* Stat card */
-#dash_stat_card {
-    background-color: #ffffff;
-    border: 1px solid #EAEDF1;
-    border-radius: 12px;
 }
 
 #dash_stat_card:hover {
@@ -465,16 +456,6 @@ QScrollBar::sub-line:vertical {
     font-weight: 600;
     background: transparent;
     padding: 40px;
-}
-
-/* ============================================
-   REPORTS
-   ============================================ */
-
-#chart_placeholder {
-    background-color: #ffffff;
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
 }
 
 /* ============================================
@@ -665,14 +646,17 @@ _BaseFormDialog {
 }
 
 #form_label {
-    color: #212529;
+    color: #374151;
     background: transparent;
+    font-size: 13px;
+    font-weight: 500;
 }
 
 #form_section_title {
     color: #1C2C55;
     background: transparent;
     font-weight: 700;
+    letter-spacing: 0.8px;
 }
 
 #form_divider {
@@ -791,29 +775,6 @@ _BaseFormDialog QComboBox QAbstractItemView::item:hover {
 _BaseFormDialog QComboBox QAbstractItemView::item:selected {
     background: #1C2C55;
     color: white;
-}
-
-_BaseFormDialog QCheckBox {
-    font-size: 13px;
-    color: #1E293B;
-    spacing: 12px;
-}
-
-_BaseFormDialog QCheckBox::indicator {
-    width: 20px;
-    height: 20px;
-    border: 1px solid #CBD5E1;
-    border-radius: 4px;
-    background: white;
-}
-
-_BaseFormDialog QCheckBox::indicator:hover {
-    border: 1px solid #1C2C55;
-}
-
-_BaseFormDialog QCheckBox::indicator:checked {
-    background: #1C2C55;
-    border: 1px solid #1C2C55;
 }
 
 _BaseFormDialog QSpinBox::up-button,
@@ -976,7 +937,6 @@ InventoryDetailsDialog {
 
 #detail_stat_num {
     background: transparent;
-    font-family: "Segoe UI";
     font-size: 22px;
     font-weight: 800;
 }
@@ -984,7 +944,6 @@ InventoryDetailsDialog {
 #detail_stat_label {
     color: #9CA3AF;
     background: transparent;
-    font-family: "Segoe UI";
     font-size: 9px;
 }
 
@@ -1092,14 +1051,12 @@ InventoryDetailsDialog {
 #pieces_filter_label {
     color: #6C757D;
     background: transparent;
-    font-family: "Segoe UI";
     font-size: 11px;
 }
 
 #pieces_count_label {
     color: #9CA3AF;
     background: transparent;
-    font-family: "Segoe UI";
     font-size: 11px;
 }
 
@@ -1113,7 +1070,7 @@ InventoryDetailsDialog {
 #pieces_header_cell {
     color: #9BA8BE;
     background: transparent;
-    font-family: "Segoe UI";
+
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.5px;
@@ -1169,7 +1126,6 @@ InventoryDetailsDialog {
 #piece_cell_text {
     color: #212529;
     background: transparent;
-    font-family: "Segoe UI";
     font-size: 12px;
 }
 
@@ -1238,6 +1194,46 @@ InventoryDetailsDialog {
     font-size: 10px;
     font-weight: 400;
     background: transparent;
+}
+
+/* ── BUILT BY BOX ──────────────────────────── */
+
+#auth_dev_box {
+    background: transparent;
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0;
+}
+
+#auth_dev_title {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    background: transparent;
+}
+
+#auth_dev_name {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 12px;
+    font-weight: 600;
+    background: transparent;
+}
+
+#auth_dev_role {
+    color: rgba(255, 255, 255, 0.50);
+    font-size: 10px;
+    font-weight: 500;
+    background: transparent;
+    letter-spacing: 0.3px;
+}
+
+#auth_dev_github {
+    color: rgba(130, 168, 255, 0.85);
+    font-size: 10px;
+    font-weight: 500;
+    background: transparent;
+    font-family: monospace;
 }
 
 /* ── RIGHT: Login panel ────────────────────── */
@@ -1519,10 +1515,11 @@ InventoryDetailsDialog {
     font-weight: 600;
 }
 
-/* Input inside dialogs */
-#auth_dlg_input {
+/* Inputs inside auth dialogs & wizard */
+#auth_dlg_input,
+#auth_wizard_input {
     background-color: #f8fafc;
-    border: 1.5px solid #dee2e6;
+    border: 1.5px solid #e2e8f0;
     border-radius: 8px;
     padding: 0 12px;
     font-size: 13px;
@@ -1531,7 +1528,8 @@ InventoryDetailsDialog {
     selection-color: white;
 }
 
-#auth_dlg_input:focus {
+#auth_dlg_input:focus,
+#auth_wizard_input:focus {
     border-color: #1C2C55;
     background-color: #ffffff;
 }
@@ -1706,23 +1704,6 @@ InventoryDetailsDialog {
     background: transparent;
 }
 
-/* Wizard inputs */
-#auth_wizard_input {
-    background-color: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 0 14px;
-    font-size: 13px;
-    color: #1e293b;
-    selection-background-color: #1C2C55;
-    selection-color: white;
-}
-
-#auth_wizard_input:focus {
-    border-color: #1C2C55;
-    background-color: #ffffff;
-}
-
 /* #auth_radio rules are defined above ("Radio buttons in dialogs") and apply globally */
 
 /* Wizard footer buttons */
@@ -1832,50 +1813,13 @@ InventoryDetailsDialog {
     border-color: #CBD5E1;
 }
 
-/* Pagination — default page button */
-#res_page_btn {
-    background: #ffffff;
-    color: #64748B;
-    border: 1px solid #E2E8F0;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-#res_page_btn:hover {
-    background: #EEF2FF;
-    border-color: #1C2C55;
-    color: #1C2C55;
-}
-
-#res_page_btn:pressed {
-    background: #1C2C55;
-    color: white;
-    border-color: #1C2C55;
-}
-
-/* Pagination — active page button */
-#res_page_btn_active {
-    background: #1C2C55;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-}
 /* ============================================
-   RESERVATION DETAIL VIEW  — paste at end of style.qss
+   RESERVATION DETAIL VIEW
    ============================================ */
 
 /* Page background */
 #res_detail_page {
     background-color: #F5F7FA;
-}
-
-/* Fixed header bar */
-QFrame#res_detail_header {
-    background-color: #ffffff;
-    border-bottom: 1px solid #E5E7EB;
 }
 
 /* Back button */
@@ -1897,13 +1841,6 @@ QFrame#res_det_vline {
     background: #DEE2E6;
     border: none;
     max-width: 1px;
-}
-
-/* Header subtitle (client name · dates · duration) */
-QLabel#res_det_subtitle {
-    color: #6C757D;
-    font-size: 10pt;
-    background: transparent;
 }
 
 /* Scrollable body background */
@@ -1963,13 +1900,312 @@ QFrame#piece_row:hover {
     background: #F8FAFC;
 }
 
-/* NOTE: the following IDs already exist in style.qss — do NOT duplicate:
-   #payment_row          (hover effect)
-   #detail_remaining     (red remaining balance)
-   #detail_notes_text    (italic notes)
-   #detail_late_warn     (red overdue label)
-   #section_frame        (white card)
-   #section_title        (uppercase card header)
-   #view_title           (page title)
-   #table_cell_id        (monospace ID column)
-*/
+/* ============================================
+   RESERVATION FORM VIEW
+   ============================================ */
+
+/* ── Scroll area ───────────────────────────── */
+
+#form_scroll {
+    background: transparent;
+    border: none;
+}
+
+/* ── Shared input base ─────────────────────── */
+
+#res_form_input,
+#res_form_spin,
+#res_form_notes {
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #1E293B;
+    selection-background-color: #1C2C55;
+    selection-color: white;
+}
+
+#res_form_input:focus,
+#res_form_spin:focus,
+#res_form_notes:focus {
+    border: 1.5px solid #1C2C55;
+    background: #ffffff;
+}
+
+#res_form_input:hover,
+#res_form_spin:hover,
+#res_form_notes:hover {
+    border-color: #94A3B8;
+    background: #F1F5F9;
+}
+
+/* ── Per-input padding ─────────────────────── */
+
+#res_form_input { padding: 8px 14px; }
+#res_form_spin  { padding: 6px 14px; }
+#res_form_notes { padding: 10px 14px; }
+
+/* ── Spin box specifics ────────────────────── */
+
+#res_form_spin::up-button {
+    background: #FAFBFC;
+    border-left: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+    width: 32px;
+    border-top-right-radius: 8px;
+    subcontrol-origin: border;
+    subcontrol-position: top right;
+}
+
+#res_form_spin::up-arrow {
+    image: url(ui/resources/icons/spin_up.svg);
+    width: 10px;
+    height: 10px;
+}
+
+#res_form_spin::down-button {
+    background: #FAFBFC;
+    border-left: 1px solid #E2E8F0;
+    width: 32px;
+    border-bottom-right-radius: 8px;
+    subcontrol-origin: border;
+    subcontrol-position: bottom right;
+}
+
+#res_form_spin::down-arrow {
+    image: url(ui/resources/icons/spin_down.svg);
+    width: 10px;
+    height: 10px;
+}
+
+#res_form_spin::up-button:hover {
+    background: #EEF2FF;
+}
+
+#res_form_spin::down-button:hover {
+    background: #EEF2FF;
+}
+
+#res_form_spin::up-button:pressed,
+#res_form_spin::down-button:pressed {
+    background: #DBEAFE;
+}
+
+/* ── Client card ───────────────────────────── */
+
+#res_form_client_card {
+    background: #F0FDF4;
+    border: 1.5px solid #BBF7D0;
+    border-radius: 10px;
+}
+
+#res_form_card_name {
+    color: #1C2C55;
+    font-size: 13px;
+    font-weight: 700;
+    background: transparent;
+}
+
+#res_form_card_phone {
+    color: #6C757D;
+    font-size: 12px;
+    background: transparent;
+}
+
+#res_form_card_clear {
+    background: transparent;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    color: #DC3545;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+}
+
+#res_form_card_clear:hover {
+    background: #FFF5F5;
+    border-color: #FCA5A5;
+}
+
+/* ── Not found label ───────────────────────── */
+
+#res_form_not_found_lbl {
+    color: #DC3545;
+    font-size: 12px;
+    font-weight: 600;
+    background: transparent;
+    padding: 4px 0;
+}
+
+/* ── Payment method toggle ─────────────────── */
+
+#res_form_method_btn {
+    background: #F8FAFC;
+    color: #64748B;
+    border: 1.5px solid #E2E8F0;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 18px;
+}
+
+/* Left button corners */
+#res_form_method_btn:first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    border-right: none;
+}
+
+/* Right button corners */
+#res_form_method_btn:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+#res_form_method_btn:hover {
+    background: #F1F5F9;
+    color: #334155;
+    border-color: #CBD5E1;
+}
+
+#res_form_method_btn:checked {
+    background: #1C2C55;
+    color: #ffffff;
+    border-color: #1C2C55;
+    font-weight: 700;
+}
+
+#res_form_method_btn:checked:hover {
+    background: #243350;
+}
+
+/* ── Remaining balance ─────────────────────── */
+
+#res_form_remaining {
+    color: #DC3545;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ── Error banner ──────────────────────────── */
+
+#res_form_error {
+    background-color: #FFF5F5;
+    color: #DC3545;
+    border: 1px solid #FECACA;
+    border-left: 3px solid #DC3545;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ── Footer bar ────────────────────────────── */
+
+#res_form_footer {
+    background: #ffffff;
+    border-top: 1px solid #E5E7EB;
+}
+
+/* ============================================
+   DATE RANGE SELECTOR
+   ============================================ */
+
+/* Popup container */
+QFrame#CalendarPopup {
+    background-color: #ffffff;
+    border: 1px solid #DEE2E6;
+    border-radius: 14px;
+}
+
+/* Month title labels inside popup header */
+QLabel#MonthTitle {
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    background: transparent;
+}
+
+/* Blue header bar */
+QFrame#date_header {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #1C2C55, stop:1 #2A4070);
+    border-top-left-radius: 13px;
+    border-top-right-radius: 13px;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+/* Navigation buttons in popup header */
+DateRangeNavButton {
+    background-color: transparent;
+    border: none;
+    border-radius: 15px;
+}
+DateRangeNavButton:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Clickable date range field */
+DateRangeField {
+    background: transparent;
+    border: none;
+}
+
+/* Field widget label */
+QLabel#date_range_label {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #212529;
+    background: transparent;
+}
+
+/* Clear (×) button next to field */
+QPushButton#date_remove_btn {
+    font-size: 15pt;
+    font-weight: 300;
+    color: #6C757D;
+    background: transparent;
+    border: 1px solid #DEE2E6;
+    border-radius: 6px;
+}
+QPushButton#date_remove_btn:hover {
+    color: #DC3545;
+    border-color: #DC3545;
+}
+
+/* "Clear" button inside popup footer */
+QPushButton#date_clear_btn {
+    font-size: 10pt;
+    font-weight: 500;
+    color: #6C757D;
+    background: transparent;
+    border: 1px solid #DEE2E6;
+    border-radius: 7px;
+    padding: 5px 16px;
+    min-height: 30px;
+}
+QPushButton#date_clear_btn:hover {
+    color: #DC3545;
+    border-color: #DC3545;
+    background: #FFF5F5;
+}
+
+/* "Apply Range" button inside popup footer */
+QPushButton#date_apply_btn {
+    font-size: 10pt;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #1C2C55;
+    border: none;
+    border-radius: 7px;
+    padding: 5px 20px;
+    min-height: 30px;
+}
+QPushButton#date_apply_btn:hover {
+    background-color: #3B6DBF;
+}
+QPushButton#date_apply_btn:disabled {
+    background-color: #DEE2E6;
+    color: #6C757D;
+}

@@ -14,17 +14,19 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont
 import qtawesome as qta
 
-from ui.widgets.action_buttons import Btn, btn_new_reservation
+from datetime import date
+
+from ui.widgets.action_buttons import Btn, btn_new_reservation, IconBtn
 from ui.widgets.data_table import DataTable
 from ui.widgets.status_badge import StatusBadge
 
 
 # ── Sample data (TODO: wire to API — GET /api/clients/{id}) ───────────────
 SAMPLE_RESERVATIONS = [
-    {"id": 101, "pickup": "2026-02-10", "return_date": "2026-02-13", "status": "Returned",  "total": 5000, "paid": 5000},
-    {"id": 112, "pickup": "2026-02-18", "return_date": "2026-02-20", "status": "Returned",  "total": 4000, "paid": 4000},
-    {"id": 127, "pickup": "2026-02-25", "return_date": "2026-03-01", "status": "PickedUp",  "total": 6000, "paid": 3000},
-    {"id": 134, "pickup": "2026-03-05", "return_date": "2026-03-07", "status": "Confirmed", "total": 5500, "paid": 0},
+    {"id": 101, "pickup": "2026-02-10", "return_date": "2026-02-13", "status": "returned",     "pieces": "Costume ×2", "total": 5000, "paid": 5000},
+    {"id": 112, "pickup": "2026-02-18", "return_date": "2026-02-20", "status": "returned",     "pieces": "Costume ×1", "total": 4000, "paid": 4000},
+    {"id": 127, "pickup": "2026-02-25", "return_date": "2026-03-01", "status": "picked_up",   "pieces": "Costume ×3", "total": 6000, "paid": 3000},
+    {"id": 134, "pickup": "2026-03-05", "return_date": "2026-03-07", "status": "confirmed",   "pieces": "Costume ×2", "total": 5500, "paid": 0},
 ]
 
 SAMPLE_PAYMENTS = [
@@ -34,10 +36,11 @@ SAMPLE_PAYMENTS = [
 ]
 
 _STATUS_MAP = {
-    "confirmed": "pending",
-    "pickedup":  "rented",
-    "returned":  "completed",
-    "cancelled": "cancelled",
+    "unconfirmed": "Unconfirmed",
+    "confirmed":   "Confirmed",
+    "pickedup":    "Picked Up",
+    "returned":    "Completed",
+    "cancelled":   "Cancelled",
 }
 
 
@@ -276,8 +279,8 @@ class ClientDetailView(QWidget):
     def _build_res_table(self) -> DataTable:
         self._res_table = DataTable()
         self._res_table.set_header([
-            ("ID", 1), ("Pickup", 2), ("Return", 2),
-            ("Status", 2), ("Total", 2), ("Paid", 2),
+            ("ID", 1), ("Pieces", 2), ("Start", 2), ("End", 2),
+            ("Status", 2), ("Payment", 2), ("Actions", 2),
         ])
         return self._res_table
 
@@ -347,18 +350,40 @@ class ClientDetailView(QWidget):
     def _load_reservations(self):
         """TODO: wire to API."""
         self._res_table.clear_rows()
+        today = date.today()
         for r in SAMPLE_RESERVATIONS:
-            key = r["status"].lower().replace(" ", "_")
-            badge = StatusBadge(_STATUS_MAP.get(key, key))
-            pct = (r["paid"] / r["total"] * 100) if r["total"] else 0
+            status_key = r["status"].lower().replace(" ", "_")
+            status_label = _STATUS_MAP.get(status_key, status_key.title())
+
+            total = r["total"]
+            paid  = r["paid"]
+            if paid <= 0:
+                payment_label = "Unpaid"
+            elif paid < total:
+                payment_label = "Partial"
+            else:
+                payment_label = "Paid"
+
+            try:
+                end_date = date.fromisoformat(r["return_date"])
+            except ValueError:
+                end_date = today
+
+            is_late = status_key == "picked_up" and end_date < today
+            row_tint = "#FEF2F2" if is_late else None
+
+            actions = IconBtn("fa5s.list-alt", "#1F4788", "View Details")
+            actions.clicked.connect(lambda _=False, rid=r["id"]: self.open_reservation.emit(rid))
+
             self._res_table.add_row([
-                (f"#{r['id']}", 1),
-                (r["pickup"], 2),
-                (r["return_date"], 2),
-                (badge, 2),
-                (_fmt_money(r["total"]), 2),
-                (f"{_fmt_money(r['paid'])} ({pct:.0f}%)", 2),
-            ])
+                (f"#{r['id']}",            1),
+                (r["pieces"],              2),
+                (r["pickup"],              2),
+                (r["return_date"],         2),
+                (StatusBadge(status_label), 2),
+                (StatusBadge(payment_label), 2),
+                (actions,                  2),
+            ], tint=row_tint)
 
     def _load_payments(self):
         """TODO: wire to API."""

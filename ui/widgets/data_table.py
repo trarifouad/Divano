@@ -67,10 +67,12 @@ class TableHeader(QFrame):
 class TableRow(QFrame):
     """Individual data row with cells."""
 
-    def __init__(self, cells: list[tuple[str | QWidget, int]], parent=None):
+    def __init__(self, cells: list[tuple[str | QWidget, int]], parent=None, tint: str | None = None):
         super().__init__(parent)
         self.setObjectName("table_row")
         self.setFixedHeight(50)
+        if tint:
+            self.setStyleSheet(f"QFrame#table_row {{ background: {tint}; }}")
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 0, 10, 0)
@@ -142,8 +144,8 @@ class DataTable(QFrame):
             if widget and isinstance(widget, (TableRow, EmptyState)):
                 widget.deleteLater()
 
-    def add_row(self, cells: list[tuple[str | QWidget, int]]):
-        row = TableRow(cells, self._rows_widget)
+    def add_row(self, cells: list[tuple[str | QWidget, int]], tint: str | None = None):
+        row = TableRow(cells, self._rows_widget, tint=tint)
         self._rows_layout.insertWidget(self._rows_layout.count() - 1, row)
 
     def show_empty(self, preset: str):

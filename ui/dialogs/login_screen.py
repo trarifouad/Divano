@@ -174,6 +174,83 @@ class _BrandPanel(QWidget):
 
         lay.addSpacing(16)
 
+        # ── Built By section ──────────────────────────────────
+        dev_box = QFrame()
+        dev_box.setObjectName("auth_dev_box")
+        dev_lay = QVBoxLayout(dev_box)
+        dev_lay.setContentsMargins(0, 12, 0, 4)
+        dev_lay.setSpacing(6)
+
+        dev_header = QHBoxLayout()
+        dev_header.setSpacing(7)
+        dev_ic = QLabel()
+        dev_ic.setPixmap(qta.icon("fa5s.laptop-code", color="rgba(255,255,255,0.45)").pixmap(12, 12))
+        dev_header_lbl = QLabel("BUILT BY")
+        dev_header_lbl.setObjectName("auth_dev_title")
+        dev_header.addWidget(dev_ic)
+        dev_header.addWidget(dev_header_lbl)
+        dev_header.addStretch()
+        dev_lay.addLayout(dev_header)
+        dev_lay.addSpacing(18)
+
+        _DEVS = [
+            {
+                "name": "Trari Nour El Fouad",
+                "role": "Frontend",
+                "github": "https://github.com/trarifouad",
+                "handle": "trarifouad",
+            },
+            {
+                "name": "Boutera Yassin",
+                "role": "Backend",
+                "github": "https://github.com/ay-boutera",
+                "handle": "ay-boutera",
+            },
+        ]
+
+        for dev in _DEVS:
+            row = QHBoxLayout()
+            row.setSpacing(0)
+
+            left = QVBoxLayout()
+            left.setSpacing(1)
+            name_lbl = QLabel(dev["name"])
+            name_lbl.setObjectName("auth_dev_name")
+            role_lbl = QLabel(dev["role"])
+            role_lbl.setObjectName("auth_dev_role")
+            left.addWidget(name_lbl)
+            left.addWidget(role_lbl)
+
+            gh_ic = QLabel()
+            gh_ic.setPixmap(qta.icon("fa5b.github", color="rgba(255,255,255,0.40)").pixmap(12, 12))
+
+            gh_lbl = QLabel(
+                f'<a href="{dev["github"]}" '
+                f'style="color:rgba(130,168,255,0.85);text-decoration:none;">'
+                f'{dev["handle"]}'
+                f"</a>"
+            )
+            gh_lbl.setObjectName("auth_dev_github")
+            gh_lbl.setOpenExternalLinks(True)
+            gh_lbl.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextBrowserInteraction
+            )
+
+            gh_row = QHBoxLayout()
+            gh_row.setSpacing(4)
+            gh_row.setContentsMargins(0, 0, 0, 0)
+            gh_row.addWidget(gh_ic)
+            gh_row.addWidget(gh_lbl)
+
+            row.addLayout(left)
+            row.addStretch()
+            row.addLayout(gh_row)
+            dev_lay.addLayout(row)
+
+        lay.addWidget(dev_box)
+
+        lay.addSpacing(12)
+
         # ── Version ───────────────────────────────────────────
         ver = QLabel("v1.0.0")
         ver.setObjectName("auth_brand_ver")
