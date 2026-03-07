@@ -21,7 +21,7 @@ CONTEXT ACTIONS (only what makes sense per status)
 ───────────────────────────────────────────────────
   unconfirmed  →  👁 View | 💰 Collect Deposit | ✏ Edit | ✕ Cancel
   confirmed    →  👁 View | ✏ Edit | → Check Out | ✕ Cancel
-  picked_up    →  👁 View | ← Check In          (+ LATE pill if overdue)
+  picked_up    →  👁 View | ← Check In
   returned     →  👁 View
   cancelled    →  👁 View
 
@@ -70,9 +70,10 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, pyqtSignal
 
 from ui.widgets.data_table import DataTable, StatsBar
-from ui.widgets.action_buttons import Btn, ReservationRowActions
-from ui.widgets.status_badge import StatusBadge, LateBadge
+from ui.widgets.action_buttons import Btn, IconBtn
+from ui.widgets.status_badge import StatusBadge
 from ui.views.reservations.reservation_detail_view import ReservationDetailView
+from ui.views.reservations.reservation_form_view import ReservationFormView
 
 
 # ── Business rule ──────────────────────────────────────────────────────────
@@ -102,10 +103,7 @@ class _EndDateCell(QWidget):
         lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(lbl)
 
-        today = date.today()
-        if status_key == "picked_up" and end_date < today:
-            days_late = (today - end_date).days
-            lay.addWidget(LateBadge(days_late))
+        pass  # late indicator handled via row tint
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -132,16 +130,11 @@ class ReservationListView(QWidget):
     open_detail      = pyqtSignal(int)
     open_new         = pyqtSignal()
     open_calendar    = pyqtSignal()
-    request_deposit  = pyqtSignal(int)
-    request_checkout = pyqtSignal(int)
-    request_checkin  = pyqtSignal(int)
-    request_edit     = pyqtSignal(int)
-    request_cancel   = pyqtSignal(int)
 
     _COLUMNS = [
         ("ID",      1), ("Client",  2), ("Pieces",  2),
         ("Start",   2), ("End",     2), ("Status",  2),
-        ("Payment", 2), ("Actions", 3),
+        ("Payment", 2), ("Actions", 2),
     ]
 
     _STATUS_TABS = [
@@ -170,6 +163,7 @@ class ReservationListView(QWidget):
         self._search_text: str = ""
 
         self._build_ui()
+        self.open_new.connect(self._show_form)
         self._load_sample_data()   # TODO: replace with manager call
 
     # ══════════════════════════════════════════════════════════════════════
@@ -206,6 +200,12 @@ class ReservationListView(QWidget):
         self._detail_view.go_back.connect(self._show_list)
         self._stack.addWidget(self._detail_view)
 
+        # ── Page 2: New Reservation Form ───────────────────────
+        self._form_view = ReservationFormView()
+        self._form_view.go_back.connect(self._show_list)
+        self._form_view.saved.connect(self._save_new_reservation)
+        self._stack.addWidget(self._form_view)
+
     def _build_toolbar(self) -> QHBoxLayout:
         bar = QHBoxLayout()
         bar.setSpacing(10)
@@ -219,7 +219,7 @@ class ReservationListView(QWidget):
         bar.addWidget(self._calendar_btn)
 
         self._new_btn = Btn("New Reservation", "fa5s.plus", "primary", size=40)
-        self._new_btn.clicked.connect(self.open_new)
+        self._new_btn.clicked.connect(self._open_new_form)
         bar.addWidget(self._new_btn)
         return bar
 
@@ -290,6 +290,11 @@ class ReservationListView(QWidget):
         """Return to the list page (page 0)."""
         self._stack.setCurrentIndex(0)
 
+    def _show_form(self):
+        """Open the reservation creation form page."""
+        self._form_view.reset()
+        self._stack.setCurrentWidget(self._form_view)
+
     def _on_view_detail(self, reservation_id: int):
         """Open detail page for the given reservation."""
         row = next((r for r in self._all_rows if r["id"] == reservation_id), None)
@@ -300,6 +305,56 @@ class ReservationListView(QWidget):
         detail_data = self._build_detail_data(row)
         self._detail_view.load(detail_data)
         self._stack.setCurrentIndex(1)
+
+    def _save_new_reservation(self, payload: dict):
+        """Append a newly created reservation to the in-memory list data."""
+        new_id = max((row["id"] for row in self._all_rows), default=1000) + 1
+        piece_labels = ", ".join(piece["display_id"] for piece in payload["pieces"])
+        total_paid = payload["deposit"]
+
+        row = self.make_row(
+            reservation_id=new_id,
+            client=payload["client_name"],
+            pieces=piece_labels,
+            start_date=payload["start_date"],
+            end_date=payload["end_date"],
+            total_price=payload["total_price"],
+            total_paid=total_paid,
+        )
+
+        row.update({
+            "created_at": date.today().strftime("%d/%m/%Y"),
+            "notes": payload.get("notes", ""),
+            "client_detail": {
+                "client_id": payload["client_id"],
+                "full_name": payload["client_name"],
+                "phone_display": payload.get("client_phone", "—"),
+                "email": payload.get("client_email", ""),
+            },
+            "pieces_detail": [
+                {
+                    "display_id": piece["display_id"],
+                    "type": piece["piece_type"],
+                    "size": piece.get("size", "—"),
+                    "condition": "Good",
+                    "serie_name": piece["series_name"],
+                }
+                for piece in payload["pieces"]
+            ],
+            "payments_detail": [
+                {
+                    "payment_id": 900 + new_id,
+                    "date": date.today().strftime("%d/%m/%Y"),
+                    "amount": total_paid,
+                    "method": payload["payment_method"].title(),
+                    "type": "Advance",
+                }
+            ] if total_paid > 0 else [],
+        })
+
+        self._all_rows.insert(0, row)
+        self._show_list()
+        self._apply_filters()
 
     @staticmethod
     def _build_detail_data(row: dict) -> dict:
@@ -445,25 +500,18 @@ class ReservationListView(QWidget):
             rid    = row["id"]
             status = row["status_key"]
 
-            # Context-aware buttons (different set per status)
-            actions = ReservationRowActions(status)
-
-            # Use default-arg capture to freeze rid in each lambda
-            actions.view.connect(
+            # Single details button — all other actions live on the detail page
+            details_btn = IconBtn("fa5s.list-alt", "#1F4788", "View Details")
+            details_btn.clicked.connect(
                 lambda _=False, r=rid: self._on_view_detail(r))
-            actions.collect_deposit.connect(
-                lambda _=False, r=rid: self.request_deposit.emit(r))
-            actions.checkout.connect(
-                lambda _=False, r=rid: self.request_checkout.emit(r))
-            actions.checkin.connect(
-                lambda _=False, r=rid: self.request_checkin.emit(r))
-            actions.edit.connect(
-                lambda _=False, r=rid: self.request_edit.emit(r))
-            actions.cancel.connect(
-                lambda _=False, r=rid: self.request_cancel.emit(r))
 
-            # End-date cell: date label + optional LATE pill
+            # End-date cell
             end_cell = _EndDateCell(row["end_date"], status)
+
+            # Red tint for late rows
+            today = date.today()
+            is_late = status == "picked_up" and row["end_date"] < today
+            row_tint = "#FFEAEA" if is_late else None
 
             self._table.add_row([
                 (row["id_text"],                    1),
@@ -473,8 +521,8 @@ class ReservationListView(QWidget):
                 (end_cell,                          2),
                 (StatusBadge(row["status_label"]),  2),
                 (StatusBadge(row["payment_label"]), 2),
-                (actions,                           3),
-            ])
+                (details_btn,                       2),
+            ], tint=row_tint)
 
     # ══════════════════════════════════════════════════════════════════════
     #  STATS — always from the currently visible rows
@@ -752,3 +800,9 @@ class ReservationListView(QWidget):
 
         self._all_rows = rows
         self._apply_filters()
+
+    # ── New reservation ──────────────────────────────────────────────────
+
+    def _open_new_form(self):
+        """Emit open_new — MainWindow handles navigation to the form view."""
+        self.open_new.emit()

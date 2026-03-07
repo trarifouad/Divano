@@ -51,7 +51,7 @@ class Sidebar(QWidget):
             ("inventory", "Inventory", "fa5s.tshirt"),
             ("reservations", "Reservations", "fa5s.calendar-check"),
             ("clients", "Clients", "fa5s.users"),
-            ("payments", "Payments", "fa5s.credit-card"),
+
             ("finances", "Finances", "fa5s.wallet"),
             ("cleaning", "Cleaning", "fa5s.broom"),
         ]

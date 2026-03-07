@@ -14,7 +14,6 @@ from ui.views.dashboard.dashboard_view import DashboardView
 from ui.views.clients.client_list_view import ClientListView
 from ui.views.inventory.inventory_view import InventoryView
 from ui.views.reservations.reservation_list_view import ReservationListView
-from ui.views.payments.payment_list_view import PaymentListView
 from ui.views.cleaning.cleaning_queue_view import CleaningQueueView
 from ui.views.finances.financial_view import FinancialView
 from ui.views.reports.reports_dashboard import ReportsDashboard
@@ -88,7 +87,6 @@ class MainWindow(QMainWindow):
             "clients":      ("Clients",      "Search clients...",        ClientListView),
             "inventory":    ("Inventory",    "Search inventory...",      InventoryView),
             "reservations": ("Reservations", "Search reservations...",   ReservationListView),
-            "payments":     ("Payments",     "Search payments...",       PaymentListView),
             "finances":     ("Finances",     "Search transactions...",   FinancialView),
             "cleaning":     ("Cleaning",     "Search cleaning tasks...", CleaningQueueView),
             "reports":      ("Reports",      "Search reports...",        ReportsDashboard),
