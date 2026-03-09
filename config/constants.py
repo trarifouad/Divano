@@ -1,8 +1,21 @@
-"""
-Application Constants
-Tailles, couleurs, et autres valeurs fixes du système
-Basé sur le diagramme Class.puml v3.0
-"""
+from .enums import NotificationType, NotificationPriority
+
+TYPE_PRIORITY = {
+    NotificationType.LATE_RETURN: NotificationPriority.CRITICAL,
+    NotificationType.PAYMENT_OVERDUE: NotificationPriority.CRITICAL,
+    NotificationType.DOUBLE_BOOKING_PREVENTED: NotificationPriority.CRITICAL,
+    NotificationType.PIECE_DAMAGED: NotificationPriority.CRITICAL,
+
+    NotificationType.PICKUPS_TODAY: NotificationPriority.IMPORTANT,
+    NotificationType.RETURNS_DUE_TODAY: NotificationPriority.IMPORTANT,
+    NotificationType.LOW_INVENTORY: NotificationPriority.IMPORTANT,
+
+    NotificationType.CLEANING_COMPLETED: NotificationPriority.INFO,
+    NotificationType.NEW_RESERVATION: NotificationPriority.INFO,
+    NotificationType.PAYMENT_RECEIVED: NotificationPriority.INFO,
+    NotificationType.RESERVATION_CANCELLED: NotificationPriority.INFO,
+    NotificationType.BACKUP_COMPLETED: NotificationPriority.INFO,
+}
 
 # ──────────────────────────────────────────────
 #  SIZES (Tailles de costume)
@@ -65,3 +78,13 @@ DEFAULT_CLEANING_DURATION_HOURS = 24
 # ──────────────────────────────────────────────
 
 BACKUP_NAME_PATTERN = "costume_rental_backup_{timestamp}.zip"
+
+# ──────────────────────────────────────────────
+#  NOTIFICATION CATEGORIES
+# ──────────────────────────────────────────────
+
+NOTIFICATION_CATEGORIES = {
+    "critical": "🔴 Critique",
+    "important": "🟡 Important",
+    "info": "🔵 Information",
+}

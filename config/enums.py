@@ -1,25 +1,36 @@
-"""
-Enumerations — Toutes les valeurs métier du système
-====================================================
-Basé sur le diagramme de classes Class.puml v3.2
-"""
-
 from enum import Enum
 
 
-# ──────────────────────────────────────────────
-#  INVENTORY
-# ──────────────────────────────────────────────
+class UserRole(Enum):
+    OWNER = "owner"
+    EMPLOYEE = "employee"
 
 
-class PieceType(str, Enum):
+class BackupType(Enum):
+    """Type de sauvegarde"""
+
+    MANUAL = "manual"
+    AUTO = "auto"
+
+
+class BackupStatus(Enum):
+    """Statut de sauvegarde"""
+
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class PieceType(Enum):
     """Type de pièce de costume"""
 
     GILET = "g"  # Gilet
     PANTALON = "p"  # Pantalon
     VESTE = "v"  # Veste
 
-class Condition(str, Enum):
+
+class Condition(Enum):
     """État physique d'une pièce
 
     Note: LOST n'est plus ici — on utilise le champ `is_lost` sur Piece.
@@ -32,7 +43,7 @@ class Condition(str, Enum):
     DAMAGED = "damaged"
 
 
-class CostumeType(str, Enum):
+class CostumeType(Enum):
     """Type de costume (nombre de pièces)"""
 
     TWO_PIECE = "2p"  # Veste + Pantalon
@@ -44,7 +55,7 @@ class CostumeType(str, Enum):
 # ──────────────────────────────────────────────
 
 
-class ReservationStatus(str, Enum):
+class ReservationStatus(Enum):
     """Cycle de vie d'une réservation :
     PENDING → CONFIRMED → PICKED_UP → RETURNED → CLEANING → COMPLETED
         ↓      ↓
@@ -56,7 +67,6 @@ class ReservationStatus(str, Enum):
     PICKED_UP = "picked_up"
     RETURNED = "returned"
     CLEANING = "cleaning"
-    COMPLETED = "completed"
     CANCELLED = "cancelled"
 
 
@@ -65,7 +75,7 @@ class ReservationStatus(str, Enum):
 # ──────────────────────────────────────────────
 
 
-class PaymentStatus(str, Enum):
+class PaymentStatus(Enum):
     """Statut de paiement calculé dynamiquement"""
 
     UNPAID = "unpaid"
@@ -74,7 +84,7 @@ class PaymentStatus(str, Enum):
     OVERPAID = "overpaid"
 
 
-class PaymentType(str, Enum):
+class PaymentType(Enum):
     """Type de transaction financière"""
 
     ADVANCE = "advance"  # Avance / Acompte
@@ -83,34 +93,16 @@ class PaymentType(str, Enum):
     REFUND = "refund"  # Remboursement
 
 
-class PaymentMethod(str, Enum):
+class PaymentMethod(Enum):
     """Méthode de paiement (labels uniquement, pas de traitement en ligne)
 
     Exemples :
     - CASH : Espèces
     - MOBILE_TRANSFER : BaridiMob, Dahabia
-    - BANK_TRANSFER : CCP, virement bancaire
-    - CHECK : Chèque
-    - OTHER : Autre méthode
     """
 
     CASH = "cash"
     MOBILE_TRANSFER = "mobile_transfer"
-    BANK_TRANSFER = "bank_transfer"
-    CHECK = "check"
-    OTHER = "other"
-
-
-# ──────────────────────────────────────────────
-#  AUTHENTICATION / SETTINGS
-# ──────────────────────────────────────────────
-
-
-class AuthMode(str, Enum):
-    """Mode d'authentification"""
-
-    PIN = "pin"
-    PASSWORD = "password"
 
 
 # ──────────────────────────────────────────────
@@ -118,7 +110,27 @@ class AuthMode(str, Enum):
 # ──────────────────────────────────────────────
 
 
-class NotificationCategory(str, Enum):
+class ActionType(Enum):
+    """Statut de lecture d'une notification"""
+
+    READ = "read"
+    UNREAD = "unread"
+    DISMISSED = "dismissed"
+    ACTIONED = "actioned"
+    SNOOZED = "snoozed"
+
+
+class NotificationPriority(Enum):
+    """Priorité d'une notification"""
+
+    HIGHEST = 1
+    HIGH = 2
+    MEDIUM = 3
+    LOW = 4
+    LOWEST = 5
+
+
+class NotificationCategory(Enum):
     """Catégorie de notification — détermine le niveau de priorité
 
     CRITICAL : Toujours affiché, ne peut pas être désactivé, bypass quiet hours
@@ -131,38 +143,36 @@ class NotificationCategory(str, Enum):
     INFO = "info"
 
 
-class NotificationType(str, Enum):
-    """12 types de notifications couvrant tous les événements du système
+class NotificationType(Enum):
 
-    CRITICAL:
-    - LATE_RETURN, PAYMENT_OVERDUE, DOUBLE_BOOKING_PREVENTED, PIECE_DAMAGED
-
-    IMPORTANT:
-    - PICKUPS_TODAY, RETURNS_DUE_TODAY, LOW_INVENTORY
-
-    INFO:
-    - CLEANING_COMPLETED, NEW_RESERVATION, PAYMENT_RECEIVED,
-        RESERVATION_CANCELLED, BACKUP_COMPLETED
-    """
-
+    # Critical
     LATE_RETURN = "late_return"
     PAYMENT_OVERDUE = "payment_overdue"
     DOUBLE_BOOKING_PREVENTED = "double_booking_prevented"
     PIECE_DAMAGED = "piece_damaged"
+
+    # Important
     PICKUPS_TODAY = "pickups_today"
     RETURNS_DUE_TODAY = "returns_due_today"
     CLEANING_COMPLETED = "cleaning_completed"
     LOW_INVENTORY = "low_inventory"
+
+    # Info
     NEW_RESERVATION = "new_reservation"
     PAYMENT_RECEIVED = "payment_received"
     RESERVATION_CANCELLED = "reservation_cancelled"
     BACKUP_COMPLETED = "backup_completed"
+    BACKUP_FAILED = "backup_failed"
 
 
-class ActionType(str, Enum):
-    """Type d'action effectuée sur une notification (pour l'historique)"""
+# ──────────────────────────────────────────────
+# LANGUAGE
+# ──────────────────────────────────────────────
 
-    READ = "read"
-    DISMISSED = "dismissed"
-    ACTIONED = "actioned"
-    SNOOZED = "snoozed"
+
+class TemplateLanguage(Enum):
+    """Langue du template"""
+
+    FRENCH = "fr"
+    ARABIC = "ar"
+    ENGLISH = "en"
