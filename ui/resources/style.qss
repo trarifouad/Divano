@@ -980,7 +980,7 @@ InventoryDetailsDialog {
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
     border-radius: 8px;
-    padding: 0 10px;
+    padding: 0 12px;
     font-size: 12px;
     color: #1E293B;
     min-width: 90px;
@@ -1013,6 +1013,12 @@ InventoryDetailsDialog {
     border-bottom-right-radius: 7px;
 }
 
+#pieces_filter_combo::drop-down:on {
+    background: #DBEAFE;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
 #pieces_filter_combo::down-arrow {
     image: url(ui/resources/icons/chevron_down.svg);
     width: 10px;
@@ -1031,21 +1037,65 @@ InventoryDetailsDialog {
     border-radius: 6px;
     selection-background-color: #1C2C55;
     selection-color: white;
-    padding: 4px;
+    padding: 0px;
     outline: none;
 }
 
 #pieces_filter_combo QAbstractItemView::item {
-    padding: 8px 12px;
+    padding: 2px 6px;
     border-radius: 4px;
-    font-size: 12px;
+    font-size: 9px;
     color: #1E293B;
-    min-height: 28px;
+    min-height: 14px;
+    margin: 0;
 }
 
 #pieces_filter_combo QAbstractItemView::item:hover {
     background: #EEF2FF;
     color: #1C2C55;
+}
+
+#pieces_filter_combo QAbstractItemView::item:selected {
+    background: #1C2C55;
+    color: #FFFFFF;
+}
+
+#pieces_filter_combo QAbstractItemView::item:selected:hover {
+    background: #243B70;
+    color: #FFFFFF;
+}
+
+/* Dedicated popup view for reservation piece combos */
+QListView#pieces_combo_popup {
+    background: white;
+    border: 1.5px solid #1C2C55;
+    border-radius: 6px;
+    padding: 0px;
+    outline: none;
+}
+
+QListView#pieces_combo_popup::item {
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 9px;
+    color: #1E293B;
+    min-height: 13px;
+    margin: 0;
+}
+
+QListView#pieces_combo_popup::item:hover {
+    background: #EEF2FF;
+    color: #1C2C55;
+}
+
+QListView#pieces_combo_popup::item:selected {
+    background: #1C2C55;
+    color: #FFFFFF;
+}
+
+QListView#pieces_combo_popup::item:selected:hover {
+    background: #243B70;
+    color: #FFFFFF;
 }
 
 #pieces_filter_label {

@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QHBoxLayout,
     QLabel, QLineEdit, QTextEdit,
     QDoubleSpinBox, QSpinBox, QPushButton, QComboBox,
-    QButtonGroup, QCompleter, QSizePolicy,
+    QButtonGroup, QCompleter, QSizePolicy, QListView,
 )
 
 from ui.widgets.action_buttons import Btn, IconBtn
@@ -216,10 +216,27 @@ def _condition_rank(condition: str) -> int:
     }.get((condition or "").lower(), 7)
 
 
-def _size_sort_key(value: str | int) -> tuple[int, object]:
-    text = str(value)
-    return (0, int(text)) if text.isdigit() else (1, text)
+def _size_sort_key(value: str | int):
+    text = str(value).upper()
 
+    size_order = {
+        "XS": 0,
+        "S": 1,
+        "M": 2,
+        "L": 3,
+        "XL": 4,
+        "2XL": 5,
+        "3XL": 6,
+        "4XL": 7
+    }
+
+    if text.isdigit():
+        return (0, int(text))  # numeric sizes first
+
+    if text in size_order:
+        return (1, size_order[text])  # clothing sizes in correct order
+
+    return (2, text)  # other text
 
 def _build_pants_match(piece: dict, desired_length: int) -> dict | None:
     current_length = piece.get("current_length")
@@ -319,7 +336,7 @@ def _describe_pants_candidate(piece: dict, desired_length: int | None) -> dict |
         "priority": "Out of range",
         "priority_order": 5,
         "match_display": match_display,
-        "selectable": False,
+        "selectable": True,
     }
 
 
@@ -501,9 +518,26 @@ def _money_spin(max_val: float = 999_999) -> QDoubleSpinBox:
 def _make_combo(placeholder: str = "") -> QComboBox:
     cb = QComboBox()
     cb.setObjectName("pieces_filter_combo")
-    cb.setFixedHeight(34)
-    cb.setFont(QFont("Poppins", 10))
+    cb.setFixedHeight(40)
+    cb.setFont(QFont("Poppins", 12))
     cb.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+    popup = QListView()
+    popup.setObjectName("pieces_combo_popup")
+    popup.setFont(QFont("Poppins", 12))
+    popup.setMouseTracking(True)
+    popup.viewport().setMouseTracking(True)
+    popup.setStyleSheet("""
+        QListView#pieces_combo_popup {
+            font-size: 12px;
+            padding: 0px;
+        }
+        QListView#pieces_combo_popup::item {
+            padding: 5px 10px;
+            min-height: 22px;
+            margin: 0px;
+        }
+    """)
+    cb.setView(popup)
     if placeholder:
         cb.addItem(placeholder)
         cb.model().item(0).setEnabled(False)
@@ -660,8 +694,8 @@ _ROW_COLORS = {
 _W_TYPE   = 108
 _W_SIZE   = 120
 _W_SIZE_CTRL = 86
-_W_SERIES = 260
-_W_SERIES_CTRL = 190
+_W_SERIES = 340
+_W_SERIES_CTRL = 320
 _W_PRICE  = 88
 _W_CLEAR  = 38
 
@@ -677,10 +711,18 @@ class _PieceTypeRow(QFrame):
     """
     piece_changed = pyqtSignal()
 
-    def __init__(self, piece_type: str, desired_length_provider=None, parent=None):
+    def __init__(
+        self,
+        piece_type: str | None,
+        desired_length_provider=None,
+        type_editable: bool = False,
+        parent=None,
+    ):
         super().__init__(parent)
         self._piece_type = piece_type
+        self._type_editable = type_editable
         self._available: list[dict] = []
+        self._available_by_type: dict[str, list[dict]] = {}
         self._selected:  dict | None = None
         self._desired_length_provider = desired_length_provider
         self._suppress_popup = False
@@ -693,20 +735,31 @@ class _PieceTypeRow(QFrame):
         lay.setSpacing(0)
 
         # ── Type label cell ────────────────────────────────────────────────
-        bg, fg = _ROW_COLORS.get(piece_type, ("#F1F5F9", "#475569"))
         type_cell = QWidget()
         type_cell.setFixedWidth(_W_TYPE)
         type_cell.setStyleSheet("background: transparent;")
         tc = QHBoxLayout(type_cell)
         tc.setContentsMargins(12, 0, 8, 0)
         tc.setSpacing(6)
-        dot = QLabel("●")
-        dot.setFixedWidth(10)
-        dot.setStyleSheet(f"color: {fg}; background: transparent; font-size: 9px;")
-        t_lbl = QLabel(piece_type)
-        t_lbl.setFont(QFont("Poppins", 10, QFont.Weight.Bold))
-        t_lbl.setStyleSheet(f"color: {fg}; background: transparent;")
-        tc.addWidget(dot); tc.addWidget(t_lbl)
+        if self._type_editable:
+            self._type_cb = _make_combo("— type —")
+            self._type_cb.setFixedWidth(_W_TYPE - 16)
+            self._type_cb.addItem("— type —")
+            self._type_cb.model().item(0).setEnabled(False)
+            for pt in _PIECE_TYPES:
+                self._type_cb.addItem(pt, pt)
+            self._type_cb.currentIndexChanged.connect(self._on_type_changed)
+            tc.addWidget(self._type_cb)
+        else:
+            bg, fg = _ROW_COLORS.get(piece_type or "", ("#F1F5F9", "#475569"))
+            dot = QLabel("●")
+            dot.setFixedWidth(10)
+            dot.setStyleSheet(f"color: {fg}; background: transparent; font-size: 9px;")
+            t_lbl = QLabel(piece_type or "—")
+            t_lbl.setFont(QFont("Poppins", 10, QFont.Weight.Bold))
+            t_lbl.setStyleSheet(f"color: {fg}; background: transparent;")
+            tc.addWidget(dot)
+            tc.addWidget(t_lbl)
         lay.addWidget(type_cell)
 
         lay.addWidget(_vsep())
@@ -790,10 +843,19 @@ class _PieceTypeRow(QFrame):
     # ── Cascade ───────────────────────────────────────────────────────────
 
     def _pants_length(self) -> int | None:
-        if self._piece_type != "Pants" or self._desired_length_provider is None:
+        if self.piece_type() != "Pants" or self._desired_length_provider is None:
             return None
         value = self._desired_length_provider()
         return value if value and value > 0 else None
+
+    def _on_type_changed(self, idx: int):
+        if idx <= 0:
+            self.load_pieces([])
+            self.piece_changed.emit()
+            return
+        piece_type = self.piece_type()
+        self.load_pieces(self._available_by_type.get(piece_type, []))
+        self.piece_changed.emit()
 
     def _set_series_placeholder(self, text: str):
         self._series_cb.clear()
@@ -814,7 +876,8 @@ class _PieceTypeRow(QFrame):
         self._set_series_placeholder("— series —")
 
         if size:
-            if self._piece_type == "Pants":
+            piece_type = self.piece_type()
+            if piece_type == "Pants":
                 desired_length = self._pants_length()
                 ranked = _list_pants_options(self._available, size, desired_length)
                 for candidate in ranked:
@@ -828,10 +891,7 @@ class _PieceTypeRow(QFrame):
                         f"{candidate['current_length']}cm{diff_str}"
                     )
                     self._series_cb.addItem(label, {"piece": candidate})
-                    item = self._series_cb.model().item(self._series_cb.count() - 1)
-                    if item is not None:
-                        item.setEnabled(candidate.get("selectable", True))
-            else:
+            elif piece_type in _COSTUME_TYPES:
                 matching_series: dict[str, str] = {}
                 for piece in self._available:
                     if piece["size"] == size and piece["series_id"] not in matching_series:
@@ -844,6 +904,13 @@ class _PieceTypeRow(QFrame):
                     )
                     label = f"{series_name}  ({count})" if count > 1 else series_name
                     self._series_cb.addItem(label, series_id)
+            else:
+                for piece in sorted(
+                    (p for p in self._available if p["size"] == size),
+                    key=lambda p: (p.get("series_name", ""), p.get("display_id", "")),
+                ):
+                    label = f"{piece['series_name']} · {piece['display_id']}"
+                    self._series_cb.addItem(label, {"piece": piece})
 
         self._series_cb.blockSignals(False)
         self._series_cb.setEnabled(bool(size and self._series_cb.count() > 1))
@@ -865,9 +932,12 @@ class _PieceTypeRow(QFrame):
             self.piece_changed.emit()
             return
 
-        if self._piece_type == "Pants":
+        piece_type = self.piece_type()
+        if piece_type == "Pants":
             selected_piece = series_data.get("piece") if isinstance(series_data, dict) else None
             matches = [selected_piece] if selected_piece else []
+        elif isinstance(series_data, dict) and series_data.get("piece"):
+            matches = [series_data.get("piece")]
         else:
             matches = [
                 p for p in self._available
@@ -876,7 +946,7 @@ class _PieceTypeRow(QFrame):
 
         if matches:
             self._selected = matches[0]
-            if self._piece_type in _COSTUME_TYPES:
+            if piece_type in _COSTUME_TYPES:
                 self._price_lbl.setText("incl.")
                 self._price_lbl.setStyleSheet(f"color: {_TEXT_MUTE}; background: transparent;")
             else:
@@ -923,7 +993,7 @@ class _PieceTypeRow(QFrame):
         self._reset_id_price()
 
     def refresh_matching(self):
-        if self._piece_type != "Pants":
+        if self.piece_type() != "Pants":
             return
 
         previous_size = self._size_cb.currentData()
@@ -949,21 +1019,21 @@ class _PieceTypeRow(QFrame):
                     break
 
     def clear_selection(self):
-        self._size_cb.clear()
-        self._size_cb.addItem("— size —")
-        self._size_cb.model().item(0).setEnabled(False)
-        self._series_cb.clear()
-        self._series_cb.addItem("— series —")
-        self._series_cb.model().item(0).setEnabled(False)
-        self._series_cb.setEnabled(False)
-        self._reset_id_price()
+        self.load_pieces(self._available)
         self.piece_changed.emit()
 
     def selected_piece(self) -> dict | None:
         return self._selected
 
     def piece_type(self) -> str:
-        return self._piece_type
+        if self._type_editable:
+            return str(self._type_cb.currentData() or "")
+        return self._piece_type or ""
+
+    def set_available_by_type(self, available_by_type: dict[str, list[dict]]):
+        self._available_by_type = available_by_type
+        if self._type_editable:
+            self._on_type_changed(self._type_cb.currentIndex())
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -984,6 +1054,9 @@ class _PieceSelectorTable(QWidget):
     def __init__(self, pants_length_provider=None, parent=None):
         super().__init__(parent)
         self._rows: dict[str, _PieceTypeRow] = {}
+        self._extra_rows: list[_PieceTypeRow] = []
+        self._available_by_type: dict[str, list[dict]] = {}
+        self._dates_ready = False
         self._pants_length_provider = pants_length_provider
 
         lay = QVBoxLayout(self)
@@ -1007,14 +1080,25 @@ class _PieceSelectorTable(QWidget):
         # Row container (shown after dates set)
         self._row_container = QWidget()
         self._row_container.setObjectName("pieces_rows_container")
-        rc_lay = QVBoxLayout(self._row_container)
-        rc_lay.setContentsMargins(0, 0, 0, 0)
-        rc_lay.setSpacing(0)
+        self._rows_lay = QVBoxLayout(self._row_container)
+        self._rows_lay.setContentsMargins(0, 0, 0, 0)
+        self._rows_lay.setSpacing(0)
         for pt in _PIECE_TYPES:
             row = _PieceTypeRow(pt, desired_length_provider=self._pants_length_provider)
             row.piece_changed.connect(self.cart_updated)
             self._rows[pt] = row
-            rc_lay.addWidget(row)
+            self._rows_lay.addWidget(row)
+
+        footer = QWidget()
+        footer_lay = QHBoxLayout(footer)
+        footer_lay.setContentsMargins(0, 10, 0, 0)
+        footer_lay.setSpacing(0)
+        footer_lay.addStretch(1)
+        self._add_piece_btn = Btn("Add Piece", "fa5s.plus", "secondary", size=34)
+        self._add_piece_btn.clicked.connect(self._add_extra_row)
+        self._add_piece_btn.setEnabled(False)
+        footer_lay.addWidget(self._add_piece_btn)
+        self._rows_lay.addWidget(footer)
 
         self._row_container.setVisible(False)
         lay.addWidget(self._row_container)
@@ -1055,26 +1139,39 @@ class _PieceSelectorTable(QWidget):
     def set_dates(self, start: QDate, end: QDate):
         self._locked_overlay.setVisible(False)
         self._row_container.setVisible(True)
+        self._dates_ready = True
+        self._add_piece_btn.setEnabled(True)
+        self._available_by_type = {}
         for pt, row in self._rows.items():
             pieces = _get_available_pieces_for_type(
                 pt, start.toPyDate(), end.toPyDate())
+            self._available_by_type[pt] = pieces
             row.load_pieces(pieces)
+        for row in self._extra_rows:
+            row.set_available_by_type(self._available_by_type)
         self.cart_updated.emit()
 
     def clear(self):
         self._row_container.setVisible(False)
         self._locked_overlay.setVisible(True)
+        self._dates_ready = False
+        self._add_piece_btn.setEnabled(False)
         for row in self._rows.values():
             row.clear_selection()
+        for row in self._extra_rows:
+            row.setParent(None)
+            row.deleteLater()
+        self._extra_rows.clear()
 
     def refresh_pants_matching(self):
-        pants_row = self._rows.get("Pants")
-        if pants_row:
-            pants_row.refresh_matching()
-            self.cart_updated.emit()
+        for row in list(self._rows.values()) + self._extra_rows:
+            if row.piece_type() == "Pants":
+                row.refresh_matching()
+        self.cart_updated.emit()
 
     def get_pieces(self) -> list[dict]:
-        return [r.selected_piece() for r in self._rows.values()
+        all_rows = list(self._rows.values()) + self._extra_rows
+        return [r.selected_piece() for r in all_rows
                 if r.selected_piece() is not None]
 
     def get_subtotal(self) -> float:
@@ -1135,6 +1232,21 @@ class _PieceSelectorTable(QWidget):
                 }
             series_map[sid]["pieces"].append(p)
         return series_map
+
+    def _add_extra_row(self):
+        if not self._dates_ready:
+            return
+        row = _PieceTypeRow(
+            None,
+            desired_length_provider=self._pants_length_provider,
+            type_editable=True,
+        )
+        row.set_available_by_type(self._available_by_type)
+        row.piece_changed.connect(self.cart_updated)
+        self._extra_rows.append(row)
+        insert_at = max(0, self._rows_lay.count() - 1)
+        self._rows_lay.insertWidget(insert_at, row)
+        self.cart_updated.emit()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1507,8 +1619,8 @@ class ReservationFormView(QWidget):
         if not start or not end:
             self._duration_lbl.setText("⏱  Select dates")
             return
-        if end <= start:
-            end = start.addDays(1)
+        if end < start:
+            end = start
             self._date_range.set_range(start, end)
         days = start.daysTo(end)
         self._duration_lbl.setText(f"⏱  {days} day{'s' if days != 1 else ''}")
