@@ -21,6 +21,8 @@ from utils.logger import setup_logger
 import multiprocessing
 from server.launcher import ServerLauncher
 
+# http://127.0.0.1:8000/api/docs for documentation
+
 
 def main():
     """Application entry point"""
