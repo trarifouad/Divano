@@ -16,31 +16,41 @@ from __future__ import annotations
 
 import qtawesome as qta
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
-    QLineEdit, QPushButton, QScrollArea, QSizePolicy,
-    QDialog, QComboBox,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QFrame,
+    QLineEdit,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QDialog,
+    QComboBox,
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QSize
 from PyQt6.QtGui import (
-    QLinearGradient, QColor, QPainter, QBrush,
+    QLinearGradient,
+    QColor,
+    QPainter,
+    QBrush,
 )
 
 from ui.components.session import Session
 from ui.widgets.action_buttons import Btn
 
 
-
 # ─────────────────────────────────────────────────────────────
 #  DESIGN TOKENS
 # ─────────────────────────────────────────────────────────────
 
-_NAVY        = "#1C2C55"
-_NAVY_DARK   = "#141E3C"
-_NAVY_MID    = "#243464"
-_ACCENT      = "#4F7EF7"
-_DANGER      = "#EF4444"
-_TEXT_MUTED  = "#64748B"
-_TEXT_LIGHT  = "#94A3B8"
+_NAVY = "#1C2C55"
+_NAVY_DARK = "#141E3C"
+_NAVY_MID = "#243464"
+_ACCENT = "#4F7EF7"
+_DANGER = "#EF4444"
+_TEXT_MUTED = "#64748B"
+_TEXT_LIGHT = "#94A3B8"
 
 
 # ─────────────────────────────────────────────────────────────
@@ -48,15 +58,40 @@ _TEXT_LIGHT  = "#94A3B8"
 # ─────────────────────────────────────────────────────────────
 
 _STUB_USERS: list[dict] = [
-    {"user_id": 1, "full_name": "Ahmed",  "role": "owner",    "auth_mode": "password", "auth_value": "123"},
-    {"user_id": 2, "full_name": "Sara",   "role": "employee", "auth_mode": "password", "auth_value": "sara123"},
-    {"user_id": 3, "full_name": "Karim",  "role": "employee", "auth_mode": "password", "auth_value": "karim123"},
+    {
+        "user_id": 1,
+        "full_name": "Ahmed",
+        "role": "owner",
+        "auth_mode": "password",
+        "auth_value": "123",
+    },
+    {
+        "user_id": 2,
+        "full_name": "Sara",
+        "role": "employee",
+        "auth_mode": "password",
+        "auth_value": "sara123",
+    },
+    {
+        "user_id": 3,
+        "full_name": "Karim",
+        "role": "employee",
+        "auth_mode": "password",
+        "auth_value": "karim123",
+    },
 ]
 
 
-def get_users()     -> list[dict]: return list(_STUB_USERS)
-def get_owners()    -> list[dict]: return [u for u in _STUB_USERS if u["role"] == "owner"]
-def get_employees() -> list[dict]: return [u for u in _STUB_USERS if u["role"] == "employee"]
+def get_users() -> list[dict]:
+    return list(_STUB_USERS)
+
+
+def get_owners() -> list[dict]:
+    return [u for u in _STUB_USERS if u["role"] == "owner"]
+
+
+def get_employees() -> list[dict]:
+    return [u for u in _STUB_USERS if u["role"] == "employee"]
 
 
 def add_user(data: dict) -> None:
@@ -80,6 +115,7 @@ def _verify(user: dict, entered: str) -> bool:
 # ─────────────────────────────────────────────────────────────
 #  LEFT BRAND PANEL
 # ─────────────────────────────────────────────────────────────
+
 
 class _BrandPanel(QWidget):
     """
@@ -147,10 +183,10 @@ class _BrandPanel(QWidget):
 
         # ── Feature bullets ───────────────────────────────────
         features = [
-            ("fa5s.boxes",         "Smart Inventory Tracking"),
-            ("fa5s.calendar-alt",  "Reservation Management"),
-            ("fa5s.money-bill-wave","Payment Processing"),
-            ("fa5s.chart-line",    "Business Analytics"),
+            ("fa5s.boxes", "Smart Inventory Tracking"),
+            ("fa5s.calendar-alt", "Reservation Management"),
+            ("fa5s.money-bill-wave", "Payment Processing"),
+            ("fa5s.chart-line", "Business Analytics"),
         ]
 
         for icon_name, text in features:
@@ -160,7 +196,9 @@ class _BrandPanel(QWidget):
             rl.setSpacing(12)
 
             ic = QLabel()
-            ic.setPixmap(qta.icon(icon_name, color="rgba(255,255,255,0.7)").pixmap(14, 14))
+            ic.setPixmap(
+                qta.icon(icon_name, color="rgba(255,255,255,0.7)").pixmap(14, 14)
+            )
             ic.setFixedWidth(18)
             rl.addWidget(ic)
 
@@ -184,7 +222,9 @@ class _BrandPanel(QWidget):
         dev_header = QHBoxLayout()
         dev_header.setSpacing(7)
         dev_ic = QLabel()
-        dev_ic.setPixmap(qta.icon("fa5s.laptop-code", color="rgba(255,255,255,0.45)").pixmap(12, 12))
+        dev_ic.setPixmap(
+            qta.icon("fa5s.laptop-code", color="rgba(255,255,255,0.45)").pixmap(12, 12)
+        )
         dev_header_lbl = QLabel("BUILT BY")
         dev_header_lbl.setObjectName("auth_dev_title")
         dev_header.addWidget(dev_ic)
@@ -201,7 +241,7 @@ class _BrandPanel(QWidget):
                 "handle": "trarifouad",
             },
             {
-                "name": "Boutera Yassin",
+                "name": "Boutera Ahmed Yassine",
                 "role": "Backend",
                 "github": "https://github.com/ay-boutera",
                 "handle": "ay-boutera",
@@ -222,7 +262,9 @@ class _BrandPanel(QWidget):
             left.addWidget(role_lbl)
 
             gh_ic = QLabel()
-            gh_ic.setPixmap(qta.icon("fa5b.github", color="rgba(255,255,255,0.40)").pixmap(12, 12))
+            gh_ic.setPixmap(
+                qta.icon("fa5b.github", color="rgba(255,255,255,0.40)").pixmap(12, 12)
+            )
 
             gh_lbl = QLabel(
                 f'<a href="{dev["github"]}" '
@@ -287,6 +329,7 @@ class _BrandPanel(QWidget):
 #  USER CARD  (redesigned)
 # ─────────────────────────────────────────────────────────────
 
+
 class _UserCard(QPushButton):
     """
     Vertical card: circular avatar + name + role pill.
@@ -309,7 +352,8 @@ class _UserCard(QPushButton):
         # Avatar
         avatar_wrap = QWidget()
         avatar_wrap.setObjectName(
-            "auth_avatar_owner" if user["role"] == "owner" else "auth_avatar_emp")
+            "auth_avatar_owner" if user["role"] == "owner" else "auth_avatar_emp"
+        )
         avatar_wrap.setFixedSize(72, 72)
         aw = QVBoxLayout(avatar_wrap)
         aw.setContentsMargins(0, 0, 0, 0)
@@ -332,7 +376,8 @@ class _UserCard(QPushButton):
         role_text = "Owner" if user["role"] == "owner" else "Staff"
         role_pill = QLabel(role_text)
         role_pill.setObjectName(
-            "auth_pill_owner" if user["role"] == "owner" else "auth_pill_emp")
+            "auth_pill_owner" if user["role"] == "owner" else "auth_pill_emp"
+        )
         role_pill.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(role_pill, alignment=Qt.AlignmentFlag.AlignCenter)
 
@@ -344,6 +389,7 @@ class _UserCard(QPushButton):
 # ─────────────────────────────────────────────────────────────
 #  PASSWORD INPUT  (redesigned)
 # ─────────────────────────────────────────────────────────────
+
 
 class _PasswordInput(QWidget):
     submitted = pyqtSignal(str)
@@ -389,7 +435,7 @@ class _PasswordInput(QWidget):
 
         # Wire focus events to toggle #auth_input_frame[focused] property
         # (Qt QSS does not support :focus-within, so we use a dynamic property)
-        self._field.focusInEvent  = self._on_field_focus_in
+        self._field.focusInEvent = self._on_field_focus_in
         self._field.focusOutEvent = self._on_field_focus_out
         self._input_frame = input_frame
 
@@ -437,9 +483,10 @@ class _PasswordInput(QWidget):
 #  SHARED DIALOG HELPERS
 # ─────────────────────────────────────────────────────────────
 
-def _dlg_input(placeholder: str,
-               echo=QLineEdit.EchoMode.Normal,
-               height: int = 44) -> QLineEdit:
+
+def _dlg_input(
+    placeholder: str, echo=QLineEdit.EchoMode.Normal, height: int = 44
+) -> QLineEdit:
     f = QLineEdit()
     f.setObjectName("auth_dlg_input")
     f.setPlaceholderText(placeholder)
@@ -457,6 +504,7 @@ def _dlg_label(text: str) -> QLabel:
 # ─────────────────────────────────────────────────────────────
 #  EMPLOYEE MANAGEMENT DIALOG
 # ─────────────────────────────────────────────────────────────
+
 
 class _EmployeeManagementDialog(QDialog):
     action_completed = pyqtSignal()
@@ -503,7 +551,9 @@ class _EmployeeManagementDialog(QDialog):
         add_btn.clicked.connect(self._add_employee)
         root.addWidget(add_btn)
 
-        remove_btn = Btn("Remove Employee", "fa5s.user-minus", "danger", outline=True, size=46)
+        remove_btn = Btn(
+            "Remove Employee", "fa5s.user-minus", "danger", outline=True, size=46
+        )
         remove_btn.clicked.connect(self._remove_employee)
         root.addWidget(remove_btn)
 
@@ -529,6 +579,7 @@ class _EmployeeManagementDialog(QDialog):
 # ─────────────────────────────────────────────────────────────
 #  SHARED: Owner Verification Step  (used by Add / Remove)
 # ─────────────────────────────────────────────────────────────
+
 
 def _build_owner_verify_step(dialog, description: str) -> QWidget:
     """
@@ -587,7 +638,8 @@ def _build_owner_verify_step(dialog, description: str) -> QWidget:
             lay.addWidget(badge)
 
     dialog._dlg_pwd_field = _dlg_input(
-        "Enter owner password…", echo=QLineEdit.EchoMode.Password)
+        "Enter owner password…", echo=QLineEdit.EchoMode.Password
+    )
     dialog._dlg_pwd_field.returnPressed.connect(dialog._verify_owner)
     lay.addWidget(dialog._dlg_pwd_field)
 
@@ -641,6 +693,7 @@ class _OwnerVerifyMixin:
 #  ADD EMPLOYEE DIALOG
 # ─────────────────────────────────────────────────────────────
 
+
 class _AddEmployeeDialog(_OwnerVerifyMixin, QDialog):
     employee_added = pyqtSignal()
 
@@ -660,7 +713,9 @@ class _AddEmployeeDialog(_OwnerVerifyMixin, QDialog):
 
         # Step 1 — owner auth (shared)
         self._step1 = _build_owner_verify_step(
-            self, "Only owners can add employees.\nPlease verify your identity to continue.")
+            self,
+            "Only owners can add employees.\nPlease verify your identity to continue.",
+        )
         root.addWidget(self._step1)
 
         # Step 2 — employee form
@@ -692,7 +747,8 @@ class _AddEmployeeDialog(_OwnerVerifyMixin, QDialog):
 
         s2.addWidget(_dlg_label("Password"))
         self._value_input = _dlg_input(
-            "Enter password…", echo=QLineEdit.EchoMode.Password)
+            "Enter password…", echo=QLineEdit.EchoMode.Password
+        )
         s2.addWidget(self._value_input)
 
         self._form_error = QLabel("")
@@ -724,12 +780,14 @@ class _AddEmployeeDialog(_OwnerVerifyMixin, QDialog):
             self._form_error.setText("Password is required.")
             self._form_error.setVisible(True)
             return
-        add_user({
-            "full_name": name,
-            "role": "employee",
-            "auth_mode": "password",
-            "auth_value": value,
-        })
+        add_user(
+            {
+                "full_name": name,
+                "role": "employee",
+                "auth_mode": "password",
+                "auth_value": value,
+            }
+        )
         self.employee_added.emit()
         self.accept()
 
@@ -737,6 +795,7 @@ class _AddEmployeeDialog(_OwnerVerifyMixin, QDialog):
 # ─────────────────────────────────────────────────────────────
 #  REMOVE EMPLOYEE DIALOG
 # ─────────────────────────────────────────────────────────────
+
 
 class _RemoveEmployeeDialog(_OwnerVerifyMixin, QDialog):
     employee_removed = pyqtSignal()
@@ -757,7 +816,9 @@ class _RemoveEmployeeDialog(_OwnerVerifyMixin, QDialog):
 
         # Step 1 — owner auth (shared)
         self._step1 = _build_owner_verify_step(
-            self, "Only owners can remove employees.\nPlease verify your identity to continue.")
+            self,
+            "Only owners can remove employees.\nPlease verify your identity to continue.",
+        )
         root.addWidget(self._step1)
 
         # Step 2 — employee selection
@@ -797,7 +858,9 @@ class _RemoveEmployeeDialog(_OwnerVerifyMixin, QDialog):
         wb_lay.setContentsMargins(12, 8, 12, 8)
         wb_lay.setSpacing(8)
         warn_ic = QLabel()
-        warn_ic.setPixmap(qta.icon("fa5s.exclamation-triangle", color="#B45309").pixmap(14, 14))
+        warn_ic.setPixmap(
+            qta.icon("fa5s.exclamation-triangle", color="#B45309").pixmap(14, 14)
+        )
         wb_lay.addWidget(warn_ic)
         self._warn_lbl = QLabel("")
         self._warn_lbl.setObjectName("auth_warn_text")
@@ -849,7 +912,8 @@ class _RemoveEmployeeDialog(_OwnerVerifyMixin, QDialog):
         emp = self._emp_combo.currentData()
         if emp:
             self._warn_lbl.setText(
-                f"This will permanently remove \"{emp['full_name']}\" from the system.")
+                f"This will permanently remove \"{emp['full_name']}\" from the system."
+            )
             self._warn_banner.setVisible(True)
 
     def _do_remove(self):
@@ -867,6 +931,7 @@ class _RemoveEmployeeDialog(_OwnerVerifyMixin, QDialog):
 #  LOGIN SCREEN  (redesigned — split panel)
 # ─────────────────────────────────────────────────────────────
 
+
 class LoginScreen(QWidget):
     """
     Full-screen split-panel login widget.
@@ -879,13 +944,14 @@ class LoginScreen(QWidget):
         reset()
         reload_users()
     """
+
     login_success = pyqtSignal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("auth_screen")
         self._selected_user: dict | None = None
-        self._user_cards:    list[_UserCard] = []
+        self._user_cards: list[_UserCard] = []
         self._add_card: QPushButton | None = None
         self._build_ui()
         self._load_users()
@@ -960,9 +1026,11 @@ class LoginScreen(QWidget):
         self._cards_scroll.setObjectName("auth_cards_scroll")
         self._cards_scroll.setWidgetResizable(True)
         self._cards_scroll.setHorizontalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
         self._cards_scroll.setVerticalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
         self._cards_scroll.setFrameShape(QFrame.Shape.NoFrame)
         self._cards_scroll.setFixedHeight(212)
 

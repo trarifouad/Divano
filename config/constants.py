@@ -1,20 +1,18 @@
-from .enums import NotificationType, NotificationPriority
+from .enums import NotificationType, NotificationCategory
 
 TYPE_PRIORITY = {
-    NotificationType.LATE_RETURN: NotificationPriority.CRITICAL,
-    NotificationType.PAYMENT_OVERDUE: NotificationPriority.CRITICAL,
-    NotificationType.DOUBLE_BOOKING_PREVENTED: NotificationPriority.CRITICAL,
-    NotificationType.PIECE_DAMAGED: NotificationPriority.CRITICAL,
-
-    NotificationType.PICKUPS_TODAY: NotificationPriority.IMPORTANT,
-    NotificationType.RETURNS_DUE_TODAY: NotificationPriority.IMPORTANT,
-    NotificationType.LOW_INVENTORY: NotificationPriority.IMPORTANT,
-
-    NotificationType.CLEANING_COMPLETED: NotificationPriority.INFO,
-    NotificationType.NEW_RESERVATION: NotificationPriority.INFO,
-    NotificationType.PAYMENT_RECEIVED: NotificationPriority.INFO,
-    NotificationType.RESERVATION_CANCELLED: NotificationPriority.INFO,
-    NotificationType.BACKUP_COMPLETED: NotificationPriority.INFO,
+    NotificationType.LATE_RETURN: NotificationCategory.CRITICAL,
+    NotificationType.PAYMENT_OVERDUE: NotificationCategory.CRITICAL,
+    NotificationType.DOUBLE_BOOKING_PREVENTED: NotificationCategory.CRITICAL,
+    NotificationType.PIECE_DAMAGED: NotificationCategory.CRITICAL,
+    NotificationType.PICKUPS_TODAY: NotificationCategory.IMPORTANT,
+    NotificationType.RETURNS_DUE_TODAY: NotificationCategory.IMPORTANT,
+    NotificationType.LOW_INVENTORY: NotificationCategory.IMPORTANT,
+    NotificationType.CLEANING_COMPLETED: NotificationCategory.INFO,
+    NotificationType.NEW_RESERVATION: NotificationCategory.INFO,
+    NotificationType.PAYMENT_RECEIVED: NotificationCategory.INFO,
+    NotificationType.RESERVATION_CANCELLED: NotificationCategory.INFO,
+    NotificationType.BACKUP_COMPLETED: NotificationCategory.INFO,
 }
 
 # ──────────────────────────────────────────────
