@@ -53,63 +53,77 @@ _TEXT_MUTED = "#64748B"
 _TEXT_LIGHT = "#94A3B8"
 
 
-# ─────────────────────────────────────────────────────────────
-#  STUB DATA  (replace with real API calls)
-# ─────────────────────────────────────────────────────────────
+import httpx
+from config.enums import UserRole
 
-_STUB_USERS: list[dict] = [
-    {
-        "user_id": 1,
-        "full_name": "Ahmed",
-        "role": "owner",
-        "auth_mode": "password",
-        "auth_value": "123",
-    },
-    {
-        "user_id": 2,
-        "full_name": "Sara",
-        "role": "employee",
-        "auth_mode": "password",
-        "auth_value": "sara123",
-    },
-    {
-        "user_id": 3,
-        "full_name": "Karim",
-        "role": "employee",
-        "auth_mode": "password",
-        "auth_value": "karim123",
-    },
-]
+# ─────────────────────────────────────────────────────────────
+#  API CLIENT SETTINGS
+# ─────────────────────────────────────────────────────────────
+_API_URL = "http://127.0.0.1:8000/api"
 
 
 def get_users() -> list[dict]:
-    return list(_STUB_USERS)
+    """Fetch all active users from the backend API."""
+    try:
+        with httpx.Client(timeout=5.0) as client:
+            resp = client.get(f"{_API_URL}/users/")
+            if resp.status_code == 200:
+                return resp.json()
+    except Exception as e:
+        print(f"Error fetching users: {e}")
+    return []
 
 
 def get_owners() -> list[dict]:
-    return [u for u in _STUB_USERS if u["role"] == "owner"]
+    return [u for u in get_users() if u["role"] == "owner"]
 
 
 def get_employees() -> list[dict]:
-    return [u for u in _STUB_USERS if u["role"] == "employee"]
+    return [u for u in get_users() if u["role"] == "employee"]
 
 
-def add_user(data: dict) -> None:
-    next_id = max((u["user_id"] for u in _STUB_USERS), default=0) + 1
-    data["user_id"] = next_id
-    _STUB_USERS.append(data)
+def add_user(data: dict) -> bool:
+    """Create a new user via the backend API."""
+    try:
+        # Map fields if necessary
+        payload = {
+            "username": data.get("username")
+            or data.get("full_name").split()[0].lower(),
+            "full_name": data["full_name"],
+            "role": data["role"],
+            "password": data.get("password") or data.get("auth_value"),
+            "is_active": True,
+        }
+        with httpx.Client(timeout=5.0) as client:
+            resp = client.post(f"{_API_URL}/users/", json=payload)
+            return resp.status_code == 200
+    except Exception as e:
+        print(f"Error adding user: {e}")
+        return False
 
 
 def remove_user(uid: int) -> bool:
-    for i, u in enumerate(_STUB_USERS):
-        if u["user_id"] == uid:
-            _STUB_USERS.pop(i)
-            return True
-    return False
+    """Deactivate a user via the backend API."""
+    try:
+        with httpx.Client(timeout=5.0) as client:
+            resp = client.delete(f"{_API_URL}/users/{uid}")
+            return resp.status_code == 200
+    except Exception as e:
+        print(f"Error removing user: {e}")
+        return False
 
 
-def _verify(user: dict, entered: str) -> bool:
-    return user["auth_value"] == entered
+def _verify_login(username: str, password: str) -> dict | None:
+    """Verify credentials via the backend API."""
+    try:
+        payload = {"username": username, "password": password}
+        with httpx.Client(timeout=5.0) as client:
+            resp = client.post(f"{_API_URL}/users/login", json=payload)
+            if resp.status_code == 200:
+                return resp.json()
+    except Exception as e:
+        print(f"Error during login: {e}")
+    return None
 
 
 # ─────────────────────────────────────────────────────────────
@@ -675,7 +689,12 @@ class _OwnerVerifyMixin:
             self._dlg_auth_error.setText("Please enter your password.")
             self._dlg_auth_error.setVisible(True)
             return
-        if _verify(owner, entered):
+
+        # Verify via API
+        username = owner.get("username") or owner.get("full_name").split()[0].lower()
+        verified_user = _verify_login(username, entered)
+
+        if verified_user:
             self._step1.setVisible(False)
             self._step2.setVisible(True)
             self._on_owner_verified()
@@ -1179,9 +1198,18 @@ class LoginScreen(QWidget):
     def _try_login(self, value: str):
         if self._selected_user is None:
             return
-        if _verify(self._selected_user, value):
-            Session.login(self._selected_user)
-            self.login_success.emit(self._selected_user)
+
+        username = (
+            self._selected_user.get("username")
+            or self._selected_user.get("full_name").split()[0].lower()
+        )
+        verified_user = _verify_login(username, value)
+
+        if verified_user:
+            # Map API 'id' to 'user_id' for Session compatibility
+            verified_user["user_id"] = verified_user["id"]
+            Session.login(verified_user)
+            self.login_success.emit(verified_user)
         else:
             self._pwd_input.clear()
             self._error_lbl.setText("Incorrect password. Please try again.")

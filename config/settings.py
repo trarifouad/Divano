@@ -14,6 +14,7 @@ class Settings:
 
     # Database
     DATABASE_PATH = os.getenv("DATABASE_PATH", "data/database/costume_rental.db")
+    DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATABASE_PATH}")
 
     # Application
     APP_NAME = os.getenv("APP_NAME", "Costume Rental System")

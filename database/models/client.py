@@ -42,8 +42,7 @@ class Client(Base):
     # ── Contraintes ──
     __table_args__ = (
         CheckConstraint(
-            "phone GLOB '+213[567][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'",
-            name="ck_client_phone_format",
+            "phone ~ '^\\+213[567][0-9]{8}$'", name="ck_client_phone_format"
         ),
     )
 

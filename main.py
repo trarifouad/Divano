@@ -1,6 +1,7 @@
 """
 Main Entry Point
 """
+
 import sys
 import os
 import glob
@@ -17,15 +18,25 @@ from ui.components.session import Session
 from utils.logger import setup_logger
 
 
+import multiprocessing
+from server.launcher import ServerLauncher
+
 
 def main():
     """Application entry point"""
+    # Required for PyInstaller + multiprocessing
+    multiprocessing.freeze_support()
+
     load_dotenv()
 
     logger = setup_logger()
     logger.info("=" * 60)
     logger.info("Starting Costume Rental System")
     logger.info("=" * 60)
+
+    # ── Backend Server ──────────────────────────────────────────
+    server = ServerLauncher()
+    server.start()
 
     # ── Database ───────────────────────────────────────────────
     try:
@@ -48,25 +59,27 @@ def main():
             font_id = QFontDatabase.addApplicationFont(font_file)
             if font_id >= 0:
                 families = QFontDatabase.applicationFontFamilies(font_id)
-                logger.info(f"✅ Loaded font: {os.path.basename(font_file)} -> {families}")
+                logger.info(
+                    f"✅ Loaded font: {os.path.basename(font_file)} -> {families}"
+                )
             else:
                 logger.warning(f"⚠️ Failed to load font: {font_file}")
 
     # ── Force light mode ───────────────────────────────────────
     app.setStyle("Fusion")
     palette = QPalette()
-    palette.setColor(QPalette.ColorRole.Window,          QColor(255, 255, 255))
-    palette.setColor(QPalette.ColorRole.WindowText,      QColor(0,   0,   0  ))
-    palette.setColor(QPalette.ColorRole.Base,            QColor(255, 255, 255))
-    palette.setColor(QPalette.ColorRole.AlternateBase,   QColor(245, 245, 245))
-    palette.setColor(QPalette.ColorRole.ToolTipBase,     QColor(255, 255, 255))
-    palette.setColor(QPalette.ColorRole.ToolTipText,     QColor(0,   0,   0  ))
-    palette.setColor(QPalette.ColorRole.Text,            QColor(0,   0,   0  ))
-    palette.setColor(QPalette.ColorRole.Button,          QColor(240, 240, 240))
-    palette.setColor(QPalette.ColorRole.ButtonText,      QColor(0,   0,   0  ))
-    palette.setColor(QPalette.ColorRole.BrightText,      QColor(255, 0,   0  ))
-    palette.setColor(QPalette.ColorRole.Link,            QColor(42,  130, 218))
-    palette.setColor(QPalette.ColorRole.Highlight,       QColor(42,  130, 218))
+    palette.setColor(QPalette.ColorRole.Window, QColor(255, 255, 255))
+    palette.setColor(QPalette.ColorRole.WindowText, QColor(0, 0, 0))
+    palette.setColor(QPalette.ColorRole.Base, QColor(255, 255, 255))
+    palette.setColor(QPalette.ColorRole.AlternateBase, QColor(245, 245, 245))
+    palette.setColor(QPalette.ColorRole.ToolTipBase, QColor(255, 255, 255))
+    palette.setColor(QPalette.ColorRole.ToolTipText, QColor(0, 0, 0))
+    palette.setColor(QPalette.ColorRole.Text, QColor(0, 0, 0))
+    palette.setColor(QPalette.ColorRole.Button, QColor(240, 240, 240))
+    palette.setColor(QPalette.ColorRole.ButtonText, QColor(0, 0, 0))
+    palette.setColor(QPalette.ColorRole.BrightText, QColor(255, 0, 0))
+    palette.setColor(QPalette.ColorRole.Link, QColor(42, 130, 218))
+    palette.setColor(QPalette.ColorRole.Highlight, QColor(42, 130, 218))
     palette.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
     app.setPalette(palette)
 
@@ -83,13 +96,19 @@ def main():
     # ── Step 1: First-run check ────────────────────────────────
     def _create_owner(owner_data: dict):
         """Handle owner account creation from first-run wizard"""
-        add_user({
-            "full_name": owner_data['full_name'],
-            "role": "owner",
-            "auth_mode": owner_data.get('auth_mode', 'pin'),
-            "auth_value": owner_data.get('password', owner_data.get('pin', '1234')),
-        })
-        logger.info(f"Owner account created: {owner_data['full_name']}")
+        # The first-run wizard sends full_name, role, auth_mode, auth_value
+        success = add_user(
+            {
+                "full_name": owner_data["full_name"],
+                "role": "owner",
+                "username": owner_data["full_name"].split()[0].lower(),
+                "password": owner_data.get("auth_value", "admin123"),
+            }
+        )
+        if success:
+            logger.info(f"Owner account created: {owner_data['full_name']}")
+        else:
+            logger.error(f"Failed to create owner account: {owner_data['full_name']}")
 
     users = get_users()
     if not users:

@@ -15,10 +15,16 @@ class DatabaseManager:
 
     def __init__(self):
         Settings.ensure_directories()
+        db_url = Settings.DATABASE_URL
+
+        connect_args = {}
+        if db_url.startswith("sqlite"):
+            connect_args["check_same_thread"] = False
+
         self.engine = create_engine(
-            f"sqlite:///{Settings.DATABASE_PATH}",
+            db_url,
             echo=False,
-            connect_args={"check_same_thread": False},
+            connect_args=connect_args,
         )
         self.session_factory = sessionmaker(bind=self.engine)
         self.Session = scoped_session(self.session_factory)
