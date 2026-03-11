@@ -22,32 +22,42 @@ class BackupStatus(Enum):
     FAILED = "failed"
 
 
-class PieceType(Enum):
-    """Type de pièce de costume"""
+class SeriesCategory(Enum):
+    COSTUME = "COSTUME"
+    CHEMISE = "CHEMISE"
+    SHOES = "SHOES"
+    ACCESSOIRE = "ACCESSOIRE"
 
-    GILET = "g"  # Gilet
-    PANTALON = "p"  # Pantalon
-    VESTE = "v"  # Veste
+
+class PieceType(Enum):
+    VEST = "v"
+    PANTS = "p"
+    JACKET = "j"
 
 
 class Condition(Enum):
-    """État physique d'une pièce
-
-    Note: LOST n'est plus ici — on utilise le champ `is_lost` sur Piece.
-    LOST est un état (où est la pièce?) pas une condition (quel état physique?).
-    """
-
-    NEW = "new"
-    GOOD = "good"
-    FAIR = "fair"
-    DAMAGED = "damaged"
+    NEW = "NEW"
+    GOOD = "GOOD"
+    FAIR = "FAIR"
+    DAMAGED = "DAMAGED"
+    LOST = "LOST"
 
 
 class CostumeType(Enum):
-    """Type de costume (nombre de pièces)"""
+    TWO_PIECE = "2-piece"
+    THREE_PIECE = "3-piece"
 
-    TWO_PIECE = "2p"  # Veste + Pantalon
-    THREE_PIECE = "3p"  # Gilet + Pantalon + Veste
+
+class ClothingSize(Enum):
+    S = "S"
+    M = "M"
+    L = "L"
+    XL = "XL"
+    XXL = "2XL"
+    XXXL = "3XL"
+    XXXXL = "4XL"
+    XXXXXL = "5XL"
+    XXXXXXL = "6XL"
 
 
 # ──────────────────────────────────────────────
