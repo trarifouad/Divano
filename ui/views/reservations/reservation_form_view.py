@@ -1190,7 +1190,7 @@ class _PieceSelectorTable(QWidget):
         lay.addWidget(_hc("Series / Name", fixed=_W_SERIES, l_pad=10))
         lay.addWidget(_vsep_header())
         lay.addWidget(_hc("Price",     fixed=_W_PRICE + _W_CLEAR,
-                          align=Qt.AlignmentFlag.AlignRight, r_pad=12))
+                        align=Qt.AlignmentFlag.AlignRight, r_pad=12))
         return hdr
 
     # ── Public API ─────────────────────────────────────────────────────────
