@@ -11,7 +11,7 @@ sys.path.append(
 
 from server.schemas.user import UserResponse, UserCreate, UserUpdate, UserLogin
 from database.models.user import User
-from server.main import get_db
+from server.helpers import get_db
 
 router = APIRouter(prefix="/users", tags=["users"])
 

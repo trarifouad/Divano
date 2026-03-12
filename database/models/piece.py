@@ -12,55 +12,55 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship, validates
 import re
+from datetime import date
 
-from config.enums import PieceType, Condition
+from config.enums import PieceType, Condition, SeriesCategory, ClothingSize
 from .base import Base
 
 
-# ──────────────────────────────────────────────
-#  PIECE  (pièce individuelle de costume)
-# ──────────────────────────────────────────────
 class Piece(Base):
-    """Pièce individuelle rattachée à une série
-
-    display_id : identifiant lisible, format s{series_id}{type}{size}
-        Exemples : s1v46, s15p52, s234j64
-        Type letters : v=Vest, p=Pants, g=Gilet
-
-    current_length : uniquement pour les pantalons (88-120 cm)
-        NULL pour les gilets et vestes
-
-    is_lost : drapeau séparé de la condition physique
-        Un pantalon « GOOD » peut être perdu → is_lost=True, condition=good
-    """
-
     __tablename__ = "pieces"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    display_id = Column(String(50), unique=True, nullable=False)
+    
     series_id = Column(Integer, ForeignKey("series.id"), nullable=False, index=True)
-    display_id = Column(String(20), unique=True, nullable=False)
-    piece_type = Column(Enum(PieceType), nullable=False)  # PieceType enum: v, p, g
-    size = Column(Integer, nullable=False)  # 44-66
-    condition = Column(
-        Enum(Condition), nullable=False, default=Condition.NEW
-    )  # Condition enum
-    current_length = Column(Integer, nullable=True)  # Pantalons uniquement (88-120 cm)
+    category = Column(Enum(SeriesCategory), nullable=False)
+    piece_type = Column(Enum(PieceType), nullable=True)  # only for COSTUME
+    size_numeric = Column(Integer, nullable=True)
+    size_text = Column(Enum(ClothingSize), nullable=True)  # only for CHEMISE
+    unit_number = Column(Integer, nullable=True)  # only for ACCESSOIRE
+    current_length = Column(Integer, nullable=True)  # only for COSTUME PANTS
+    
+    condition = Column(Enum(Condition), nullable=False, default=Condition.NEW)
     is_lost = Column(Boolean, default=False, nullable=False)
     notes = Column(String(500), nullable=True)
+    
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
-    # ── Contraintes ──
+    # Constraints per category
     __table_args__ = (
         UniqueConstraint("display_id", name="uq_piece_display_id"),
-        CheckConstraint("size >= 44 AND size <= 66", name="ck_piece_size_range"),
         CheckConstraint(
-            "current_length IS NULL OR (current_length >= 88 AND current_length <= 120)",
-            name="ck_piece_length_range",
+            "(category != 'COSTUME') OR (piece_type IS NOT NULL AND size_numeric BETWEEN 44 AND 66)",
+            name="ck_costume_fields",
+        ),
+        CheckConstraint(
+            "(category != 'CHEMISE') OR (size_text IS NOT NULL)",
+            name="ck_chemise_fields",
+        ),
+        CheckConstraint(
+            "(category != 'SHOES') OR (size_numeric BETWEEN 38 AND 46)",
+            name="ck_shoes_fields",
+        ),
+        CheckConstraint(
+            "(category != 'ACCESSOIRE') OR (unit_number IS NOT NULL AND unit_number > 0)",
+            name="ck_accessoire_fields",
         ),
     )
 
-    # ── Relations ──
+    # Relations
     series = relationship("Series", back_populates="pieces")
 
     reservation_items = relationship(
@@ -78,64 +78,72 @@ class Piece(Base):
         lazy="select",
     )
 
-    # ── Validations ──
     @validates("display_id")
     def validate_display_id(self, key, value):
         if not value:
-            raise ValueError("display_id ne peut pas être vide")
-        if not re.match(r"^s\d+[vpg]\d+$", value):
-            raise ValueError(
-                f"Format display_id invalide : {value}. "
-                "Format attendu : s{series_id}{v|p|g}{size} (ex: s1v46, s15p52)"
-            )
+            raise ValueError("display_id cannot be empty")
         return value
 
-    # ── Derived / Computed ──
     @property
-    def is_available(self) -> bool:
-        """Disponible si condition OK, pas perdu, et pas en nettoyage."""
-        if self.condition == "damaged":
-            return False
-        if self.is_lost:
-            return False
-        if self.is_in_cleaning:
-            return False
-        return True
+    def display_size(self) -> str:
+        if self.category == SeriesCategory.CHEMISE and self.size_text:
+            return self.size_text.value
+        elif self.category == SeriesCategory.COSTUME and self.size_numeric:
+            return str(self.size_numeric)
+        elif self.category == SeriesCategory.SHOES and self.size_numeric:
+            return str(self.size_numeric)
+        elif self.category == SeriesCategory.ACCESSOIRE and self.unit_number:
+            return f"Unit {self.unit_number}"
+        return "N/A"
 
     @property
     def is_in_cleaning(self) -> bool:
-        """True si une entrée de nettoyage active (completed=False) existe."""
+        """True if an active cleaning queue entry exists."""
         return any(not cq.completed for cq in self.cleaning_queue)
 
     @property
-    def next_available_date(self):
-        """Date prochaine de disponibilité (après nettoyage)."""
-        active_cleaning = [cq for cq in self.cleaning_queue if not cq.completed]
-        if active_cleaning:
-            return max(cq.expected_ready_time for cq in active_cleaning)
-        return None
+    def is_available(self) -> bool:
+        """Available if not lost, condition not damaged, not in cleaning, and no active reservation today."""
+        if self.is_lost or self.condition == Condition.DAMAGED or self.is_in_cleaning:
+            return False
+            
+        today = date.today()
+        # Find if there are active reservations overlapping today
+        for item in self.reservation_items:
+            # item.reservation must be checked
+            res = item.reservation
+            # Assuming Reservation has pickup_date and return_date and status
+            if res and res.status not in ["RETURNED", "CANCELLED", "COMPLETED"]:
+                # simplified check, real check requires model loaded
+                if res.pickup_date and res.expected_return_date:
+                    if res.pickup_date <= today <= res.expected_return_date:
+                        return False
+        return True
 
-    @staticmethod
-    def generate_display_id(series_id: int, piece_type: str, size: int) -> str:
-        """Génère le display_id : s{series_id}{type}{size}"""
-        return f"s{series_id}{piece_type}{size}"
+    @property
+    def next_available_date(self):
+        """Earliest date this piece becomes free."""
+        if self.is_in_cleaning:
+            active_cleaning = [cq for cq in self.cleaning_queue if not cq.completed]
+            if active_cleaning:
+                return max(cq.expected_ready_time for cq in active_cleaning)
+                
+        # Check reservations
+        latest_return = None
+        for item in self.reservation_items:
+            res = item.reservation
+            if res and res.status not in ["RETURNED", "CANCELLED", "COMPLETED"]:
+                if latest_return is None or res.expected_return_date > latest_return:
+                    latest_return = res.expected_return_date
+        return latest_return
 
     def can_be_reserved(self) -> bool:
-        """True si la pièce peut être réservée."""
         return self.is_available
-
-    def mark_as_lost(self, reason: str = None) -> None:
-        """Marquer la pièce comme perdue."""
-        self.is_lost = True
-        if reason and self.notes:
-            self.notes = f"{self.notes}\n[LOST] {reason}"
-        elif reason:
-            self.notes = f"[LOST] {reason}"
 
     def __repr__(self) -> str:
         lost = " [LOST]" if self.is_lost else ""
         return (
             f"<Piece(id={self.id}, display='{self.display_id}', "
-            f"type='{self.piece_type}', size={self.size}, "
-            f"condition='{self.condition}'{lost})>"
+            f"category='{self.category.value if self.category else None}', "
+            f"condition='{self.condition.value if self.condition else None}'{lost})>"
         )

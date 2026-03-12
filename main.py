@@ -1,6 +1,4 @@
-"""
-Main Entry Point
-"""
+""" Main Entry Point """
 
 import sys
 import os
