@@ -2269,3 +2269,74 @@ QPushButton#date_apply_btn:disabled {
     background-color: #DEE2E6;
     color: #6C757D;
 }
+
+/* ============================================
+   FIRST RUN SINGLE FORM THEME
+   ============================================ */
+
+/* Dialog background */
+#first_run_dialog {
+    background-color: #F5F7FA;
+}
+
+/* Content area */
+#first_run_content {
+    background: transparent;
+}
+
+/* Form card inside dialog */
+#first_run_dialog #form_card {
+    background-color: #ffffff;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+}
+
+/* Header gradient like date picker and table headers */
+#first_run_dialog #form_header {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1C2C55, stop:1 #243350);
+}
+
+/* Header title */
+#first_run_dialog #form_header_title {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    background: transparent;
+}
+
+/* Override wizard inputs in this context to match form inputs */
+#first_run_dialog QLineEdit#auth_wizard_input {
+    background-color: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #1E293B;
+    min-height: 24px;
+    margin-bottom:8px;
+}
+
+#first_run_dialog QLineEdit#auth_wizard_input:focus {
+    border: 1.5px solid #1C2C55;
+    background: white;
+}
+
+#first_run_dialog QLineEdit#auth_wizard_input:hover {
+    border-color: #94A3B8;
+    background: #F1F5F9;
+}
+
+/* Form labels */
+#first_run_dialog #form_label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 500;
+    padding-bottom: 6px;
+    background: transparent;
+}
+
+/* Error hint */
+#first_run_dialog #form_hint_error {
+    color: #DC3545;
+    font-size: 13px;
+}

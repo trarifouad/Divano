@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from database.db_manager import DatabaseManager
 from ui.main_window import MainWindow
 from ui.dialogs.login_screen import LoginScreen, get_users, add_user
-from ui.dialogs.first_time_setup import FirstRunWizard
+from ui.dialogs.first_time_single_form import FirstRunSingleForm
 from ui.components.session import Session
 from utils.logger import setup_logger
 
@@ -113,7 +113,7 @@ def main():
     users = get_users()
     if not users:
         logger.info("No users found — launching first-run wizard")
-        wizard = FirstRunWizard()
+        wizard = FirstRunSingleForm()
         wizard.finished_setup.connect(_create_owner)
         result = wizard.exec()
         if result == 0:

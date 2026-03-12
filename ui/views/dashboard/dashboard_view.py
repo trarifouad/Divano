@@ -121,7 +121,9 @@ class DashboardView(QWidget):
         self._timer.start(60_000)
     def _on_add_client(self):
         from ui.views.clients.client_form_dialog import ClientFormDialog
-        dlg = ClientFormDialog(parent=self)
+        def refresher():
+            self.refresh()
+        dlg = ClientFormDialog(parent=self, refresher=refresher)
         dlg.exec()
 
     def _on_new_reservation(self):

@@ -25,6 +25,7 @@ from PyQt6.QtGui import QFont
 from ui.views.inventory.inventory_forms import (
     _BaseFormDialog, _label, _section_title, _divider,
 )
+from ui.views.api_client import ApiClient
 
 
 # ── Phone regex ─────────────────────────────────────────────────────────────
@@ -41,8 +42,10 @@ class ClientFormDialog(_BaseFormDialog):
         id, full_name, phone, notes
     """
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, refresher=None):
         self._edit_id: int | None = None
+        self._refresher = refresher
+        self._api = ApiClient(parent)
         super().__init__(
             title="New Client",
             subtitle="Add a new client to the system",
@@ -167,14 +170,37 @@ class ClientFormDialog(_BaseFormDialog):
             return
 
         data = {
-            "id": self._edit_id,
             "full_name": self._name.text().strip(),
             "phone": self._normalize_phone(),
             "notes": self._notes.toPlainText().strip(),
         }
 
-        self.saved.emit(data)
+        if self._edit_id:
+            self._api.put(
+                f"/clients/{self._edit_id}", data,
+                self._on_client_updated, self._on_api_error
+            )
+        else:
+            self._api.post(
+                "/clients/", data,
+                self._on_client_created, self._on_api_error
+            )
+
+    def _on_client_created(self, response):
+        self.saved.emit(response)
+        if self._refresher:
+            self._refresher()
         self.accept()
+
+    def _on_client_updated(self, response):
+        self.saved.emit(response)
+        if self._refresher:
+            self._refresher()
+        self.accept()
+
+    def _on_api_error(self, error_msg):
+        print(f"[ClientFormDialog] API Error: {error_msg}")
+        # Optionally show error dialog here
 
     # ────────────────────────────────────────────────────────────
     #  EDIT MODE
