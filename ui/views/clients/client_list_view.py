@@ -19,8 +19,13 @@ Note: Search is handled externally by the TopBar widget.
 from __future__ import annotations
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QButtonGroup, QPushButton, QStackedWidget,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QButtonGroup,
+    QPushButton,
+    QStackedWidget,
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QCursor
@@ -106,6 +111,7 @@ def _format_phone(raw: str) -> str:
 
 # ── Main View ──────────────────────────────────────────────────────────────
 
+
 class ClientListView(QWidget):
     """Client section: internal stack with list page and detail page.
 
@@ -153,15 +159,17 @@ class ClientListView(QWidget):
         list_layout.addSpacing(20)
 
         self._table = DataTable()
-        self._table.set_header([
-            ("ID", 1),
-            ("Full Name", 3),
-            ("Phone", 2),
-            ("Reservations", 2),
-            ("Last Rental", 2),
-            ("Status", 2),
-            ("Actions", 3),
-        ])
+        self._table.set_header(
+            [
+                ("ID", 1),
+                ("Full Name", 3),
+                ("Phone", 2),
+                ("Reservations", 2),
+                ("Last Rental", 2),
+                ("Status", 2),
+                ("Actions", 3),
+            ]
+        )
         list_layout.addWidget(self._table, 1)
         self._stack.addWidget(list_page)
 
@@ -188,8 +196,8 @@ class ClientListView(QWidget):
 
     def _build_stats_bar(self) -> QWidget:
         self._stats = StatsBar()
-        self._stats.add_stat("total",    "#1C2C55", "Total Clients")
-        self._stats.add_stat("active",   "#28A745", "Active")
+        self._stats.add_stat("total", "#1C2C55", "Total Clients")
+        self._stats.add_stat("active", "#28A745", "Active")
         self._stats.add_stat("inactive", "#6C757D", "Inactive")
         return self._stats
 
@@ -205,7 +213,11 @@ class ClientListView(QWidget):
         self._tab_group.setExclusive(True)
         self._tabs: dict[str, QPushButton] = {}
 
-        for key, label in [("all", "All"), ("active", "Active"), ("inactive", "Inactive")]:
+        for key, label in [
+            ("all", "All"),
+            ("active", "Active"),
+            ("inactive", "Inactive"),
+        ]:
             btn = QPushButton(f"  {label}  ")
             btn.setCheckable(True)
             btn.setObjectName("res_filter_tab")
@@ -229,13 +241,14 @@ class ClientListView(QWidget):
 
     def _on_add_client(self):
         from ui.views.clients.client_form_dialog import ClientFormDialog
+
         dlg = ClientFormDialog(parent=self)
         dlg.saved.connect(self._on_client_saved)
         dlg.exec()
 
     def _on_client_saved(self, data: dict):
         """Handle a newly saved (or edited) client."""
-        # TODO: wire to API — POST /api/clients or PUT /api/clients/{id}
+        # TODO: wire to API — POST /api/v1/clients or PUT /api/v1/clients/{id}
         if "id" in data and data["id"]:
             # Edit — update in-place
             for i, c in enumerate(self._clients):
@@ -268,6 +281,7 @@ class ClientListView(QWidget):
         if not client:
             return
         from ui.views.clients.client_form_dialog import ClientFormDialog
+
         dlg = ClientFormDialog(parent=self)
         dlg.set_data(client)
         dlg.saved.connect(self._on_client_saved)
@@ -288,7 +302,7 @@ class ClientListView(QWidget):
         if not confirm_delete(client["full_name"], detail, parent=self):
             return
 
-        # TODO: wire to API — DELETE /api/clients/{id}
+        # TODO: wire to API — DELETE /api/v1/clients/{id}
         if has_reservations:
             # Soft delete — mark inactive
             client["is_active"] = False
@@ -314,17 +328,18 @@ class ClientListView(QWidget):
         query = self._search_text.lower()
         if query:
             filtered = [
-                c for c in filtered
+                c
+                for c in filtered
                 if query in c["full_name"].lower()
                 or query in c.get("phone", "").replace(" ", "")
             ]
 
         # Update stats
-        total    = len(self._clients)
-        active   = sum(1 for c in self._clients if c.get("is_active", True))
+        total = len(self._clients)
+        active = sum(1 for c in self._clients if c.get("is_active", True))
         inactive = total - active
-        self._stats.set_value("total",    total)
-        self._stats.set_value("active",   active)
+        self._stats.set_value("total", total)
+        self._stats.set_value("active", active)
         self._stats.set_value("inactive", inactive)
 
         # Rebuild table
@@ -344,6 +359,7 @@ class ClientListView(QWidget):
     def _connect_empty_action(self):
         """Wire the EmptyState 'Add Client' button to the add-client handler."""
         from ui.widgets.empty_state import EmptyState
+
         for i in range(self._table._rows_layout.count()):
             item = self._table._rows_layout.itemAt(i)
             widget = item.widget() if item else None
@@ -365,15 +381,17 @@ class ClientListView(QWidget):
         actions.edit.connect(lambda _cid=cid: self._on_edit_client(_cid))
         actions.delete.connect(lambda _cid=cid: self._on_delete_client(_cid))
 
-        self._table.add_row([
-            (str(cid), 1),
-            (client["full_name"], 3),
-            (_format_phone(client.get("phone", "")), 2),
-            (str(client.get("total_reservations", 0)), 2),
-            (client.get("last_rental", "—"), 2),
-            (badge, 2),
-            (actions, 3),
-        ])
+        self._table.add_row(
+            [
+                (str(cid), 1),
+                (client["full_name"], 3),
+                (_format_phone(client.get("phone", "")), 2),
+                (str(client.get("total_reservations", 0)), 2),
+                (client.get("last_rental", "—"), 2),
+                (badge, 2),
+                (actions, 3),
+            ]
+        )
 
     # ────────────────────────────────────────────────────────────
     #  PUBLIC API (called by TopBar search via MainWindow)

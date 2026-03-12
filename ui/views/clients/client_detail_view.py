@@ -8,7 +8,11 @@ reservation history and payment history tables on the right.
 from __future__ import annotations
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QFrame,
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont
@@ -21,26 +25,63 @@ from ui.widgets.data_table import DataTable
 from ui.widgets.status_badge import StatusBadge
 
 
-# ── Sample data (TODO: wire to API — GET /api/clients/{id}) ───────────────
+# ── Sample data (TODO: wire to API — GET /api/v1/clients/{id}) ───────────────
 SAMPLE_RESERVATIONS = [
-    {"id": 101, "pickup": "2026-02-10", "return_date": "2026-02-13", "status": "returned",     "pieces": "Costume ×2", "total": 5000, "paid": 5000},
-    {"id": 112, "pickup": "2026-02-18", "return_date": "2026-02-20", "status": "returned",     "pieces": "Costume ×1", "total": 4000, "paid": 4000},
-    {"id": 127, "pickup": "2026-02-25", "return_date": "2026-03-01", "status": "picked_up",   "pieces": "Costume ×3", "total": 6000, "paid": 3000},
-    {"id": 134, "pickup": "2026-03-05", "return_date": "2026-03-07", "status": "confirmed",   "pieces": "Costume ×2", "total": 5500, "paid": 0},
+    {
+        "id": 101,
+        "pickup": "2026-02-10",
+        "return_date": "2026-02-13",
+        "status": "returned",
+        "pieces": "Costume ×2",
+        "total": 5000,
+        "paid": 5000,
+    },
+    {
+        "id": 112,
+        "pickup": "2026-02-18",
+        "return_date": "2026-02-20",
+        "status": "returned",
+        "pieces": "Costume ×1",
+        "total": 4000,
+        "paid": 4000,
+    },
+    {
+        "id": 127,
+        "pickup": "2026-02-25",
+        "return_date": "2026-03-01",
+        "status": "picked_up",
+        "pieces": "Costume ×3",
+        "total": 6000,
+        "paid": 3000,
+    },
+    {
+        "id": 134,
+        "pickup": "2026-03-05",
+        "return_date": "2026-03-07",
+        "status": "confirmed",
+        "pieces": "Costume ×2",
+        "total": 5500,
+        "paid": 0,
+    },
 ]
 
 SAMPLE_PAYMENTS = [
-    {"date": "2026-02-10", "amount": 5000, "method": "Cash",            "type": "Full"},
-    {"date": "2026-02-18", "amount": 4000, "method": "Cash",            "type": "Full"},
-    {"date": "2026-02-25", "amount": 3000, "method": "Mobile Transfer", "type": "Advance"},
+    {"date": "2026-02-10", "amount": 5000, "method": "Cash", "type": "Full"},
+    {"date": "2026-02-18", "amount": 4000, "method": "Cash", "type": "Full"},
+    {
+        "date": "2026-02-25",
+        "amount": 3000,
+        "method": "Mobile Transfer",
+        "type": "Advance",
+    },
 ]
 
 _STATUS_MAP = {
     "unconfirmed": "Unconfirmed",
-    "confirmed":   "Confirmed",
-    "pickedup":    "Picked Up",
-    "returned":    "Completed",
-    "cancelled":   "Cancelled",
+    "confirmed": "Confirmed",
+    "pickedup": "Picked Up",
+    "returned": "Completed",
+    "cancelled": "Cancelled",
 }
 
 
@@ -58,9 +99,9 @@ def _fmt_money(amount: float) -> str:
 class ClientDetailView(QWidget):
     """Full-page client profile view."""
 
-    go_back              = pyqtSignal()
-    open_reservation     = pyqtSignal(int)   # reservation id
-    open_new_reservation = pyqtSignal(int)   # client id
+    go_back = pyqtSignal()
+    open_reservation = pyqtSignal(int)  # reservation id
+    open_new_reservation = pyqtSignal(int)  # client id
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -90,10 +131,16 @@ class ClientDetailView(QWidget):
 
         right = QVBoxLayout()
         right.setSpacing(20)
-        right.addWidget(self._build_table_section(
-            "fa5s.calendar-alt", "Reservation History", self._build_res_table()))
-        right.addWidget(self._build_table_section(
-            "fa5s.money-bill-wave", "Payment History", self._build_pay_table()))
+        right.addWidget(
+            self._build_table_section(
+                "fa5s.calendar-alt", "Reservation History", self._build_res_table()
+            )
+        )
+        right.addWidget(
+            self._build_table_section(
+                "fa5s.money-bill-wave", "Payment History", self._build_pay_table()
+            )
+        )
         body_lay.addLayout(right, stretch=2)
 
         root.addWidget(body, 1)
@@ -181,9 +228,9 @@ class ClientDetailView(QWidget):
         # Stat boxes
         stats = QHBoxLayout()
         stats.setSpacing(12)
-        self._box_rentals     = self._stat_box("Total Rentals",  "0",    "#1C2C55")
-        self._box_spent       = self._stat_box("Total Spent",    "0 DA", "#28A745")
-        self._box_outstanding = self._stat_box("Outstanding",    "0 DA", "#DC3545")
+        self._box_rentals = self._stat_box("Total Rentals", "0", "#1C2C55")
+        self._box_spent = self._stat_box("Total Spent", "0 DA", "#28A745")
+        self._box_outstanding = self._stat_box("Outstanding", "0 DA", "#DC3545")
         stats.addWidget(self._box_rentals)
         stats.addWidget(self._box_spent)
         stats.addWidget(self._box_outstanding)
@@ -223,7 +270,9 @@ class ClientDetailView(QWidget):
         box = QFrame()
         box.setObjectName("detail_stat_chip")
         # Only override the top border color; everything else from QSS
-        box.setStyleSheet(f"QFrame#detail_stat_chip {{ border-top: 3px solid {accent}; }}")
+        box.setStyleSheet(
+            f"QFrame#detail_stat_chip {{ border-top: 3px solid {accent}; }}"
+        )
 
         inner = QVBoxLayout(box)
         inner.setContentsMargins(10, 10, 10, 10)
@@ -278,17 +327,29 @@ class ClientDetailView(QWidget):
 
     def _build_res_table(self) -> DataTable:
         self._res_table = DataTable()
-        self._res_table.set_header([
-            ("ID", 1), ("Pieces", 2), ("Start", 2), ("End", 2),
-            ("Status", 2), ("Payment", 2), ("Actions", 2),
-        ])
+        self._res_table.set_header(
+            [
+                ("ID", 1),
+                ("Pieces", 2),
+                ("Start", 2),
+                ("End", 2),
+                ("Status", 2),
+                ("Payment", 2),
+                ("Actions", 2),
+            ]
+        )
         return self._res_table
 
     def _build_pay_table(self) -> DataTable:
         self._pay_table = DataTable()
-        self._pay_table.set_header([
-            ("Date", 2), ("Amount", 2), ("Method", 2), ("Type", 2),
-        ])
+        self._pay_table.set_header(
+            [
+                ("Date", 2),
+                ("Amount", 2),
+                ("Method", 2),
+                ("Type", 2),
+            ]
+        )
         return self._pay_table
 
     # ────────────────────────────────────────────────────────────
@@ -301,7 +362,7 @@ class ClientDetailView(QWidget):
 
         Expected keys: id, full_name, phone, notes, is_active,
                        total_reservations, outstanding, created_at
-        TODO: wire to API — GET /api/clients/{id}
+        TODO: wire to API — GET /api/v1/clients/{id}
         """
         self._client = client
         name = client.get("full_name", "—")
@@ -317,19 +378,25 @@ class ClientDetailView(QWidget):
         self._badge_ctr_lay.addWidget(StatusBadge(status))
 
         # Info card
-        initials = "".join(w[0].upper() for w in name.split()[:2]) if name != "—" else "?"
+        initials = (
+            "".join(w[0].upper() for w in name.split()[:2]) if name != "—" else "?"
+        )
         self._avatar_lbl.setText(initials)
         self._card_name.setText(name)
 
         since = client.get("created_at", "")
-        self._card_since.setText(f"Member since {since[:10]}" if since else "Member since —")
+        self._card_since.setText(
+            f"Member since {since[:10]}" if since else "Member since —"
+        )
 
-        self._set_icon_text(self._phone_row, _fmt_phone(client.get("phone", "")) or "No phone")
+        self._set_icon_text(
+            self._phone_row, _fmt_phone(client.get("phone", "")) or "No phone"
+        )
         self._set_icon_text(self._notes_row, client.get("notes", "") or "No notes")
 
         total_spent = sum(p["amount"] for p in SAMPLE_PAYMENTS)  # TODO: from API
-        self._set_stat(self._box_rentals,     str(client.get("total_reservations", 0)))
-        self._set_stat(self._box_spent,       _fmt_money(total_spent))
+        self._set_stat(self._box_rentals, str(client.get("total_reservations", 0)))
+        self._set_stat(self._box_spent, _fmt_money(total_spent))
         self._set_stat(self._box_outstanding, _fmt_money(client.get("outstanding", 0)))
 
         self._load_reservations()
@@ -356,7 +423,7 @@ class ClientDetailView(QWidget):
             status_label = _STATUS_MAP.get(status_key, status_key.title())
 
             total = r["total"]
-            paid  = r["paid"]
+            paid = r["paid"]
             if paid <= 0:
                 payment_label = "Unpaid"
             elif paid < total:
@@ -373,28 +440,35 @@ class ClientDetailView(QWidget):
             row_tint = "#FEF2F2" if is_late else None
 
             actions = IconBtn("fa5s.list-alt", "#1F4788", "View Details")
-            actions.clicked.connect(lambda _=False, rid=r["id"]: self.open_reservation.emit(rid))
+            actions.clicked.connect(
+                lambda _=False, rid=r["id"]: self.open_reservation.emit(rid)
+            )
 
-            self._res_table.add_row([
-                (f"#{r['id']}",            1),
-                (r["pieces"],              2),
-                (r["pickup"],              2),
-                (r["return_date"],         2),
-                (StatusBadge(status_label), 2),
-                (StatusBadge(payment_label), 2),
-                (actions,                  2),
-            ], tint=row_tint)
+            self._res_table.add_row(
+                [
+                    (f"#{r['id']}", 1),
+                    (r["pieces"], 2),
+                    (r["pickup"], 2),
+                    (r["return_date"], 2),
+                    (StatusBadge(status_label), 2),
+                    (StatusBadge(payment_label), 2),
+                    (actions, 2),
+                ],
+                tint=row_tint,
+            )
 
     def _load_payments(self):
         """TODO: wire to API."""
         self._pay_table.clear_rows()
         for p in SAMPLE_PAYMENTS:
-            self._pay_table.add_row([
-                (p["date"], 2),
-                (_fmt_money(p["amount"]), 2),
-                (p["method"], 2),
-                (p["type"], 2),
-            ])
+            self._pay_table.add_row(
+                [
+                    (p["date"], 2),
+                    (_fmt_money(p["amount"]), 2),
+                    (p["method"], 2),
+                    (p["type"], 2),
+                ]
+            )
 
     # ────────────────────────────────────────────────────────────
     #  EVENTS
@@ -404,9 +478,12 @@ class ClientDetailView(QWidget):
         if not self._client:
             return
         from ui.views.clients.client_form_dialog import ClientFormDialog
+
         dlg = ClientFormDialog(parent=self)
         dlg.set_data(self._client)
-        dlg.saved.connect(lambda data: (self._client.update(data), self.load_client(self._client)))
+        dlg.saved.connect(
+            lambda data: (self._client.update(data), self.load_client(self._client))
+        )
         dlg.exec()
 
     def _on_new_reservation(self):

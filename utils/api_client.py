@@ -6,7 +6,7 @@ from typing import Optional, Any, Dict, List
 class APIClient:
     """Helper class to interact with the FastAPI backend"""
 
-    BASE_URL = "http://127.0.0.1:8000/api"
+    BASE_URL = "http://127.0.0.1:8000/api/v1"
 
     @staticmethod
     def get(endpoint: str, params: Optional[Dict] = None) -> Any:

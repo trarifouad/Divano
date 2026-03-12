@@ -5,7 +5,7 @@ Shown ONCE on first launch when no users exist in the database.
 Creates the owner account (name + password).
 
 Wiring in main_window.py:
-    users = fetch_users()           # GET /api/users
+    users = fetch_users()           # GET /api/v1/users
     if not users:
         wizard = FirstRunWizard()
         wizard.finished.connect(self._after_first_run)
@@ -16,8 +16,15 @@ from __future__ import annotations
 
 import qtawesome as qta
 from PyQt6.QtWidgets import (
-    QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
-    QLineEdit, QPushButton, QStackedWidget,
+    QDialog,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QFrame,
+    QLineEdit,
+    QPushButton,
+    QStackedWidget,
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 
@@ -25,6 +32,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 # ─────────────────────────────────────────────────────────────
 #  STEP INDICATOR
 # ─────────────────────────────────────────────────────────────
+
 
 class _StepIndicator(QWidget):
     """Simple numbered step dots: ① ─── ② ─── ③"""
@@ -39,7 +47,7 @@ class _StepIndicator(QWidget):
         lay.setSpacing(0)
         lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self._dots:  list[QLabel] = []
+        self._dots: list[QLabel] = []
         self._lines: list[QFrame] = []
 
         for i, label in enumerate(steps):
@@ -70,8 +78,7 @@ class _StepIndicator(QWidget):
                 line.setFrameShape(QFrame.Shape.HLine)
                 line.setFixedWidth(48)
                 line.setFixedHeight(2)
-                lay.addWidget(line,
-                              alignment=Qt.AlignmentFlag.AlignVCenter)
+                lay.addWidget(line, alignment=Qt.AlignmentFlag.AlignVCenter)
                 self._lines.append(line)
 
         self._refresh()
@@ -96,8 +103,10 @@ class _StepIndicator(QWidget):
 #  SHARED FIELD HELPER
 # ─────────────────────────────────────────────────────────────
 
-def _input(placeholder: str, echo=QLineEdit.EchoMode.Normal,
-           height: int = 44) -> QLineEdit:
+
+def _input(
+    placeholder: str, echo=QLineEdit.EchoMode.Normal, height: int = 44
+) -> QLineEdit:
     field = QLineEdit()
     field.setObjectName("auth_wizard_input")
     field.setPlaceholderText(placeholder)
@@ -116,6 +125,7 @@ def _section_label(text: str) -> QLabel:
 #  STEP 1: Welcome
 # ─────────────────────────────────────────────────────────────
 
+
 class _Step1Welcome(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -126,8 +136,7 @@ class _Step1Welcome(QWidget):
 
         icon_lbl = QLabel()
         icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        icon_lbl.setPixmap(
-            qta.icon("fa5s.store", color="#1C2C55").pixmap(52, 52))
+        icon_lbl.setPixmap(qta.icon("fa5s.store", color="#1C2C55").pixmap(52, 52))
         lay.addWidget(icon_lbl)
 
         title = QLabel("Welcome!")
@@ -137,7 +146,8 @@ class _Step1Welcome(QWidget):
 
         body = QLabel(
             "This looks like your first time running the app.\n"
-            "Let's create your owner account in a few quick steps.")
+            "Let's create your owner account in a few quick steps."
+        )
         body.setObjectName("auth_wizard_body")
         body.setAlignment(Qt.AlignmentFlag.AlignCenter)
         body.setWordWrap(True)
@@ -147,6 +157,7 @@ class _Step1Welcome(QWidget):
 # ─────────────────────────────────────────────────────────────
 #  STEP 2: Name
 # ─────────────────────────────────────────────────────────────
+
 
 class _Step2Name(QWidget):
     def __init__(self, parent=None):
@@ -175,6 +186,7 @@ class _Step2Name(QWidget):
 # ─────────────────────────────────────────────────────────────
 #  STEP 3: Password
 # ─────────────────────────────────────────────────────────────
+
 
 class _Step3Auth(QWidget):
     def __init__(self, parent=None):
@@ -212,20 +224,22 @@ class _Step3Auth(QWidget):
 #  FIRST RUN WIZARD DIALOG
 # ─────────────────────────────────────────────────────────────
 
+
 class FirstRunWizard(QDialog):
     """
     Modal dialog — call .exec() on startup if no users exist.
     On finish emits finished_setup(user_data_dict).
-    The caller should POST this data to /api/users.
+    The caller should POST this data to /api/v1/users.
     """
+
     finished_setup = pyqtSignal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Setup — Create Owner Account")
         self.setWindowFlags(
-            Qt.WindowType.Dialog |
-            Qt.WindowType.WindowTitleHint)          # no close button (mandatory)
+            Qt.WindowType.Dialog | Qt.WindowType.WindowTitleHint
+        )  # no close button (mandatory)
         self.setModal(True)
         self.setFixedSize(460, 500)
         self._step = 0
@@ -245,8 +259,7 @@ class FirstRunWizard(QDialog):
         hl.setSpacing(12)
 
         ico = QLabel()
-        ico.setPixmap(qta.icon("fa5s.user-shield",
-                               color="#1C2C55").pixmap(20, 20))
+        ico.setPixmap(qta.icon("fa5s.user-shield", color="#1C2C55").pixmap(20, 20))
         hl.addWidget(ico)
 
         htitle = QLabel("Account Setup")
@@ -342,21 +355,22 @@ class FirstRunWizard(QDialog):
                 self._err.setVisible(True)
                 return
             # Done — emit result
-            self.finished_setup.emit({
-                "full_name":  self._s2.value(),
-                "role":       "owner",
-                "auth_mode":  self._s3.auth_mode(),
-                "auth_value": self._s3.auth_value(),
-                "is_active":  True,
-            })
+            self.finished_setup.emit(
+                {
+                    "full_name": self._s2.value(),
+                    "role": "owner",
+                    "auth_mode": self._s3.auth_mode(),
+                    "auth_value": self._s3.auth_value(),
+                    "is_active": True,
+                }
+            )
             self.accept()
             return
 
         self._stack.setCurrentIndex(self._step)
         self._step_ind.set_step(self._step)
         self._back_btn.setVisible(self._step > 0)
-        self._next_btn.setText(
-            "Finish" if self._step == 2 else "Next →")
+        self._next_btn.setText("Finish" if self._step == 2 else "Next →")
 
     def _go_back(self):
         self._err.setVisible(False)
@@ -364,5 +378,4 @@ class FirstRunWizard(QDialog):
         self._stack.setCurrentIndex(self._step)
         self._step_ind.set_step(self._step)
         self._back_btn.setVisible(self._step > 0)
-        self._next_btn.setText(
-            "Finish" if self._step == 2 else "Next →")
+        self._next_btn.setText("Finish" if self._step == 2 else "Next →")

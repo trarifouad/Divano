@@ -43,16 +43,26 @@ class AvailabilityChecker:
                 conflicts[piece_id] = ["Piece not found"]
                 continue
 
-            # Check if piece is in maintenance or retired
-            if piece.status in ["maintenance", "retired"]:
-                conflicts[piece_id] = [f"Piece is {piece.status}"]
+            # Check if piece is lost or damaged
+            from config.enums import Condition
+            if piece.is_lost:
+                conflicts[piece_id] = ["Piece is lost"]
+                continue
+            if piece.condition == Condition.DAMAGED:
+                conflicts[piece_id] = ["Piece is damaged"]
                 continue
 
             # Check for reservation conflicts
+            # overlap check done via overlapping list which is already filtered by start/end date
             piece_conflicts = []
             for reservation in overlapping:
+                # IMPORTANT: Only overlapping reservations with certain statuses
+                from config.enums import ReservationStatus
+                if reservation.status == ReservationStatus.CANCELLED:
+                    continue
+                
                 reserved_piece_ids = [
-                    rp.piece_id for rp in reservation.reservation_pieces
+                    rp.piece_id for rp in reservation.reservation_items
                 ]
                 if piece_id in reserved_piece_ids:
                     piece_conflicts.append(reservation.id)

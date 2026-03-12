@@ -151,69 +151,69 @@ palette that was never implemented.
 
 ## 🌐 API REFERENCE (WHAT YOU CALL FROM THE FRONTEND)
 
-Base URL: `http://localhost:8000/api`
+Base URL: `http://localhost:8000/api/v1`
 All requests/responses: JSON. No auth headers needed (localhost only).
 
 ### Clients
 
 ```text
-GET    /api/clients/search?query={text}  → list of clients (search by name/phone)
-GET    /api/clients/{id}                  → full client with reservations + payments
-POST   /api/clients                       → create client
-PUT    /api/clients/{id}                  → update client
-DELETE /api/clients/{id}                  → delete (soft if has reservations)
+GET    /api/v1/clients/search?query={text}  → list of clients (search by name/phone)
+GET    /api/v1/clients/{id}                  → full client with reservations + payments
+POST   /api/v1/clients                       → create client
+PUT    /api/v1/clients/{id}                  → update client
+DELETE /api/v1/clients/{id}                  → delete (soft if has reservations)
 ```
 
 ### Inventory
 
 ```text
-GET    /api/series                        → list of all series
-GET    /api/series/{id}                   → series detail + pieces
-POST   /api/series         (multipart)    → create series + auto-generate pieces
-PUT    /api/series/{id}                   → update series
-DELETE /api/series/{id}                   → delete series (cascades pieces)
+GET    /api/v1/series                        → list of all series
+GET    /api/v1/series/{id}                   → series detail + pieces
+POST   /api/v1/series         (multipart)    → create series + auto-generate pieces
+PUT    /api/v1/series/{id}                   → update series
+DELETE /api/v1/series/{id}                   → delete series (cascades pieces)
 
-GET    /api/pieces?series_id={id}        → pieces for a series
-GET    /api/pieces/{id}                   → single piece detail
-PATCH  /api/pieces/{id}/length           → update pants length
-PATCH  /api/pieces/{id}/condition        → update condition (New/Good/Fair/Damaged/Lost)
+GET    /api/v1/pieces?series_id={id}        → pieces for a series
+GET    /api/v1/pieces/{id}                   → single piece detail
+PATCH  /api/v1/pieces/{id}/length           → update pants length
+PATCH  /api/v1/pieces/{id}/condition        → update condition (New/Good/Fair/Damaged/Lost)
 ```
 
 ### Reservations
 
 ```text
-GET    /api/reservations                  → list (with filters: status, date_from, date_to, client_id)
-GET    /api/reservations/{id}             → full reservation with items + payments
-POST   /api/reservations                  → create reservation
-PATCH  /api/reservations/{id}/status     → update status (Confirmed→PickedUp→Returned→Cancelled)
-DELETE /api/reservations/{id}             → cancel reservation
+GET    /api/v1/reservations                  → list (with filters: status, date_from, date_to, client_id)
+GET    /api/v1/reservations/{id}             → full reservation with items + payments
+POST   /api/v1/reservations                  → create reservation
+PATCH  /api/v1/reservations/{id}/status     → update status (Confirmed→PickedUp→Returned→Cancelled)
+DELETE /api/v1/reservations/{id}             → cancel reservation
 
-GET    /api/availability?start={date}&end={date}&size={n}  → available pieces for date range
+GET    /api/v1/availability?start={date}&end={date}&size={n}  → available pieces for date range
 ```
 
 ### Payments
 
 ```text
-GET    /api/payments?reservation_id={id} → payments for a reservation
-POST   /api/payments                      → record a payment
-DELETE /api/payments/{id}                 → reverse/refund
+GET    /api/v1/payments?reservation_id={id} → payments for a reservation
+POST   /api/v1/payments                      → record a payment
+DELETE /api/v1/payments/{id}                 → reverse/refund
 ```
 
 ### Cleaning
 
 ```text
-GET    /api/cleaning/queue                → active cleaning queue
-PATCH  /api/cleaning/{id}/complete       → mark ready early
-PATCH  /api/cleaning/{id}/extend         → extend duration
+GET    /api/v1/cleaning/queue                → active cleaning queue
+PATCH  /api/v1/cleaning/{id}/complete       → mark ready early
+PATCH  /api/v1/cleaning/{id}/extend         → extend duration
 ```
 
 ### Settings
 
 ```text
-GET    /api/settings                      → all settings as key-value
-PUT    /api/settings                      → update settings
-POST   /api/backup                        → trigger manual backup
-POST   /api/restore                       → restore from backup file
+GET    /api/v1/settings                      → all settings as key-value
+PUT    /api/v1/settings                      → update settings
+POST   /api/v1/backup                        → trigger manual backup
+POST   /api/v1/restore                       → restore from backup file
 ```
 
 ---
@@ -292,10 +292,10 @@ class StatCard(QFrame):
 **API calls on load:**
 
 ```python
-GET /api/reservations?status=PickedUp        # for late returns check
-GET /api/reservations?date_from=today&date_to=today  # today's activity
-GET /api/cleaning/queue                       # cleaning count
-GET /api/payments?overdue=true               # overdue payments
+GET /api/v1/reservations?status=PickedUp        # for late returns check
+GET /api/v1/reservations?date_from=today&date_to=today  # today's activity
+GET /api/v1/cleaning/queue                       # cleaning count
+GET /api/v1/payments?overdue=true               # overdue payments
 ```
 
 **Auto-refresh:** Use a `QTimer` with 60-second interval. Call `refresh()`
@@ -330,7 +330,7 @@ ui/views/clients/
 **Header:** "Clients" title + `btn_add_client()` on the right.
 
 **Search bar:** Full-width `QLineEdit` with a search icon, debounced 300ms.
-On text change: `GET /api/clients/search?query={text}` and reload table.
+On text change: `GET /api/v1/clients/search?query={text}` and reload table.
 
 **Table columns:**
 
@@ -346,7 +346,7 @@ ID | Full Name | Phone | Total Reservations | Last Rental | Status | Actions
 **Empty state:** "No clients yet" with add button, or "No results for '{query}'" on search.
 
 **On delete:** `confirm_delete(client_name, "This client's history will be preserved.", parent=self)`
-Then `DELETE /api/clients/{id}`.
+Then `DELETE /api/v1/clients/{id}`.
 
 ### `client_form_dialog.py`
 
@@ -380,7 +380,7 @@ def _validate_phone(self) -> bool:
     return True
 ```
 
-**On save:** Call `POST /api/clients` or `PUT /api/clients/{id}`.
+**On save:** Call `POST /api/v1/clients` or `PUT /api/v1/clients/{id}`.
 Handle 409 Conflict (duplicate phone) — show red border with message
 "This phone number is already registered".
 
@@ -411,7 +411,7 @@ Full-page view (replaces center content when user clicks View on a client).
 └──────────────────────┴──────────────────────────────────────┘
 ```
 
-**API call:** `GET /api/clients/{id}` — returns client + embedded reservations + payments.
+**API call:** `GET /api/v1/clients/{id}` — returns client + embedded reservations + payments.
 
 **Deliverables:**
 
@@ -465,7 +465,7 @@ ID | Client | Pickup | Return | Days | Pieces | Total | Paid | Status | Actions
   - Picked Up → "Mark Returned" button
   - Returned/Cancelled → no status button
 
-**On status change:** `PATCH /api/reservations/{id}/status` with `{status: "PickedUp"}`.
+**On status change:** `PATCH /api/v1/reservations/{id}/status` with `{status: "PickedUp"}`.
 Show `confirm_delete()`-style dialog before marking Returned (irreversible).
 
 ### `reservation_wizard.py`
@@ -484,7 +484,7 @@ Active step: filled navy circle. Done steps: filled with checkmark. Future: gray
 
 ### Step 1: Client Selection
 
-- Large search bar: type name or phone → debounced `GET /api/clients/search?query=`
+- Large search bar: type name or phone → debounced `GET /api/v1/clients/search?query=`
 - Results shown as clickable cards (name + phone + last rental date)
 - "Add New Client" button at bottom → opens `ClientFormDialog`, on save returns
   and auto-selects the newly created client
@@ -503,7 +503,7 @@ Active step: filled navy circle. Done steps: filled with checkmark. Future: gray
 
 This is the most complex step.
 
-**API call:** `GET /api/availability?start={date}&end={date}`
+**API call:** `GET /api/v1/availability?start={date}&end={date}`
 Returns list of available pieces, grouped by series + size.
 
 **Layout:**
@@ -557,7 +557,7 @@ Full summary read-only view:
 - Pieces (list with IDs)
 - Total price
 - Payment recorded (or "None")
-- "Confirm & Create" button → `POST /api/reservations`
+- "Confirm & Create" button → `POST /api/v1/reservations`
 
 **On success:** Close wizard, navigate to the new reservation's detail view.
 Show a success toast/banner: "Reservation #234 created."
@@ -594,7 +594,7 @@ Full page shown when user clicks View on a reservation.
 
 **On "Mark Returned":**
 Show confirmation dialog: "This will return all pieces and send them to cleaning."
-On confirm: `PATCH /api/reservations/{id}/status` with `Returned`.
+On confirm: `PATCH /api/v1/reservations/{id}/status` with `Returned`.
 The backend auto-creates cleaning queue entries.
 
 **Deliverables:**
@@ -654,7 +654,7 @@ Small focused dialog. Can be opened from:
 - Payment method: Cash / Mobile Transfer (radio buttons)
 - Notes — optional `QLineEdit`
 
-**On save:** `POST /api/payments`. Update the reservation detail view if open.
+**On save:** `POST /api/v1/payments`. Update the reservation detail view if open.
 
 **Deliverables:**
 
@@ -691,13 +691,13 @@ Piece ID | Series | Size | Type | Started | Expected Ready | Time Left | Status 
 - "Status" column: badge — In Progress (orange) / Ready (green)
 - Actions: "Mark Ready" button, "Extend (+Xh)" button, "Mark Damaged" button
 
-**Auto-refresh:** `QTimer` every 60 seconds. Re-fetch `GET /api/cleaning/queue`.
+**Auto-refresh:** `QTimer` every 60 seconds. Re-fetch `GET /api/v1/cleaning/queue`.
 
-**"Mark Ready Early":** `PATCH /api/cleaning/{id}/complete`
+**"Mark Ready Early":** `PATCH /api/v1/cleaning/{id}/complete`
 Moves piece from In Progress to Completed tab instantly.
 
 **"Mark Damaged":** Opens a small `QDialog` with a notes field.
-Calls `PATCH /api/pieces/{id}/condition` with `{condition: "Damaged", notes: "..."}`.
+Calls `PATCH /api/v1/pieces/{id}/condition` with `{condition: "Damaged", notes: "..."}`.
 Removes piece from cleaning queue.
 
 **Completed tab:**
@@ -761,7 +761,7 @@ Display ID | Type | Size | Length (pants only) | Condition | Status | Current Re
 
 - Status badge: Available / Reserved / Rented / Cleaning / Damaged
 - Clicking piece row opens `PieceDetailDialog`
-- Pants rows show editable length field (pencil icon → edit inline → `PATCH /api/pieces/{id}/length`)
+- Pants rows show editable length field (pencil icon → edit inline → `PATCH /api/v1/pieces/{id}/length`)
 
 ### `piece_detail_dialog.py`
 
@@ -894,16 +894,16 @@ Use a left-tab sidebar + right content panel pattern.
 #### Tab 3 — Backup & Restore
 
 - Last backup date shown
-- "Backup Now" button → `POST /api/backup` → saves to user-chosen folder
+- "Backup Now" button → `POST /api/v1/backup` → saves to user-chosen folder
 - "Restore from Backup" button → `QFileDialog` to pick .zip →
-  warning dialog: "This will replace all data!" → `POST /api/restore`
+  warning dialog: "This will replace all data!" → `POST /api/v1/restore`
 - Auto-backup toggle + frequency (Daily / Weekly)
 
 #### Tab 4 — About
 
 - App version, database path, total records count
 
-**All settings saved with `PUT /api/settings`.**
+**All settings saved with `PUT /api/v1/settings`.**
 
 **Deliverables:**
 
