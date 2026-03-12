@@ -96,7 +96,7 @@ PRESET_STATES = {
     "no_reservations": {
         "icon": "fa5s.calendar-times",
         "title": "No Reservations",
-        "message": "No reservations found for the selected period.",
+        "message": "No reservations found ",
         "action_text": None,
         "action_icon": None,
     },
@@ -169,9 +169,9 @@ class EmptyState(QWidget):
 
     def _build_ui(self, icon, title, message, action_text, action_icon):
         layout = QVBoxLayout(self)
-        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.setContentsMargins(40, 60, 40, 60)
+        layout.setContentsMargins(40, 0, 40, 0)
         layout.setSpacing(0)
+        layout.addStretch(1)  
 
         # ── Icon ───────────────────────────────────────────────
         icon_label = QLabel()
@@ -180,7 +180,7 @@ class EmptyState(QWidget):
         icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(icon_label)
 
-        layout.addSpacing(16)
+        layout.addSpacing(8)
 
         # ── Title ──────────────────────────────────────────────
         title_label = QLabel(title)
@@ -189,7 +189,7 @@ class EmptyState(QWidget):
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title_label)
 
-        layout.addSpacing(8)
+        layout.addSpacing(4)
 
         # ── Message ────────────────────────────────────────────
         msg_label = QLabel(message)
@@ -197,15 +197,18 @@ class EmptyState(QWidget):
         msg_label.setFont(QFont("Poppins", 11))
         msg_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         msg_label.setWordWrap(True)
-        msg_label.setMaximumWidth(400)
+        msg_label.setMaximumWidth(600)
+        msg_label.setMinimumHeight(40)
         layout.addWidget(msg_label, alignment=Qt.AlignmentFlag.AlignCenter)
 
         # ── Action button (optional) ───────────────────────────
         if action_text:
-            layout.addSpacing(24)
+            layout.addSpacing(8)
             self._action_btn = Btn(action_text, action_icon or "fa5s.plus", "primary")
             self._action_btn.clicked.connect(self._on_action)
             layout.addWidget(self._action_btn, alignment=Qt.AlignmentFlag.AlignCenter)
+        
+        layout.addStretch(1)
 
     def _on_action(self):
         self.action_clicked.emit()

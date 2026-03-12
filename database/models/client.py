@@ -6,7 +6,6 @@ from sqlalchemy import (
     String,
     Boolean,
     DateTime,
-    CheckConstraint,
     func,
 )
 from sqlalchemy.orm import relationship, validates
@@ -31,20 +30,18 @@ class Client(Base):
     # Format attendu : +213 suivi de 5, 6 ou 7 puis 8 chiffres
     PHONE_REGEX = re.compile(r"^\+213[567]\d{8}$")
 
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    phone = Column(String(20), nullable=False, unique=True)
+    id        = Column(Integer, primary_key=True, autoincrement=True)
+    phone     = Column(String(20), nullable=False, unique=True)
     full_name = Column(String(200), nullable=False)
-    notes = Column(String(1000), nullable=True)
+    email     = Column(String(200), nullable=True)
+    notes     = Column(String(1000), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
-    # ── Contraintes ──
-    __table_args__ = (
-        CheckConstraint(
-            "phone ~ '^\\+213[567][0-9]{8}$'", name="ck_client_phone_format"
-        ),
-    )
+    # NOTE: No CheckConstraint — SQLite does not support the PostgreSQL `~`
+    # regex operator. Phone format is enforced by @validates below (Python
+    # layer) and by the Pydantic schema in the FastAPI router (API layer).
 
     # ── Validators ──
     @validates("phone")

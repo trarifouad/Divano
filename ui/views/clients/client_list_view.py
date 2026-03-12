@@ -19,10 +19,10 @@ Note: Search is handled externally by the TopBar widget.
 from __future__ import annotations
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
+    QWidget, QVBoxLayout, QHBoxLayout,
     QButtonGroup, QPushButton, QStackedWidget,
 )
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QTimer, Qt
 from PyQt6.QtGui import QCursor
 
 from ui.widgets.action_buttons import btn_add_client, ClientActions
@@ -30,78 +30,7 @@ from ui.widgets.data_table import DataTable, StatsBar
 from ui.widgets.status_badge import StatusBadge
 from ui.widgets.confirmation_dialog import confirm_delete
 from ui.views.clients.client_detail_view import ClientDetailView
-
-# ── Sample data (TODO: wire to API) ────────────────────────────────────────
-SAMPLE_CLIENTS: list[dict] = [
-    {
-        "id": 1,
-        "full_name": "Ahmed Ben Ali",
-        "phone": "+213555123456",
-        "notes": "VIP client",
-        "is_active": True,
-        "total_reservations": 7,
-        "last_rental": "2026-02-15",
-        "outstanding": 2000,
-    },
-    {
-        "id": 2,
-        "full_name": "Mohamed Khelifi",
-        "phone": "+213661987654",
-        "notes": "",
-        "is_active": True,
-        "total_reservations": 3,
-        "last_rental": "2026-01-28",
-        "outstanding": 0,
-    },
-    {
-        "id": 3,
-        "full_name": "Karim Boudiaf",
-        "phone": "+213770456789",
-        "notes": "Prefers large sizes",
-        "is_active": True,
-        "total_reservations": 12,
-        "last_rental": "2026-02-20",
-        "outstanding": 5000,
-    },
-    {
-        "id": 4,
-        "full_name": "Yacine Brahimi",
-        "phone": "+213550111222",
-        "notes": "",
-        "is_active": False,
-        "total_reservations": 1,
-        "last_rental": "2025-11-05",
-        "outstanding": 0,
-    },
-    {
-        "id": 5,
-        "full_name": "Sofiane Amrouche",
-        "phone": "+213667333444",
-        "notes": "Wedding season regular",
-        "is_active": True,
-        "total_reservations": 9,
-        "last_rental": "2026-02-27",
-        "outstanding": 3500,
-    },
-    {
-        "id": 6,
-        "full_name": "Rachid Medjani",
-        "phone": "+213778556677",
-        "notes": "",
-        "is_active": True,
-        "total_reservations": 0,
-        "last_rental": "—",
-        "outstanding": 0,
-    },
-]
-
-
-def _format_phone(raw: str) -> str:
-    """Format +213XXXXXXXXX → +213 X XX XX XX XX."""
-    p = raw.replace("+213", "")
-    if len(p) == 9:
-        return f"+213 {p[0]} {p[1:3]} {p[3:5]} {p[5:7]} {p[7:9]}"
-    return raw
+from ui.views.api_client import ApiClient
 
 
 # ── Main View ──────────────────────────────────────────────────────────────
@@ -118,12 +47,13 @@ class ClientListView(QWidget):
         super().__init__(parent)
         self.setObjectName("view_content")
 
-        self._clients: list[dict] = list(SAMPLE_CLIENTS)
+        self._all_clients: list[dict] = []   # full list from API — never filtered
         self._active_filter = "all"
         self._search_text = ""
+        self._api = ApiClient(self)
 
         self._build_ui()
-        self._apply_filters()
+        QTimer.singleShot(0, self.refresh)  # fetch data after UI is shown
 
     # ────────────────────────────────────────────────────────────
     #  UI BUILD
@@ -134,7 +64,6 @@ class ClientListView(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
 
-        # Internal stack: 0 = list, 1 = detail
         self._stack = QStackedWidget()
         root.addWidget(self._stack)
 
@@ -170,8 +99,6 @@ class ClientListView(QWidget):
         self._detail_view.go_back.connect(self._show_list)
         self._stack.addWidget(self._detail_view)
 
-    # ── Header ──
-
     def _build_header(self) -> QWidget:
         w = QWidget()
         lay = QHBoxLayout(w)
@@ -184,16 +111,12 @@ class ClientListView(QWidget):
         lay.addWidget(self._add_btn)
         return w
 
-    # ── Stats Bar ──
-
     def _build_stats_bar(self) -> QWidget:
         self._stats = StatsBar()
         self._stats.add_stat("total",    "#1C2C55", "Total Clients")
         self._stats.add_stat("active",   "#28A745", "Active")
         self._stats.add_stat("inactive", "#6C757D", "Inactive")
         return self._stats
-
-    # ── Filter Tabs ──
 
     def _build_filter_bar(self) -> QWidget:
         w = QWidget()
@@ -220,12 +143,69 @@ class ClientListView(QWidget):
         return w
 
     # ────────────────────────────────────────────────────────────
+    #  API CALLS
+    # ────────────────────────────────────────────────────────────
+
+    def refresh(self):
+        """Fetch fresh data from the API — call after create/edit/delete."""
+        self._api.get("/clients/",      self._on_clients_loaded, self._on_error)
+        self._api.get("/clients/stats", self._on_stats_loaded,   self._on_error)
+
+    def _on_clients_loaded(self, data):
+        self._all_clients = data if isinstance(data, list) else data.get("clients", [])
+        self._apply_filters()
+
+    def _on_stats_loaded(self, data: dict):
+        self._stats.set_value("total",    data.get("total_clients",   0))
+        self._stats.set_value("active",   data.get("active_clients",  0))
+        self._stats.set_value("inactive", data.get("inactive_clients", 0))
+
+    def _on_error(self, msg: str):
+        print(f"[ClientListView] API error: {msg}")
+
+    # ────────────────────────────────────────────────────────────
+    #  FILTERING  (local — no extra API call)
+    # ────────────────────────────────────────────────────────────
+
+    def _apply_filters(self):
+        """Filter self._all_clients locally and rebuild the table."""
+        filtered = list(self._all_clients)
+
+        # Status filter
+        if self._active_filter == "active":
+            filtered = [c for c in filtered if c.get("is_active", True)]
+        elif self._active_filter == "inactive":
+            filtered = [c for c in filtered if not c.get("is_active", True)]
+
+        # Text search (name or phone)
+        query = self._search_text.lower()
+        if query:
+            filtered = [
+                c for c in filtered
+                if query in c.get("full_name", "").lower()
+                or query in c.get("phone", "").replace(" ", "")
+            ]
+
+        self._rebuild_table(filtered)
+
+    def _rebuild_table(self, clients: list[dict]):
+        self._table.clear_rows()
+
+        if not clients:
+            self._table.show_empty("search" if self._search_text else "no_clients")
+            self._connect_empty_action()
+            return
+
+        for client in clients:
+            self._add_client_row(client)
+
+    # ────────────────────────────────────────────────────────────
     #  EVENTS
     # ────────────────────────────────────────────────────────────
 
     def _on_filter_tab(self, key: str):
         self._active_filter = key
-        self._apply_filters()
+        self._apply_filters()                 # local — instant, no API call
 
     def _on_add_client(self):
         from ui.views.clients.client_form_dialog import ClientFormDialog
@@ -234,37 +214,34 @@ class ClientListView(QWidget):
         dlg.exec()
 
     def _on_client_saved(self, data: dict):
-        """Handle a newly saved (or edited) client."""
-        # TODO: wire to API — POST /api/clients or PUT /api/clients/{id}
-        if "id" in data and data["id"]:
-            # Edit — update in-place
-            for i, c in enumerate(self._clients):
-                if c["id"] == data["id"]:
-                    self._clients[i].update(data)
-                    break
+        if data.get("id"):
+            self._api.put(
+                f"/clients/{data['id']}", data,
+                lambda _: self.refresh(), self._on_error,
+            )
         else:
-            # New — auto-assign local ID
-            max_id = max((c["id"] for c in self._clients), default=0)
-            data["id"] = max_id + 1
-            data.setdefault("total_reservations", 0)
-            data.setdefault("last_rental", "—")
-            data.setdefault("outstanding", 0)
-            data.setdefault("is_active", True)
-            self._clients.append(data)
-        self._apply_filters()
+            self._api.post(
+                "/clients/", data,
+                lambda _: self.refresh(), self._on_error,
+            )
 
     def _show_list(self):
         self._stack.setCurrentIndex(0)
 
     def _on_view_client(self, client_id: int):
-        client = next((c for c in self._clients if c["id"] == client_id), None)
-        if not client:
-            return
+        # Fetch fresh detail from API instead of using stale local copy
+        self._api.get(
+            f"/clients/{client_id}",
+            lambda data: self._open_detail(data),
+            self._on_error,
+        )
+
+    def _open_detail(self, client: dict):
         self._detail_view.load_client(client)
         self._stack.setCurrentIndex(1)
 
     def _on_edit_client(self, client_id: int):
-        client = next((c for c in self._clients if c["id"] == client_id), None)
+        client = next((c for c in self._all_clients if c["id"] == client_id), None)
         if not client:
             return
         from ui.views.clients.client_form_dialog import ClientFormDialog
@@ -274,7 +251,7 @@ class ClientListView(QWidget):
         dlg.exec()
 
     def _on_delete_client(self, client_id: int):
-        client = next((c for c in self._clients if c["id"] == client_id), None)
+        client = next((c for c in self._all_clients if c["id"] == client_id), None)
         if not client:
             return
 
@@ -288,61 +265,38 @@ class ClientListView(QWidget):
         if not confirm_delete(client["full_name"], detail, parent=self):
             return
 
-        # TODO: wire to API — DELETE /api/clients/{id}
-        if has_reservations:
-            # Soft delete — mark inactive
-            client["is_active"] = False
-        else:
-            self._clients.remove(client)
-        self._apply_filters()
+        self._api.delete(
+            f"/clients/{client_id}",
+            lambda _: self.refresh(), self._on_error,
+        )
 
     # ────────────────────────────────────────────────────────────
-    #  FILTERING + TABLE REFRESH
+    #  TABLE ROW
     # ────────────────────────────────────────────────────────────
 
-    def _apply_filters(self):
-        """Rebuild table rows based on active filter + search text."""
-        filtered = list(self._clients)
+    def _add_client_row(self, client: dict):
+        cid = client["id"]
 
-        # Status filter
-        if self._active_filter == "active":
-            filtered = [c for c in filtered if c.get("is_active", True)]
-        elif self._active_filter == "inactive":
-            filtered = [c for c in filtered if not c.get("is_active", True)]
+        badge = StatusBadge("active" if client.get("is_active", True) else "inactive")
 
-        # Text search (name or phone) — driven by TopBar via filter_by_text()
-        query = self._search_text.lower()
-        if query:
-            filtered = [
-                c for c in filtered
-                if query in c["full_name"].lower()
-                or query in c.get("phone", "").replace(" ", "")
-            ]
+        actions = ClientActions()
+        actions.view.connect(lambda _cid=cid: self._on_view_client(_cid))
+        actions.edit.connect(lambda _cid=cid: self._on_edit_client(_cid))
+        actions.delete.connect(lambda _cid=cid: self._on_delete_client(_cid))
 
-        # Update stats
-        total    = len(self._clients)
-        active   = sum(1 for c in self._clients if c.get("is_active", True))
-        inactive = total - active
-        self._stats.set_value("total",    total)
-        self._stats.set_value("active",   active)
-        self._stats.set_value("inactive", inactive)
+        last_rental = client.get("last_rental") or "—"
 
-        # Rebuild table
-        self._table.clear_rows()
-
-        if not filtered:
-            if query:
-                self._table.show_empty("search")
-            else:
-                self._table.show_empty("no_clients")
-            self._connect_empty_action()
-            return
-
-        for client in filtered:
-            self._add_client_row(client)
+        self._table.add_row([
+            (str(cid), 1),
+            (client.get("full_name", ""), 3),
+            (client.get("phone_display", client.get("phone", "")), 2),
+            (str(client.get("total_reservations", 0)), 2),
+            (last_rental, 2),
+            (badge, 2),
+            (actions, 3),
+        ])
 
     def _connect_empty_action(self):
-        """Wire the EmptyState 'Add Client' button to the add-client handler."""
         from ui.widgets.empty_state import EmptyState
         for i in range(self._table._rows_layout.count()):
             item = self._table._rows_layout.itemAt(i)
@@ -351,39 +305,11 @@ class ClientListView(QWidget):
                 widget.action_clicked.connect(self._on_add_client)
                 break
 
-    def _add_client_row(self, client: dict):
-        """Add a single client row to the DataTable."""
-        cid = client["id"]
-
-        # Status badge
-        status = "active" if client.get("is_active", True) else "inactive"
-        badge = StatusBadge(status)
-
-        # Action buttons
-        actions = ClientActions()
-        actions.view.connect(lambda _cid=cid: self._on_view_client(_cid))
-        actions.edit.connect(lambda _cid=cid: self._on_edit_client(_cid))
-        actions.delete.connect(lambda _cid=cid: self._on_delete_client(_cid))
-
-        self._table.add_row([
-            (str(cid), 1),
-            (client["full_name"], 3),
-            (_format_phone(client.get("phone", "")), 2),
-            (str(client.get("total_reservations", 0)), 2),
-            (client.get("last_rental", "—"), 2),
-            (badge, 2),
-            (actions, 3),
-        ])
-
     # ────────────────────────────────────────────────────────────
-    #  PUBLIC API (called by TopBar search via MainWindow)
+    #  PUBLIC API  (called by MainWindow / TopBar)
     # ────────────────────────────────────────────────────────────
 
     def filter_by_text(self, text: str):
         """Called by MainWindow when TopBar search changes."""
         self._search_text = text.strip()
-        self._apply_filters()
-
-    def refresh(self):
-        """Reload data from backend. TODO: wire to API."""
-        self._apply_filters()
+        self._apply_filters()                 # local — instant, no API call

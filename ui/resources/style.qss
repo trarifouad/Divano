@@ -515,16 +515,17 @@ EmptyState {
 }
 
 #empty_title {
-    color: #495057;
+    color: #1C2C55;
     background: transparent;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
 }
 
 #empty_msg {
-    color: #ADB5BD;
+    color: #6C757D;
     background: transparent;
-    font-size: 11px;
+    font-size: 13px;
+    padding-top: 8px;
 }
 
 /* ============================================

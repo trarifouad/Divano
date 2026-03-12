@@ -3,6 +3,8 @@ client_detail_view.py
 ---------------------
 Full-page client profile: info card (avatar, contact, stats) on the left;
 reservation history and payment history tables on the right.
+
+API: GET /api/clients/{client_id}/history
 """
 
 from __future__ import annotations
@@ -19,25 +21,13 @@ from datetime import date
 from ui.widgets.action_buttons import Btn, btn_new_reservation, IconBtn
 from ui.widgets.data_table import DataTable
 from ui.widgets.status_badge import StatusBadge
+from ui.views.api_client import ApiClient
 
-
-# ── Sample data (TODO: wire to API — GET /api/clients/{id}) ───────────────
-SAMPLE_RESERVATIONS = [
-    {"id": 101, "pickup": "2026-02-10", "return_date": "2026-02-13", "status": "returned",     "pieces": "Costume ×2", "total": 5000, "paid": 5000},
-    {"id": 112, "pickup": "2026-02-18", "return_date": "2026-02-20", "status": "returned",     "pieces": "Costume ×1", "total": 4000, "paid": 4000},
-    {"id": 127, "pickup": "2026-02-25", "return_date": "2026-03-01", "status": "picked_up",   "pieces": "Costume ×3", "total": 6000, "paid": 3000},
-    {"id": 134, "pickup": "2026-03-05", "return_date": "2026-03-07", "status": "confirmed",   "pieces": "Costume ×2", "total": 5500, "paid": 0},
-]
-
-SAMPLE_PAYMENTS = [
-    {"date": "2026-02-10", "amount": 5000, "method": "Cash",            "type": "Full"},
-    {"date": "2026-02-18", "amount": 4000, "method": "Cash",            "type": "Full"},
-    {"date": "2026-02-25", "amount": 3000, "method": "Mobile Transfer", "type": "Advance"},
-]
 
 _STATUS_MAP = {
     "unconfirmed": "Unconfirmed",
     "confirmed":   "Confirmed",
+    "picked_up":   "Picked Up",
     "pickedup":    "Picked Up",
     "returned":    "Completed",
     "cancelled":   "Cancelled",
@@ -66,6 +56,7 @@ class ClientDetailView(QWidget):
         super().__init__(parent)
         self.setObjectName("view_content")
         self._client: dict = {}
+        self._api = ApiClient(self)
         self._build_ui()
 
     # ────────────────────────────────────────────────────────────
@@ -79,7 +70,6 @@ class ClientDetailView(QWidget):
 
         root.addWidget(self._build_top_bar())
 
-        # Two-column body
         body = QWidget()
         body.setObjectName("view_content")
         body_lay = QHBoxLayout(body)
@@ -116,7 +106,6 @@ class ClientDetailView(QWidget):
         self._title_lbl.setObjectName("view_title")
         lay.addWidget(self._title_lbl)
 
-        # Badge container — replaced each time load_client is called
         self._badge_ctr = QWidget()
         self._badge_ctr_lay = QHBoxLayout(self._badge_ctr)
         self._badge_ctr_lay.setContentsMargins(0, 0, 0, 0)
@@ -145,7 +134,6 @@ class ClientDetailView(QWidget):
         lay.setContentsMargins(24, 24, 24, 24)
         lay.setSpacing(16)
 
-        # Avatar + name
         top = QHBoxLayout()
         top.setSpacing(16)
 
@@ -170,7 +158,6 @@ class ClientDetailView(QWidget):
 
         lay.addWidget(self._hline())
 
-        # Contact rows
         self._phone_row = self._icon_row("fa5s.phone-alt", "—")
         self._notes_row = self._icon_row("fa5s.sticky-note", "—")
         lay.addWidget(self._phone_row)
@@ -178,7 +165,6 @@ class ClientDetailView(QWidget):
 
         lay.addWidget(self._hline())
 
-        # Stat boxes
         stats = QHBoxLayout()
         stats.setSpacing(12)
         self._box_rentals     = self._stat_box("Total Rentals",  "0",    "#1C2C55")
@@ -219,10 +205,8 @@ class ClientDetailView(QWidget):
         return w
 
     def _stat_box(self, label: str, value: str, accent: str) -> QFrame:
-        """Stat chip with colored accent top border."""
         box = QFrame()
         box.setObjectName("detail_stat_chip")
-        # Only override the top border color; everything else from QSS
         box.setStyleSheet(f"QFrame#detail_stat_chip {{ border-top: 3px solid {accent}; }}")
 
         inner = QVBoxLayout(box)
@@ -245,7 +229,6 @@ class ClientDetailView(QWidget):
     # ── Table sections ───────────────────────────────────────────
 
     def _build_table_section(self, icon: str, title: str, table: DataTable) -> QFrame:
-        """Wrap a DataTable in a card with an icon + title header."""
         card = QFrame()
         card.setObjectName("data_table")
 
@@ -253,7 +236,6 @@ class ClientDetailView(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
 
-        # Header row
         hdr = QWidget()
         h_lay = QHBoxLayout(hdr)
         h_lay.setContentsMargins(20, 14, 20, 10)
@@ -270,9 +252,7 @@ class ClientDetailView(QWidget):
         h_lay.addStretch()
         lay.addWidget(hdr)
 
-        sep = self._hline()
-        lay.addWidget(sep)
-
+        lay.addWidget(self._hline())
         lay.addWidget(table, 1)
         return card
 
@@ -280,7 +260,7 @@ class ClientDetailView(QWidget):
         self._res_table = DataTable()
         self._res_table.set_header([
             ("ID", 1), ("Pieces", 2), ("Start", 2), ("End", 2),
-            ("Status", 2), ("Payment", 2), ("Actions", 2),
+            ("Status", 2), ("Total", 2), ("Paid", 2),
         ])
         return self._res_table
 
@@ -296,27 +276,66 @@ class ClientDetailView(QWidget):
     # ────────────────────────────────────────────────────────────
 
     def load_client(self, client: dict):
-        """
-        Populate the view with client data.
-
-        Expected keys: id, full_name, phone, notes, is_active,
-                       total_reservations, outstanding, created_at
-        TODO: wire to API — GET /api/clients/{id}
-        """
+        """Entry point — receives a client dict from the list view,
+        then immediately fetches full history from the API."""
         self._client = client
+        client_id = client.get("id")
+        if client_id:
+            self._api.get(
+                f"/clients/{client_id}/history",
+                self._on_history_loaded,
+                self._on_error,
+            )
+        else:
+            self._populate(client, [], [])
+
+    # ────────────────────────────────────────────────────────────
+    #  API CALLBACKS
+    # ────────────────────────────────────────────────────────────
+
+    def _on_history_loaded(self, data: dict):
+        """
+        Expected shape:
+        {
+            "client": { id, full_name, phone, phone_display, notes,
+                        is_active, total_reservations, outstanding_balance,
+                        last_rental, created_at, updated_at },
+            "stats": {},
+            "reservations": [
+                { id, start_date, end_date, status, total_price,
+                  total_paid, remaining_balance, pieces_count, created_at }
+            ]
+        }
+        """
+        client       = data.get("client", self._client)
+        reservations = data.get("reservations", [])
+        stats        = data.get("stats", {})
+
+        # Keep local copy up to date
+        self._client = client
+
+        self._populate(client, reservations, stats)
+
+    def _on_error(self, msg: str):
+        print(f"[ClientDetailView] API error: {msg}")
+
+    # ────────────────────────────────────────────────────────────
+    #  POPULATE
+    # ────────────────────────────────────────────────────────────
+
+    def _populate(self, client: dict, reservations: list, stats: dict):
         name = client.get("full_name", "—")
 
-        # Top bar
+        # ── Top bar ──────────────────────────────────────────
         self._title_lbl.setText(name)
         status = "active" if client.get("is_active", True) else "inactive"
-        # Swap badge widget inside container
         while self._badge_ctr_lay.count():
             w = self._badge_ctr_lay.takeAt(0).widget()
             if w:
                 w.deleteLater()
         self._badge_ctr_lay.addWidget(StatusBadge(status))
 
-        # Info card
+        # ── Info card ────────────────────────────────────────
         initials = "".join(w[0].upper() for w in name.split()[:2]) if name != "—" else "?"
         self._avatar_lbl.setText(initials)
         self._card_name.setText(name)
@@ -324,18 +343,71 @@ class ClientDetailView(QWidget):
         since = client.get("created_at", "")
         self._card_since.setText(f"Member since {since[:10]}" if since else "Member since —")
 
-        self._set_icon_text(self._phone_row, _fmt_phone(client.get("phone", "")) or "No phone")
+        phone_display = client.get("phone_display") or _fmt_phone(client.get("phone", ""))
+        self._set_icon_text(self._phone_row, phone_display or "No phone")
         self._set_icon_text(self._notes_row, client.get("notes", "") or "No notes")
 
-        total_spent = sum(p["amount"] for p in SAMPLE_PAYMENTS)  # TODO: from API
+        # ── Stat boxes ───────────────────────────────────────
+        total_spent = sum(
+            r.get("total_paid", 0) for r in reservations
+        )
         self._set_stat(self._box_rentals,     str(client.get("total_reservations", 0)))
         self._set_stat(self._box_spent,       _fmt_money(total_spent))
-        self._set_stat(self._box_outstanding, _fmt_money(client.get("outstanding", 0)))
+        self._set_stat(self._box_outstanding, _fmt_money(client.get("outstanding_balance", 0)))
 
-        self._load_reservations()
-        self._load_payments()
+        # ── Tables ───────────────────────────────────────────
+        self._load_reservations(reservations)
+        # Payment history not in this endpoint — clear table for now
+        # TODO: wire to GET /api/payments?reservation_id={id} per reservation
+        self._pay_table.clear_rows()
 
-    # ── Helpers ───────────────────────────────────────────────────
+    # ────────────────────────────────────────────────────────────
+    #  TABLE BUILDERS
+    # ────────────────────────────────────────────────────────────
+
+    def _load_reservations(self, reservations: list):
+        self._res_table.clear_rows()
+
+        if not reservations:
+            self._res_table.show_empty("no_reservations")
+            return
+
+        today = date.today()
+        for r in reservations:
+            status_key   = r.get("status", "").lower().replace(" ", "_")
+            status_label = _STATUS_MAP.get(status_key, status_key.title())
+
+            try:
+                end_date = date.fromisoformat(r["end_date"])
+            except (ValueError, KeyError):
+                end_date = today
+
+            is_late  = status_key == "picked_up" and end_date < today
+            row_tint = "#FEF2F2" if is_late else None
+
+            # Payment badge
+            total_price = r.get("total_price", 0)
+            total_paid  = r.get("total_paid", 0)
+            if total_paid <= 0:
+                pay_label = "Unpaid"
+            elif total_paid < total_price:
+                pay_label = "Partial"
+            else:
+                pay_label = "Paid"
+
+            self._res_table.add_row([
+                (f"#{r['id']}",                    1),
+                (f"Pieces ×{r.get('pieces_count', 0)}", 2),
+                (r.get("start_date", "—"),         2),
+                (r.get("end_date", "—"),           2),
+                (StatusBadge(status_label),        2),
+                (_fmt_money(total_price),          2),
+                (StatusBadge(pay_label),           2),
+            ], tint=row_tint)
+
+    # ────────────────────────────────────────────────────────────
+    #  HELPERS
+    # ────────────────────────────────────────────────────────────
 
     def _set_icon_text(self, row: QWidget, text: str):
         lbl = row.findChild(QLabel, "_icon_text")
@@ -347,55 +419,6 @@ class ClientDetailView(QWidget):
         if lbl:
             lbl.setText(value)
 
-    def _load_reservations(self):
-        """TODO: wire to API."""
-        self._res_table.clear_rows()
-        today = date.today()
-        for r in SAMPLE_RESERVATIONS:
-            status_key = r["status"].lower().replace(" ", "_")
-            status_label = _STATUS_MAP.get(status_key, status_key.title())
-
-            total = r["total"]
-            paid  = r["paid"]
-            if paid <= 0:
-                payment_label = "Unpaid"
-            elif paid < total:
-                payment_label = "Partial"
-            else:
-                payment_label = "Paid"
-
-            try:
-                end_date = date.fromisoformat(r["return_date"])
-            except ValueError:
-                end_date = today
-
-            is_late = status_key == "picked_up" and end_date < today
-            row_tint = "#FEF2F2" if is_late else None
-
-            actions = IconBtn("fa5s.list-alt", "#1F4788", "View Details")
-            actions.clicked.connect(lambda _=False, rid=r["id"]: self.open_reservation.emit(rid))
-
-            self._res_table.add_row([
-                (f"#{r['id']}",            1),
-                (r["pieces"],              2),
-                (r["pickup"],              2),
-                (r["return_date"],         2),
-                (StatusBadge(status_label), 2),
-                (StatusBadge(payment_label), 2),
-                (actions,                  2),
-            ], tint=row_tint)
-
-    def _load_payments(self):
-        """TODO: wire to API."""
-        self._pay_table.clear_rows()
-        for p in SAMPLE_PAYMENTS:
-            self._pay_table.add_row([
-                (p["date"], 2),
-                (_fmt_money(p["amount"]), 2),
-                (p["method"], 2),
-                (p["type"], 2),
-            ])
-
     # ────────────────────────────────────────────────────────────
     #  EVENTS
     # ────────────────────────────────────────────────────────────
@@ -406,8 +429,19 @@ class ClientDetailView(QWidget):
         from ui.views.clients.client_form_dialog import ClientFormDialog
         dlg = ClientFormDialog(parent=self)
         dlg.set_data(self._client)
-        dlg.saved.connect(lambda data: (self._client.update(data), self.load_client(self._client)))
+        dlg.saved.connect(self._on_client_updated)
         dlg.exec()
+
+    def _on_client_updated(self, data: dict):
+        client_id = self._client.get("id")
+        if not client_id:
+            return
+        self._api.put(
+            f"/clients/{client_id}",
+            data,
+            lambda _: self.load_client(self._client),  # reload fresh from API
+            self._on_error,
+        )
 
     def _on_new_reservation(self):
         cid = self._client.get("id", 0)
