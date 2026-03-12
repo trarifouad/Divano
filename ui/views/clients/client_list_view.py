@@ -35,6 +35,7 @@ from ui.views.api_client import ApiClient
 
 # ── Main View ──────────────────────────────────────────────────────────────
 
+
 class ClientListView(QWidget):
     """Client section: internal stack with list page and detail page.
 
@@ -82,15 +83,17 @@ class ClientListView(QWidget):
         list_layout.addSpacing(20)
 
         self._table = DataTable()
-        self._table.set_header([
-            ("ID", 1),
-            ("Full Name", 3),
-            ("Phone", 2),
-            ("Reservations", 2),
-            ("Last Rental", 2),
-            ("Status", 2),
-            ("Actions", 3),
-        ])
+        self._table.set_header(
+            [
+                ("ID", 1),
+                ("Full Name", 3),
+                ("Phone", 2),
+                ("Reservations", 2),
+                ("Last Rental", 2),
+                ("Status", 2),
+                ("Actions", 3),
+            ]
+        )
         list_layout.addWidget(self._table, 1)
         self._stack.addWidget(list_page)
 
@@ -113,8 +116,8 @@ class ClientListView(QWidget):
 
     def _build_stats_bar(self) -> QWidget:
         self._stats = StatsBar()
-        self._stats.add_stat("total",    "#1C2C55", "Total Clients")
-        self._stats.add_stat("active",   "#28A745", "Active")
+        self._stats.add_stat("total", "#1C2C55", "Total Clients")
+        self._stats.add_stat("active", "#28A745", "Active")
         self._stats.add_stat("inactive", "#6C757D", "Inactive")
         return self._stats
 
@@ -128,7 +131,11 @@ class ClientListView(QWidget):
         self._tab_group.setExclusive(True)
         self._tabs: dict[str, QPushButton] = {}
 
-        for key, label in [("all", "All"), ("active", "Active"), ("inactive", "Inactive")]:
+        for key, label in [
+            ("all", "All"),
+            ("active", "Active"),
+            ("inactive", "Inactive"),
+        ]:
             btn = QPushButton(f"  {label}  ")
             btn.setCheckable(True)
             btn.setObjectName("res_filter_tab")
@@ -209,6 +216,7 @@ class ClientListView(QWidget):
 
     def _on_add_client(self):
         from ui.views.clients.client_form_dialog import ClientFormDialog
+
         dlg = ClientFormDialog(parent=self)
         dlg.saved.connect(self._on_client_saved)
         dlg.exec()
@@ -245,6 +253,7 @@ class ClientListView(QWidget):
         if not client:
             return
         from ui.views.clients.client_form_dialog import ClientFormDialog
+
         dlg = ClientFormDialog(parent=self)
         dlg.set_data(client)
         dlg.saved.connect(self._on_client_saved)
@@ -298,6 +307,7 @@ class ClientListView(QWidget):
 
     def _connect_empty_action(self):
         from ui.widgets.empty_state import EmptyState
+
         for i in range(self._table._rows_layout.count()):
             item = self._table._rows_layout.itemAt(i)
             widget = item.widget() if item else None

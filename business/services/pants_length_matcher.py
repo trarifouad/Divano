@@ -31,18 +31,22 @@ class PantsLengthMatcher:
 
         # Filter by size if specified
         if size:
-            pieces = [p for p in pieces if p.size == size]
+            # size might be numeric for costume pieces
+            size_str = str(size)
+            pieces = [p for p in pieces if str(p.size_numeric) == size_str or (p.size_text and p.size_text.value == size_str)]
 
-        # Filter only available pieces
-        pieces = [p for p in pieces if p.status == "available"]
+        # Filter only available pieces (not lost, not damaged)
+        # We don't check date overlap here as this is just a matcher
+        from config.enums import Condition
+        pieces = [p for p in pieces if not p.is_lost and p.condition != Condition.DAMAGED]
 
         # Calculate matches
         matches = []
         for piece in pieces:
-            if piece.pants_length_cm is None:
+            if piece.current_length is None:
                 continue
 
-            difference = abs(piece.pants_length_cm - desired_length_cm)
+            difference = abs(piece.current_length - desired_length_cm)
 
             # Only include if within tolerance
             if difference <= tolerance_cm:
@@ -66,10 +70,9 @@ class PantsLengthMatcher:
             suggestions.append(
                 {
                     "piece": piece,
-                    "length_cm": piece.pants_length_cm,
+                    "length_cm": piece.current_length,
                     "difference_cm": difference,
-                    "size": piece.size,
-                    "color": piece.color,
+                    "size": piece.display_size,
                     "match_quality": self._get_match_quality(difference),
                 }
             )

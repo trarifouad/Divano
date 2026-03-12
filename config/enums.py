@@ -78,6 +78,7 @@ class ReservationStatus(Enum):
     RETURNED = "returned"
     CLEANING = "cleaning"
     CANCELLED = "cancelled"
+    COMPLETED = "completed"
 
 
 # ──────────────────────────────────────────────

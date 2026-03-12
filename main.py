@@ -1,4 +1,4 @@
-""" Main Entry Point """
+"""Main Entry Point"""
 
 import sys
 import os
@@ -19,7 +19,7 @@ from utils.logger import setup_logger
 import multiprocessing
 from server.launcher import ServerLauncher
 
-# http://127.0.0.1:8000/api/docs for documentation
+# http://127.0.0.1:8000/api/v1/docs for documentation
 
 
 def main():
@@ -119,7 +119,7 @@ def main():
         if result == 0:
             logger.info("First-run wizard cancelled — exiting")
             sys.exit(0)
-        logger.info("✅ Owner account created")
+        logger.info("First-run wizard completed")
 
     # ── Step 2: Show login, then main window ───────────────────
     login = LoginScreen()

@@ -18,8 +18,13 @@ Auto-refreshes every 60 seconds via QTimer.
 from datetime import date, timedelta
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QFrame, QScrollArea, QSizePolicy,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QFrame,
+    QScrollArea,
+    QSizePolicy,
 )
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QFont
@@ -35,17 +40,65 @@ from ui.widgets.status_badge import StatusBadge
 _TODAY = date.today()
 
 _SAMPLE_RESERVATIONS = [
-    {"id": "R-041", "client": "Ahmed Ben Ali",   "pickup": _TODAY,                        "return_": _TODAY + timedelta(days=3), "status": "Confirmed", "payment": "Paid"},
-    {"id": "R-039", "client": "Youssef Khelifi", "pickup": _TODAY,                        "return_": _TODAY + timedelta(days=2), "status": "Confirmed", "payment": "Partial"},
-    {"id": "R-037", "client": "Mohamed Saidi",   "pickup": _TODAY - timedelta(days=1),    "return_": _TODAY,                     "status": "PickedUp",  "payment": "Paid"},
-    {"id": "R-035", "client": "Karim Bouzid",    "pickup": _TODAY - timedelta(days=2),    "return_": _TODAY,                     "status": "PickedUp",  "payment": "Unpaid"},
+    {
+        "id": "R-041",
+        "client": "Ahmed Ben Ali",
+        "pickup": _TODAY,
+        "return_": _TODAY + timedelta(days=3),
+        "status": "Confirmed",
+        "payment": "Paid",
+    },
+    {
+        "id": "R-039",
+        "client": "Youssef Khelifi",
+        "pickup": _TODAY,
+        "return_": _TODAY + timedelta(days=2),
+        "status": "Confirmed",
+        "payment": "Partial",
+    },
+    {
+        "id": "R-037",
+        "client": "Mohamed Saidi",
+        "pickup": _TODAY - timedelta(days=1),
+        "return_": _TODAY,
+        "status": "PickedUp",
+        "payment": "Paid",
+    },
+    {
+        "id": "R-035",
+        "client": "Karim Bouzid",
+        "pickup": _TODAY - timedelta(days=2),
+        "return_": _TODAY,
+        "status": "PickedUp",
+        "payment": "Unpaid",
+    },
 ]
 
 _SAMPLE_ALERTS: list[dict] = [
-    {"type": "late",    "client": "Omar Benali",  "detail": "2 days overdue",        "res_id": "R-028"},
-    {"type": "late",    "client": "Samir Hadj",   "detail": "1 day overdue",         "res_id": "R-031"},
-    {"type": "payment", "client": "Karim Bouzid", "detail": "5,000 DZD outstanding", "res_id": "R-035"},
-    {"type": "payment", "client": "Rafik Amrani", "detail": "3,500 DZD outstanding", "res_id": "R-033"},
+    {
+        "type": "late",
+        "client": "Omar Benali",
+        "detail": "2 days overdue",
+        "res_id": "R-028",
+    },
+    {
+        "type": "late",
+        "client": "Samir Hadj",
+        "detail": "1 day overdue",
+        "res_id": "R-031",
+    },
+    {
+        "type": "payment",
+        "client": "Karim Bouzid",
+        "detail": "5,000 DZD outstanding",
+        "res_id": "R-035",
+    },
+    {
+        "type": "payment",
+        "client": "Rafik Amrani",
+        "detail": "3,500 DZD outstanding",
+        "res_id": "R-033",
+    },
 ]
 
 
@@ -96,13 +149,17 @@ class DashboardView(QWidget):
         cards_row = QHBoxLayout()
         cards_row.setSpacing(16)
 
-        self._card_pickups  = StatCard("Pickups Today",       "#1F4788", "fa5s.arrow-up")
-        self._card_returns  = StatCard("Returns Due Today",   "#F57C00", "fa5s.arrow-down")
-        self._card_cleaning = StatCard("Items in Cleaning",   "#9C27B0", "fa5s.broom")
-        self._card_revenue  = StatCard("Month Revenue (DZD)", "#28A745", "fa5s.coins")
+        self._card_pickups = StatCard("Pickups Today", "#1F4788", "fa5s.arrow-up")
+        self._card_returns = StatCard("Returns Due Today", "#F57C00", "fa5s.arrow-down")
+        self._card_cleaning = StatCard("Items in Cleaning", "#9C27B0", "fa5s.broom")
+        self._card_revenue = StatCard("Month Revenue (DZD)", "#28A745", "fa5s.coins")
 
-        for card in (self._card_pickups, self._card_returns,
-                     self._card_cleaning, self._card_revenue):
+        for card in (
+            self._card_pickups,
+            self._card_returns,
+            self._card_cleaning,
+            self._card_revenue,
+        ):
             cards_row.addWidget(card)
 
         root.addLayout(cards_row)
@@ -111,9 +168,13 @@ class DashboardView(QWidget):
         actions_row = QHBoxLayout()
         actions_row.setSpacing(12)
 
-        self._btn_new_res    = Btn("New Reservation", "fa5s.calendar-plus", "primary",   size=42)
-        self._btn_add_client = Btn("Add Client",      "fa5s.user-plus",     "primary",   size=42)
-        self._btn_checkin    = Btn("Check In / Out",   "fa5s.exchange-alt",  "secondary", size=42)
+        self._btn_new_res = Btn(
+            "New Reservation", "fa5s.calendar-plus", "primary", size=42
+        )
+        self._btn_add_client = Btn("Add Client", "fa5s.user-plus", "primary", size=42)
+        self._btn_checkin = Btn(
+            "Check In / Out", "fa5s.exchange-alt", "secondary", size=42
+        )
 
         for btn in (self._btn_new_res, self._btn_add_client, self._btn_checkin):
             btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
@@ -134,10 +195,16 @@ class DashboardView(QWidget):
         left_col.addWidget(left_title)
 
         self._table = DataTable()
-        self._table.set_header([
-            ("ID", 1), ("Client", 2), ("Pickup", 2),
-            ("Return", 2), ("Status", 2), ("Payment", 2),
-        ])
+        self._table.set_header(
+            [
+                ("ID", 1),
+                ("Client", 2),
+                ("Pickup", 2),
+                ("Return", 2),
+                ("Status", 2),
+                ("Payment", 2),
+            ]
+        )
         left_col.addWidget(self._table, stretch=1)
         bottom.addLayout(left_col, stretch=3)
 
@@ -152,7 +219,8 @@ class DashboardView(QWidget):
         self._alerts_scroll.setWidgetResizable(True)
         self._alerts_scroll.setFrameShape(QFrame.Shape.NoFrame)
         self._alerts_scroll.setHorizontalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
 
         self._alerts_container = QWidget()
         self._alerts_container.setObjectName("dash_alerts_container")
@@ -177,13 +245,21 @@ class DashboardView(QWidget):
 
         # Stat cards  # TODO: wire to API
         self._card_pickups.set_value(
-            sum(1 for r in _SAMPLE_RESERVATIONS
-                if r["pickup"] == _TODAY and r["status"] == "Confirmed"))
+            sum(
+                1
+                for r in _SAMPLE_RESERVATIONS
+                if r["pickup"] == _TODAY and r["status"] == "Confirmed"
+            )
+        )
         self._card_returns.set_value(
-            sum(1 for r in _SAMPLE_RESERVATIONS
-                if r["return_"] == _TODAY and r["status"] == "PickedUp"))
-        self._card_cleaning.set_value(7)        # TODO: GET /api/cleaning/queue
-        self._card_revenue.set_value("45,000")  # TODO: GET /api/payments
+            sum(
+                1
+                for r in _SAMPLE_RESERVATIONS
+                if r["return_"] == _TODAY and r["status"] == "PickedUp"
+            )
+        )
+        self._card_cleaning.set_value(7)  # TODO: GET /api/v1/cleaning/queue
+        self._card_revenue.set_value("45,000")  # TODO: GET /api/v1/payments
 
         self._fill_table()
         self._fill_alerts()
@@ -191,18 +267,20 @@ class DashboardView(QWidget):
     def _fill_table(self):
         """Populate the Today's Reservations table."""
         self._table.clear_rows()
-        # TODO: wire to API — GET /api/reservations?date_from=today&date_to=today
+        # TODO: wire to API — GET /api/v1/reservations?date_from=today&date_to=today
         for r in _SAMPLE_RESERVATIONS:
-            status_badge  = StatusBadge(r["status"].lower())
+            status_badge = StatusBadge(r["status"].lower())
             payment_badge = StatusBadge(r["payment"].lower())
-            self._table.add_row([
-                (r["id"], 1),
-                (r["client"], 2),
-                (r["pickup"].strftime("%d %b"), 2),
-                (r["return_"].strftime("%d %b"), 2),
-                (status_badge, 2),
-                (payment_badge, 2),
-            ])
+            self._table.add_row(
+                [
+                    (r["id"], 1),
+                    (r["client"], 2),
+                    (r["pickup"].strftime("%d %b"), 2),
+                    (r["return_"].strftime("%d %b"), 2),
+                    (status_badge, 2),
+                    (payment_badge, 2),
+                ]
+            )
         if not _SAMPLE_RESERVATIONS:
             self._table.show_empty("no_reservations")
 
@@ -222,14 +300,13 @@ class DashboardView(QWidget):
         # TODO: wire to API
         for alert in _SAMPLE_ALERTS:
             card = self._alert_card(alert)
-            self._alerts_layout.insertWidget(
-                self._alerts_layout.count() - 1, card)
+            self._alerts_layout.insertWidget(self._alerts_layout.count() - 1, card)
 
     # ── Alert card builder ─────────────────────────────────────
 
     def _alert_card(self, alert: dict) -> QFrame:
         is_late = alert["type"] == "late"
-        accent  = "#DC3545" if is_late else "#F57C00"
+        accent = "#DC3545" if is_late else "#F57C00"
 
         card = QFrame()
         card.setObjectName("dash_alert_card")
@@ -271,8 +348,7 @@ class DashboardView(QWidget):
         lbl = QLabel("✅  All clear — no alerts right now.")
         lbl.setObjectName("dash_all_clear")
         lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._alerts_layout.insertWidget(
-            self._alerts_layout.count() - 1, lbl)
+        self._alerts_layout.insertWidget(self._alerts_layout.count() - 1, lbl)
 
     # ══════════════════════════════════════════════════════════
     #  PUBLIC API
