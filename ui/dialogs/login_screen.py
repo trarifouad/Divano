@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
     QSizePolicy,
     QDialog,
     QComboBox,
+    QGraphicsBlurEffect,
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QSize
 from PyQt6.QtGui import (
@@ -972,8 +973,21 @@ class LoginScreen(QWidget):
         self._selected_user: dict | None = None
         self._user_cards: list[_UserCard] = []
         self._add_card: QPushButton | None = None
+        self._blur_effect = None
         self._build_ui()
         self._load_users()
+
+    def show_dialog(self, dialog: QDialog):
+        """Show a dialog with blur effect on the login screen."""
+        # Apply blur to this widget before showing dialog
+        self._blur_effect = QGraphicsBlurEffect()
+        self._blur_effect.setBlurRadius(2)
+        self._blur_effect.setBlurHints(QGraphicsBlurEffect.BlurHint.QualityHint)
+        self.setGraphicsEffect(self._blur_effect)
+        dialog.exec()
+        # Remove blur after dialog closes
+        self.setGraphicsEffect(None)
+        self._blur_effect = None
 
     # ── Build ──────────────────────────────────────────────────
 
@@ -1220,12 +1234,12 @@ class LoginScreen(QWidget):
     def _open_employee_management(self):
         dlg = _EmployeeManagementDialog(self)
         dlg.action_completed.connect(self.reload_users)
-        dlg.exec()
+        self.show_dialog(dlg)
 
     def _open_add_employee(self):
         dlg = _AddEmployeeDialog(self)
         dlg.employee_added.connect(self.reload_users)
-        dlg.exec()
+        self.show_dialog(dlg)
 
     # ── Public ─────────────────────────────────────────────────
 

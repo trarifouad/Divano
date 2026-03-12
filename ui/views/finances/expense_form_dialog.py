@@ -67,7 +67,7 @@ class ExpenseFormDialog(_BaseFormDialog):
             title="Add New Expense",
             subtitle="Record a business expense",
             icon="fa5s.receipt",
-            width=480,
+            width=600,
             parent=parent,
         )
 

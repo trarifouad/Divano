@@ -27,9 +27,11 @@ from PyQt6.QtWidgets import (
     QLineEdit, QTextEdit, QComboBox, QSpinBox, QDoubleSpinBox,
     QCheckBox, QFileDialog, QFrame, QScrollArea, QGridLayout,
     QPushButton, QButtonGroup, QRadioButton, QSizePolicy,
+    QAbstractScrollArea,
+    QGraphicsBlurEffect, QGraphicsDropShadowEffect,
 )
 from PyQt6.QtCore import Qt, pyqtSignal  # QDate removed — unused
-from PyQt6.QtGui import QFont, QPixmap, QColor, QPainter, QPainterPath
+from PyQt6.QtGui import QFont, QPixmap, QColor, QPainter, QPainterPath, QGuiApplication
 
 from ui.widgets.action_buttons import Btn, Footer
 
@@ -100,6 +102,12 @@ class _BaseFormDialog(QDialog):
                             Qt.WindowType.WindowCloseButtonHint)
         self.setModal(True)
         self.setMinimumWidth(width)
+        self._did_autosize = False
+
+        # Store parent for blur effect
+        self._parent_widget = parent
+        self._parent_blur_effect = None
+        self._parent_old_style = ""
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -112,6 +120,9 @@ class _BaseFormDialog(QDialog):
         # ── Scrollable body ─────────────────────────────────────
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        # Let the dialog's initial size hint reflect the content so we only show
+        # scrollbars when the form truly doesn't fit on screen.
+        scroll.setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContentsOnFirstShow)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         # Scrollbar styles removed from here — handled by style.qss QScrollBar rules
 
@@ -132,9 +143,63 @@ class _BaseFormDialog(QDialog):
         footer.save.connect(self._on_save)
         root.addWidget(footer)
 
-        # SetFixedSize constraint auto-sizes height without fighting setMinimumWidth
-        # — replaces the old adjustSize() call which could fight layout geometry
-        root.setSizeConstraint(QVBoxLayout.SizeConstraint.SetFixedSize)
+    def _autosize_to_contents_once(self):
+        if self._did_autosize:
+            return
+        self._did_autosize = True
+
+        lay = self.layout()
+        if lay:
+            lay.activate()
+
+        self.adjustSize()
+
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        if not screen:
+            return
+
+        avail = screen.availableGeometry()
+        max_w = int(avail.width() * 0.92)
+        max_h = int(avail.height() * 0.92)
+
+        hint = self.sizeHint()
+        target_w = max(hint.width(), self.minimumWidth())
+        target_h = hint.height()
+
+        target_w = min(target_w, max_w)
+        target_h = min(target_h, max_h)
+
+        # Keep the same non-resizable behavior as before, but with a better fit.
+        self.setFixedSize(target_w, target_h)
+
+    def showEvent(self, event):
+        """Apply blur effect to parent and shadow to dialog when dialog opens."""
+        super().showEvent(event)
+
+        self._autosize_to_contents_once()
+        
+        # Add shadow to the dialog itself
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(15)
+        shadow.setOffset(0, 4)
+        shadow.setColor(QColor(0, 0, 0, 60))
+        self.setGraphicsEffect(shadow)
+        
+        # Apply blur effect to parent
+        if self._parent_widget:
+            self._parent_blur_effect = QGraphicsBlurEffect()
+            self._parent_blur_effect.setBlurRadius(3)
+            self._parent_blur_effect.setBlurHints(QGraphicsBlurEffect.BlurHint.QualityHint)
+            self._parent_widget.setGraphicsEffect(self._parent_blur_effect)
+
+    def done(self, result):
+        """Remove blur effect when dialog closes."""
+        if self._parent_widget and self._parent_blur_effect:
+            self._parent_widget.setGraphicsEffect(None)
+            self._parent_blur_effect = None
+        # Remove shadow from dialog
+        self.setGraphicsEffect(None)
+        super().done(result)
 
     def _build_header(self, title: str, subtitle: str, icon_name: str) -> QWidget:
         w = QWidget()
@@ -274,7 +339,7 @@ class SeriesFormDialog(_BaseFormDialog):
             title="New Costume Series",
             subtitle="Ajouter une nouvelle série de costumes",
             icon="fa5s.tshirt",
-            width=560,
+            width=740,
             parent=parent,
         )
 
@@ -474,7 +539,7 @@ class ChemiseFormDialog(_BaseFormDialog):
             title="New Chemise",
             subtitle="Ajouter un nouveau modèle de chemise",
             icon="fa5s.tshirt",
-            width=520,
+            width=620,
             parent=parent,
         )
 
@@ -587,7 +652,7 @@ class ChaussureFormDialog(_BaseFormDialog):
             title="New Chaussures",
             subtitle="Ajouter un nouveau modèle de chaussures",
             icon="fa5s.shoe-prints",
-            width=520,
+            width=700,
             parent=parent,
         )
 
@@ -707,7 +772,7 @@ class AccessoireFormDialog(_BaseFormDialog):
             title="New Accessoire",
             subtitle="Ajouter un nouvel accessoire",
             icon="fa5s.star",
-            width=480,
+            width=580,
             parent=parent,
         )
 

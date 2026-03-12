@@ -47,7 +47,7 @@ class ClientFormDialog(_BaseFormDialog):
             title="New Client",
             subtitle="Add a new client to the system",
             icon="fa5s.user-plus",
-            width=300,
+            width=520,
             parent=parent,
         )
 
@@ -64,6 +64,7 @@ class ClientFormDialog(_BaseFormDialog):
         # Full Name
         inner.addWidget(_label("Full Name", required=True))
         self._name = self._line("e.g. Ahmed Ben Ali")
+        self._name.setMinimumWidth(400)
         inner.addWidget(self._name)
 
         # Phone
@@ -90,6 +91,7 @@ class ClientFormDialog(_BaseFormDialog):
 
         self._phone = self._line("5 XX XX XX XX")
         self._phone.setMaxLength(13)  # allow spaces: "5 55 12 34 56"
+        self._phone.setMinimumWidth(330)
         self._phone.setStyleSheet("""
             QLineEdit {
                 border-top-left-radius: 0px;
@@ -116,6 +118,7 @@ class ClientFormDialog(_BaseFormDialog):
 
         inner2.addWidget(_label("Notes"))
         self._notes = self._textarea("Any relevant notes about this client…")
+        self._notes.setMinimumWidth(400)
         inner2.addWidget(self._notes)
 
         self._body.addWidget(card2)

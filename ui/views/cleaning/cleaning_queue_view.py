@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QButtonGroup, QPushButton,
+    QButtonGroup, QPushButton, QSizePolicy,
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QCursor
@@ -141,6 +141,7 @@ class CleaningQueueView(QWidget):
 
     def _build_ui(self):
         root = QVBoxLayout(self)
+        self._root_layout = root
         root.setContentsMargins(32, 24, 32, 32)
         root.setSpacing(0)
 
@@ -156,13 +157,19 @@ class CleaningQueueView(QWidget):
         root.addWidget(self._build_filter_bar())
         root.addSpacing(20)
 
-        # ── Active cleaning table ──────────────────────────────
-        active_label = QLabel("Active — In Progress")
-        active_label.setObjectName("section_title")
-        root.addWidget(active_label)
-        root.addSpacing(8)
+        # ── Active section ─────────────────────────────────────
+        self._active_section = QWidget()
+        active_lay = QVBoxLayout(self._active_section)
+        active_lay.setContentsMargins(0, 0, 0, 0)
+        active_lay.setSpacing(0)
+
+        self._active_label = QLabel("Active — In Progress")
+        self._active_label.setObjectName("section_title")
+        active_lay.addWidget(self._active_label)
+        active_lay.addSpacing(8)
 
         self._active_table = DataTable()
+        self._active_table.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._active_table.set_header([
             ("Piece ID", 1),
             ("Series", 3),
@@ -171,17 +178,28 @@ class CleaningQueueView(QWidget):
             ("Time Remaining", 2),
             ("Actions", 3),
         ])
-        self._active_table.setFixedHeight(300)
-        root.addWidget(self._active_table)
-        root.addSpacing(24)
+        self._active_table.setMinimumHeight(300)
+        active_lay.addWidget(self._active_table, 1)
 
-        # ── Completed today table ──────────────────────────────
-        done_label = QLabel("Completed Today")
-        done_label.setObjectName("section_title")
-        root.addWidget(done_label)
-        root.addSpacing(8)
+        root.addWidget(self._active_section)
+
+        self._between_sections_spacer = QWidget()
+        self._between_sections_spacer.setFixedHeight(24)
+        root.addWidget(self._between_sections_spacer)
+
+        # ── Completed section ──────────────────────────────────
+        self._completed_section = QWidget()
+        done_lay = QVBoxLayout(self._completed_section)
+        done_lay.setContentsMargins(0, 0, 0, 0)
+        done_lay.setSpacing(0)
+
+        self._done_label = QLabel("Completed Today")
+        self._done_label.setObjectName("section_title")
+        done_lay.addWidget(self._done_label)
+        done_lay.addSpacing(8)
 
         self._completed_table = DataTable()
+        self._completed_table.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._completed_table.set_header([
             ("Piece ID", 1),
             ("Series", 3),
@@ -190,7 +208,23 @@ class CleaningQueueView(QWidget):
             ("Duration", 2),
             ("Status", 2),
         ])
-        root.addWidget(self._completed_table, 1)
+        self._completed_table.setMinimumHeight(300)
+        done_lay.addWidget(self._completed_table, 1)
+
+        root.addWidget(self._completed_section, 1)
+
+    def _set_active_table_compact(self, compact: bool):
+        """
+        When both sections are visible we keep the active table compact.
+        When it's the only visible section we let it expand to fill the page.
+        """
+        if compact:
+            self._active_table.setFixedHeight(300)
+            self._active_table.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        else:
+            self._active_table.setMinimumHeight(300)
+            self._active_table.setMaximumHeight(16777215)
+            self._active_table.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     # ── Header ──
 
@@ -288,10 +322,26 @@ class CleaningQueueView(QWidget):
         show_active = self._active_filter in ("all", "active")
         show_completed = self._active_filter in ("all", "completed")
 
+        # Toggle sections + stretch so the visible table fills the page
+        self._active_section.setVisible(show_active)
+        self._completed_section.setVisible(show_completed)
+        self._between_sections_spacer.setVisible(show_active and show_completed)
+
+        if show_active and show_completed:
+            self._set_active_table_compact(True)
+            self._root_layout.setStretchFactor(self._active_section, 0)
+            self._root_layout.setStretchFactor(self._completed_section, 1)
+        elif show_active:
+            self._set_active_table_compact(False)
+            self._root_layout.setStretchFactor(self._active_section, 1)
+            self._root_layout.setStretchFactor(self._completed_section, 0)
+        elif show_completed:
+            self._set_active_table_compact(True)
+            self._root_layout.setStretchFactor(self._active_section, 0)
+            self._root_layout.setStretchFactor(self._completed_section, 1)
+
         # Rebuild active table
         self._active_table.clear_rows()
-        self._active_table.setVisible(show_active)
-        # Also toggle the section_title above (parent layout handles this)
 
         if show_active:
             if not active:
@@ -302,7 +352,6 @@ class CleaningQueueView(QWidget):
 
         # Rebuild completed table
         self._completed_table.clear_rows()
-        self._completed_table.setVisible(show_completed)
 
         if show_completed:
             if not completed:

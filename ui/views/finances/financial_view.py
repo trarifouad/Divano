@@ -348,7 +348,7 @@ class FinancialView(QWidget):
         ]:
             btn = QPushButton()
             btn.setCheckable(True)
-            btn.setObjectName("fin_filter_tab")
+            btn.setObjectName("res_filter_tab")
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             btn.setFixedHeight(34)
 

@@ -8,12 +8,12 @@ from PyQt6.QtCore import pyqtSignal
 from ui.widgets.sidebar import Sidebar
 from ui.widgets.top_bar import TopBar
 from ui.components.session import Session
-
 # === VIEW IMPORTS ===
 from ui.views.dashboard.dashboard_view import DashboardView
 from ui.views.clients.client_list_view import ClientListView
 from ui.views.inventory.inventory_view import InventoryView
 from ui.views.reservations.reservation_list_view import ReservationListView
+from ui.views.reservations.reservation_form_view import ReservationFormView
 from ui.views.cleaning.cleaning_queue_view import CleaningQueueView
 from ui.views.finances.financial_view import FinancialView
 from ui.views.reports.reports_dashboard import ReportsDashboard
@@ -87,6 +87,7 @@ class MainWindow(QMainWindow):
             "clients":      ("Clients",      "Search clients...",        ClientListView),
             "inventory":    ("Inventory",    "Search inventory...",      InventoryView),
             "reservations": ("Reservations", "Search reservations...",   ReservationListView),
+            "new_reservation": ("New Reservation", None,                 ReservationFormView),
             "finances":     ("Finances",     "Search transactions...",   FinancialView),
             "cleaning":     ("Cleaning",     "Search cleaning tasks...", CleaningQueueView),
             "reports":      ("Reports",      "Search reports...",        ReportsDashboard),
@@ -100,8 +101,18 @@ class MainWindow(QMainWindow):
             self._top_bars.append(top_bar)
             self.views[view_name] = page
             self.content_stack.addWidget(page)
+            
+            # Connect reservation form go_back signal to return to dashboard
+            if view_name == "new_reservation" and hasattr(content_widget, 'go_back'):
+                content_widget.go_back.connect(lambda: self.switch_view("dashboard"))
 
         self.content_stack.setCurrentWidget(self.views["dashboard"])
+
+    def go_to_reservation_form(self):
+        """Switch to the new reservation form view."""
+        if "new_reservation" in self.views:
+            self.content_stack.setCurrentWidget(self.views["new_reservation"])
+            print("🔄 Switched to: new_reservation")
 
     def _wrap_with_topbar(self, title, search_placeholder,
                           content_widget) -> tuple[QWidget, TopBar]:
