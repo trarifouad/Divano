@@ -58,10 +58,24 @@ class DashboardView(QWidget):
         self._build_ui()
         self._populate()
 
+        # Connect dashboard quick-action buttons
+        self._btn_add_client.clicked.connect(self._on_add_client)
+        self._btn_new_res.clicked.connect(self._on_new_reservation)
+
         # Auto-refresh every 60 s
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.refresh)
         self._timer.start(60_000)
+    def _on_add_client(self):
+        from ui.views.clients.client_form_dialog import ClientFormDialog
+        dlg = ClientFormDialog(parent=self)
+        dlg.exec()
+
+    def _on_new_reservation(self):
+        # Get the main window and switch to reservation form view
+        main_window = self.window()
+        if hasattr(main_window, 'go_to_reservation_form'):
+            main_window.go_to_reservation_form()
 
     # ══════════════════════════════════════════════════════════
     #  BUILD UI

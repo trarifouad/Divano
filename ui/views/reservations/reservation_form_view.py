@@ -27,7 +27,7 @@ from PyQt6.QtWidgets import (
     QButtonGroup, QCompleter, QSizePolicy, QListView,
 )
 
-from ui.widgets.action_buttons import Btn, IconBtn
+from ui.widgets.action_buttons import Btn, btn_add_piece
 from ui.widgets.status_badge   import StatusBadge
 from ui.widgets.date_range_selector import DateRangeSelector
 
@@ -41,6 +41,7 @@ _TEXT_MUTE  = "#64748B"
 _BG_PANEL   = "#F8FAFC"
 _MAX_PANTS_SHORTEN_CM = 10
 _MAX_PANTS_EXTEND_CM  = 2
+_AVAILABILITY_CACHE: dict[tuple[str, str, str], list[dict]] = {}
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  STUB INVENTORY  (mirrors inventory_view.py sample data exactly)
@@ -203,7 +204,29 @@ _STUB_CLIENTS = [
 
 
 def _get_clients() -> list[dict]:
-    return list(_STUB_CLIENTS)
+    # Keep UI client source stable and deduplicated for completer/search.
+    deduped: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for client in _STUB_CLIENTS:
+        name = str(client.get("full_name", "")).strip()
+        phone = str(client.get("phone", "")).strip()
+        key = (name.casefold(), phone)
+        if not name or key in seen:
+            continue
+        seen.add(key)
+        deduped.append({
+            "id": client.get("id"),
+            "full_name": name,
+            "phone": phone,
+        })
+    return deduped
+
+
+def _money_text(value: float | int, *, free_text: str = "Free") -> str:
+    amount = float(value)
+    if amount <= 0:
+        return free_text
+    return f"{amount:,.0f} DZD"
 
 
 def _condition_rank(condition: str) -> int:
@@ -336,7 +359,7 @@ def _describe_pants_candidate(piece: dict, desired_length: int | None) -> dict |
         "priority": "Out of range",
         "priority_order": 5,
         "match_display": match_display,
-        "selectable": True,
+        "selectable": False,
     }
 
 
@@ -404,6 +427,11 @@ def _get_available_pieces_for_type(
     Return available pieces of the given type, enriched with parent series info.
     Replace stub data with a real DB query filtered by [start, end] in production.
     """
+    cache_key = (piece_type, start.isoformat(), end.isoformat())
+    cached = _AVAILABILITY_CACHE.get(cache_key)
+    if cached is not None:
+        return [item.copy() for item in cached]
+
     result: list[dict] = []
 
     if piece_type in _COSTUME_TYPES:
@@ -467,7 +495,8 @@ def _get_available_pieces_for_type(
                         "price":       _EXTRA_PRICE["Accessoire"],
                         "piece_type":  "Accessoire",
                     })
-    return result
+    _AVAILABILITY_CACHE[cache_key] = [item.copy() for item in result]
+    return [item.copy() for item in result]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -521,27 +550,47 @@ def _make_combo(placeholder: str = "") -> QComboBox:
     cb.setFixedHeight(40)
     cb.setFont(QFont("Poppins", 12))
     cb.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+    cb.setMaxVisibleItems(8)
     popup = QListView()
     popup.setObjectName("pieces_combo_popup")
     popup.setFont(QFont("Poppins", 12))
+    popup.setUniformItemSizes(True)
+    popup.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    popup.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
     popup.setMouseTracking(True)
     popup.viewport().setMouseTracking(True)
-    popup.setStyleSheet("""
-        QListView#pieces_combo_popup {
-            font-size: 12px;
-            padding: 0px;
-        }
-        QListView#pieces_combo_popup::item {
-            padding: 5px 10px;
-            min-height: 22px;
-            margin: 0px;
-        }
-    """)
+    _apply_combo_popup_style(popup)
     cb.setView(popup)
     if placeholder:
         cb.addItem(placeholder)
         cb.model().item(0).setEnabled(False)
     return cb
+
+def _apply_combo_popup_style(view: QListView, *, large: bool = False):
+    if not large:
+        view.setStyleSheet("""
+            QListView#pieces_combo_popup {
+                font-size: 12px;
+                padding: 0px;
+            }
+            QListView#pieces_combo_popup::item {
+                padding: 5px 10px;
+                min-height: 22px;
+                margin: 0px;
+            }
+        """)
+        return
+    view.setStyleSheet("""
+        QListView#pieces_combo_popup {
+            font-size: 12px;
+            padding: 4px;
+        }
+        QListView#pieces_combo_popup::item {
+            padding: 7px 12px;
+            min-height: 24px;
+            margin: 0px;
+        }
+    """)
 
 def _vsep() -> QFrame:
     """Thin vertical separator between row cells."""
@@ -710,6 +759,7 @@ class _PieceTypeRow(QFrame):
       3. Clear button resets the whole row
     """
     piece_changed = pyqtSignal()
+    type_changed = pyqtSignal(str)
 
     def __init__(
         self,
@@ -728,6 +778,7 @@ class _PieceTypeRow(QFrame):
         self._suppress_popup = False
 
         self.setObjectName("piece_row")
+        self.setProperty("extra_row", self._type_editable)
         self.setFixedHeight(50)
 
         lay = QHBoxLayout(self)
@@ -742,14 +793,19 @@ class _PieceTypeRow(QFrame):
         tc.setContentsMargins(12, 0, 8, 0)
         tc.setSpacing(6)
         if self._type_editable:
+            self._type_dot = QLabel("●")
+            self._type_dot.setFixedWidth(10)
+            self._type_dot.setStyleSheet("color: #CBD5E1; background: transparent; font-size: 9px;")
+            tc.addWidget(self._type_dot)
             self._type_cb = _make_combo("— type —")
-            self._type_cb.setFixedWidth(_W_TYPE - 16)
-            self._type_cb.addItem("— type —")
-            self._type_cb.model().item(0).setEnabled(False)
+            self._type_cb.setFixedWidth(_W_TYPE - 26)
+            self._type_cb.setMaxVisibleItems(len(_PIECE_TYPES) + 1)
+            self._type_cb.view().setMinimumWidth(self._type_cb.width() + 30)
             for pt in _PIECE_TYPES:
                 self._type_cb.addItem(pt, pt)
             self._type_cb.currentIndexChanged.connect(self._on_type_changed)
             tc.addWidget(self._type_cb)
+            self._apply_type_style()
         else:
             bg, fg = _ROW_COLORS.get(piece_type or "", ("#F1F5F9", "#475569"))
             dot = QLabel("●")
@@ -837,8 +893,9 @@ class _PieceTypeRow(QFrame):
     def _set_enabled(self, enabled: bool):
         self._size_cb.setEnabled(enabled)
         self._series_cb.setEnabled(False)
-        self.setStyleSheet(
-            f"QFrame#piece_row {{ border-bottom: 1px solid #F1F5F9; }}")
+        # Keep row visuals driven by shared QSS so regular and extra rows stay consistent.
+        self.style().unpolish(self)
+        self.style().polish(self)
 
     # ── Cascade ───────────────────────────────────────────────────────────
 
@@ -849,13 +906,43 @@ class _PieceTypeRow(QFrame):
         return value if value and value > 0 else None
 
     def _on_type_changed(self, idx: int):
+        self._apply_type_style()
         if idx <= 0:
             self.load_pieces([])
             self.piece_changed.emit()
+            self.type_changed.emit("")
             return
         piece_type = self.piece_type()
         self.load_pieces(self._available_by_type.get(piece_type, []))
         self.piece_changed.emit()
+        self.type_changed.emit(piece_type)
+
+    def _apply_type_style(self):
+        if not self._type_editable:
+            return
+        piece_type = self.piece_type()
+        if piece_type:
+            bg, fg = _ROW_COLORS.get(piece_type, ("#F1F5F9", "#475569"))
+            self._type_dot.setStyleSheet(
+                f"color: {fg}; background: transparent; font-size: 9px;"
+            )
+            self._type_cb.setStyleSheet(
+                f"QComboBox {{ background: transparent; border: none; color: {fg}; "
+                "font-weight: 700; padding: 0; }"
+                "QComboBox::drop-down { border: none; width: 14px; }"
+                "QComboBox QAbstractItemView { color: #1E293B; }"
+            )
+        else:
+            self._type_dot.setStyleSheet(
+                "color: #CBD5E1; background: transparent; font-size: 9px;"
+            )
+            self._type_cb.setStyleSheet(
+                "QComboBox { background: transparent; border: none; color: #94A3B8; "
+                "font-weight: 700; padding: 0; }"
+                "QComboBox::drop-down { border: none; width: 14px; }"
+                "QComboBox QAbstractItemView { color: #1E293B; }"
+            )
+        self._type_cb.view().setStyleSheet("")
 
     def _set_series_placeholder(self, text: str):
         self._series_cb.clear()
@@ -863,6 +950,9 @@ class _PieceTypeRow(QFrame):
         self._series_cb.model().item(0).setEnabled(False)
 
     def _series_option_id(self, data) -> str | None:
+        # Combo data is either:
+        # 1) {"piece": {...}} for concrete piece selection rows, or
+        # 2) raw `series_id` for grouped costume rows.
         if isinstance(data, dict):
             if data.get("piece"):
                 return data["piece"].get("piece_id")
@@ -890,7 +980,12 @@ class _PieceTypeRow(QFrame):
                         f"{candidate['series_name']} · "
                         f"{candidate['current_length']}cm{diff_str}"
                     )
+                    if not candidate.get("selectable", True):
+                        label = f"{label}  · out of range"
                     self._series_cb.addItem(label, {"piece": candidate})
+                    item = self._series_cb.model().item(self._series_cb.count() - 1)
+                    if item is not None:
+                        item.setEnabled(bool(candidate.get("selectable", True)))
             elif piece_type in _COSTUME_TYPES:
                 matching_series: dict[str, str] = {}
                 for piece in self._available:
@@ -922,6 +1017,58 @@ class _PieceTypeRow(QFrame):
 
         self.piece_changed.emit()
 
+    def _find_combo_index_by_data(self, combo: QComboBox, value) -> int:
+        for i in range(1, combo.count()):
+            if combo.itemData(i) == value:
+                return i
+        return -1
+
+    def selection_state(self) -> dict:
+        return {
+            "piece_type": self.piece_type(),
+            "size": self._size_cb.currentData(),
+            "series_option_id": self._series_option_id(self._series_cb.currentData()),
+        }
+
+    def restore_selection_state(self, state: dict):
+        if not state:
+            return
+
+        target_type = state.get("piece_type")
+        target_size = state.get("size")
+        target_series_id = state.get("series_option_id")
+
+        self._suppress_popup = True
+        try:
+            if self._type_editable:
+                idx = self._find_combo_index_by_data(self._type_cb, target_type)
+                if idx > 0:
+                    self._type_cb.setCurrentIndex(idx)
+                else:
+                    return
+
+            if target_size is None:
+                return
+
+            size_idx = self._find_combo_index_by_data(self._size_cb, target_size)
+            if size_idx <= 0:
+                return
+            self._size_cb.setCurrentIndex(size_idx)
+
+            if not target_series_id:
+                return
+
+            for i in range(1, self._series_cb.count()):
+                if self._series_option_id(self._series_cb.itemData(i)) != target_series_id:
+                    continue
+                item = self._series_cb.model().item(i)
+                if item is not None and not item.isEnabled():
+                    return
+                self._series_cb.setCurrentIndex(i)
+                return
+        finally:
+            self._suppress_popup = False
+
     def _on_series_changed(self, idx: int):
         series_data = self._series_cb.currentData()
         series_id = self._series_option_id(series_data)
@@ -951,7 +1098,7 @@ class _PieceTypeRow(QFrame):
                 self._price_lbl.setStyleSheet(f"color: {_TEXT_MUTE}; background: transparent;")
             else:
                 price = self._selected['price']
-                self._price_lbl.setText(f"{price:,} DZD" if price > 0 else "Free")
+                self._price_lbl.setText(_money_text(price))
                 self._price_lbl.setStyleSheet(f"color: {_PRIMARY}; background: transparent;")
             self._clear_btn.setVisible(True)
         else:
@@ -1094,7 +1241,8 @@ class _PieceSelectorTable(QWidget):
         footer_lay.setContentsMargins(0, 10, 0, 0)
         footer_lay.setSpacing(0)
         footer_lay.addStretch(1)
-        self._add_piece_btn = Btn("Add Piece", "fa5s.plus", "secondary", size=34)
+        self._add_piece_btn = btn_add_piece()
+        self._add_piece_btn.setFixedHeight(34)
         self._add_piece_btn.clicked.connect(self._add_extra_row)
         self._add_piece_btn.setEnabled(False)
         footer_lay.addWidget(self._add_piece_btn)
@@ -1141,14 +1289,19 @@ class _PieceSelectorTable(QWidget):
         self._row_container.setVisible(True)
         self._dates_ready = True
         self._add_piece_btn.setEnabled(True)
+        selection_state = {pt: row.selection_state() for pt, row in self._rows.items()}
+        extra_selection_state = [row.selection_state() for row in self._extra_rows]
         self._available_by_type = {}
         for pt, row in self._rows.items():
             pieces = _get_available_pieces_for_type(
                 pt, start.toPyDate(), end.toPyDate())
             self._available_by_type[pt] = pieces
             row.load_pieces(pieces)
+            row.restore_selection_state(selection_state.get(pt, {}))
         for row in self._extra_rows:
             row.set_available_by_type(self._available_by_type)
+        for row, state in zip(self._extra_rows, extra_selection_state):
+            row.restore_selection_state(state)
         self.cart_updated.emit()
 
     def clear(self):
@@ -1243,10 +1396,49 @@ class _PieceSelectorTable(QWidget):
         )
         row.set_available_by_type(self._available_by_type)
         row.piece_changed.connect(self.cart_updated)
+        row.type_changed.connect(lambda _t, r=row: self._reposition_extra_row(r))
         self._extra_rows.append(row)
         insert_at = max(0, self._rows_lay.count() - 1)
         self._rows_lay.insertWidget(insert_at, row)
         self.cart_updated.emit()
+
+    def _reposition_extra_row(self, row: _PieceTypeRow):
+        piece_type = row.piece_type()
+        if piece_type not in _PIECE_TYPES:
+            return
+        base_row = self._rows.get(piece_type)
+        if base_row is None:
+            return
+
+        base_index = self._rows_lay.indexOf(base_row)
+        current_index = self._rows_lay.indexOf(row)
+        if base_index < 0 or current_index < 0:
+            return
+
+        footer_index = self._rows_lay.count() - 1
+        target_index = base_index + 1
+        for i in range(base_index + 1, footer_index):
+            w = self._rows_lay.itemAt(i).widget()
+            if w is None or w is row:
+                continue
+            if isinstance(w, _PieceTypeRow) and w not in self._rows.values():
+                if w.piece_type() == piece_type:
+                    target_index = i + 1
+
+        if current_index != target_index:
+            self._rows_lay.removeWidget(row)
+            if current_index < target_index:
+                target_index -= 1
+            self._rows_lay.insertWidget(target_index, row)
+            self._sync_extra_rows_order()
+
+    def _sync_extra_rows_order(self):
+        ordered: list[_PieceTypeRow] = []
+        for i in range(self._rows_lay.count()):
+            w = self._rows_lay.itemAt(i).widget()
+            if isinstance(w, _PieceTypeRow) and w not in self._rows.values():
+                ordered.append(w)
+        self._extra_rows = ordered
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1674,7 +1866,7 @@ class ReservationFormView(QWidget):
                 desc_l.setFont(QFont("Poppins", 8))
                 desc_l.setStyleSheet(f"color:{_TEXT_MUTE}; background:transparent;")
                 if is_primary:
-                    pr_l = QLabel(f"{info['series_price']:,} DZD")
+                    pr_l = QLabel(_money_text(info["series_price"]))
                     pr_l.setStyleSheet(f"color:{_PRIMARY}; background:transparent;")
                 else:
                     pr_l = QLabel("incl.")
@@ -1704,7 +1896,7 @@ class ReservationFormView(QWidget):
                 id_l.setFont(QFont("Poppins", 9))
                 id_l.setStyleSheet(f"color:{_PRIMARY}; background:transparent;")
                 price = p['price']
-                pr_l = QLabel(f"{price:,} DZD" if price > 0 else "Free")
+                pr_l = QLabel(_money_text(price))
                 pr_l.setFont(QFont("Poppins", 9, QFont.Weight.Bold))
                 pr_l.setStyleSheet(f"color:{_PRIMARY if price > 0 else _TEXT_MUTE}; background:transparent;")
                 pr_l.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
@@ -1712,7 +1904,7 @@ class ReservationFormView(QWidget):
                 rl.addWidget(id_l, 1); rl.addWidget(pr_l)
                 self._summary_vlay.addWidget(rw)
 
-        self._subtotal_lbl.setText(f"{total_sum:,.0f} DZD")
+        self._subtotal_lbl.setText(_money_text(total_sum, free_text="0 DZD"))
         self._total_spin.blockSignals(True)
         self._total_spin.setValue(total_sum)
         self._total_spin.blockSignals(False)
@@ -1722,7 +1914,9 @@ class ReservationFormView(QWidget):
         total   = self._total_spin.value()
         deposit = self._deposit_spin.value()
         rem     = total - deposit
-        self._remaining_lbl.setText(f"Remaining: {max(0, rem):,.0f} DZD")
+        self._remaining_lbl.setText(
+            f"Remaining: {_money_text(max(0, rem), free_text='0 DZD')}"
+        )
         self._remaining_lbl.setProperty("error", rem < 0)
         self._remaining_lbl.style().unpolish(self._remaining_lbl)
         self._remaining_lbl.style().polish(self._remaining_lbl)
@@ -1746,6 +1940,14 @@ class ReservationFormView(QWidget):
             "full_name": data.get("full_name", "").strip(),
             "phone": data.get("phone", "").strip(),
         }
+        for existing in _get_clients():
+            if (
+                existing.get("full_name", "").casefold() == new_client["full_name"].casefold()
+                and existing.get("phone", "") == new_client["phone"]
+            ):
+                self._client_sel.refresh_clients()
+                self._client_sel.select_client(existing)
+                return
         _STUB_CLIENTS.append(new_client)
         self._client_sel.refresh_clients()
         self._client_sel.select_client(new_client)
