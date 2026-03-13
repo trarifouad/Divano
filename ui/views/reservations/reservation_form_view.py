@@ -454,6 +454,11 @@ def _money_spin(max_val: float = 999_999) -> QDoubleSpinBox:
     sp.setObjectName("res_form_spin")
     sp.setFont(QFont("Poppins", 10))
     return sp
+def _money_text(amount: float, free_text: str = "0 DZD") -> str:
+    """Format amount as currency text (DZD)"""
+    if amount == 0 or amount is None:
+        return free_text
+    return f"{amount:,.0f} DZD"
 
 def _make_combo(placeholder: str = "") -> QComboBox:
     cb = QComboBox()

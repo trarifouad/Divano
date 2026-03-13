@@ -18,20 +18,21 @@ from __future__ import annotations
 
 import re
 
-from PyQt6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel
+from PyQt6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QMessageBox
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
 
 from ui.views.inventory.inventory_forms import (
     _BaseFormDialog, _label, _section_title, _divider,
 )
-from ui.views.api_client import ApiClient
+from utils.api_client import APIClient
 
 
 # ── Phone regex ─────────────────────────────────────────────────────────────
 _PHONE_RE = re.compile(r"^\+213[567]\d{8}$")
 
 ERROR = "#DC3545"
+SUCCESS = "#28A745"
 
 
 class ClientFormDialog(_BaseFormDialog):
@@ -45,7 +46,6 @@ class ClientFormDialog(_BaseFormDialog):
     def __init__(self, parent=None, refresher=None):
         self._edit_id: int | None = None
         self._refresher = refresher
-        self._api = ApiClient(parent)
         super().__init__(
             title="New Client",
             subtitle="Add a new client to the system",
@@ -55,7 +55,7 @@ class ClientFormDialog(_BaseFormDialog):
         )
 
     # ────────────────────────────────────────────────────────────
-    #  FORM
+    #  FORM BUILDER
     # ────────────────────────────────────────────────────────────
 
     def _build_form(self):
@@ -68,9 +68,10 @@ class ClientFormDialog(_BaseFormDialog):
         inner.addWidget(_label("Full Name", required=True))
         self._name = self._line("e.g. Ahmed Ben Ali")
         self._name.setMinimumWidth(400)
+        self._name.setObjectName("form_input")
         inner.addWidget(self._name)
 
-        # Phone
+        # Phone Number
         inner.addWidget(_label("Phone Number", required=True))
 
         phone_row = QHBoxLayout()
@@ -85,7 +86,7 @@ class ClientFormDialog(_BaseFormDialog):
             QLabel {
                 background: #E9ECEF;
                 color: #495057;
-                border: 1px solid #E2E8F0;
+                border: 1px solid #DEE2E6;
                 border-right: none;
                 border-top-left-radius: 8px;
                 border-bottom-left-radius: 8px;
@@ -95,6 +96,8 @@ class ClientFormDialog(_BaseFormDialog):
         self._phone = self._line("5 XX XX XX XX")
         self._phone.setMaxLength(13)  # allow spaces: "5 55 12 34 56"
         self._phone.setMinimumWidth(330)
+        self._phone.setObjectName("form_input")
+        self._phone.textChanged.connect(self._on_phone_changed)
         self._phone.setStyleSheet("""
             QLineEdit {
                 border-top-left-radius: 0px;
@@ -122,85 +125,135 @@ class ClientFormDialog(_BaseFormDialog):
         inner2.addWidget(_label("Notes"))
         self._notes = self._textarea("Any relevant notes about this client…")
         self._notes.setMinimumWidth(400)
+        self._notes.setObjectName("form_textarea")
         inner2.addWidget(self._notes)
 
         self._body.addWidget(card2)
 
     # ────────────────────────────────────────────────────────────
-    #  VALIDATION
+    #  PHONE VALIDATION
     # ────────────────────────────────────────────────────────────
 
-    def _normalize_phone(self) -> str:
-        """Strip spaces, prepend +213, return raw format."""
-        raw = self._phone.text().strip().replace(" ", "").replace("-", "")
-        if not raw.startswith("+213"):
-            raw = "+213" + raw.lstrip("+")
-        return raw
-
-    def _validate_phone(self) -> bool:
-        phone = self._normalize_phone()
-        if not _PHONE_RE.match(phone):
+    def _on_phone_changed(self, text: str):
+        """Real-time phone validation feedback."""
+        if not text.strip():
+            self._phone_hint.setText("Format: 5/6/7 XX XX XX XX")
+            self._phone_hint.setStyleSheet("color: #6C757D; background: transparent;")
             self._phone.setStyleSheet(
-                "QLineEdit { border-color: #DC3545; border-top-left-radius: 0; border-bottom-left-radius: 0; }"
+                "QLineEdit { border-top-left-radius: 0; border-bottom-left-radius: 0; }"
             )
+            return
+
+        phone = self._normalize_phone()
+        if _PHONE_RE.match(phone):
+            self._phone_hint.setText(f"✓ Valid: {phone}")
+            self._phone_hint.setStyleSheet(f"color: {SUCCESS}; background: transparent;")
+            self._phone.setStyleSheet(
+                "QLineEdit { border: 1px solid #28A745; border-top-left-radius: 0; border-bottom-left-radius: 0; }"
+            )
+        else:
             self._phone_hint.setText("Invalid format — must be +213 5/6/7 XX XX XX XX")
             self._phone_hint.setStyleSheet(f"color: {ERROR}; background: transparent;")
+            self._phone.setStyleSheet(
+                "QLineEdit { border: 1px solid #DC3545; border-top-left-radius: 0; border-bottom-left-radius: 0; }"
+            )
+
+    def _normalize_phone(self) -> str:
+        """Strip spaces, prepend +213 if needed, return raw format."""
+        raw = self._phone.text().strip().replace(" ", "").replace("-", "")
+        
+        # If empty, return empty
+        if not raw:
+            return ""
+        
+        # Remove any existing +213 prefix and add it back
+        raw = raw.lstrip("+213")
+        return "+213" + raw
+
+    def _validate_phone(self) -> bool:
+        """Validate phone format. Show error if invalid. Return True if valid."""
+        phone_input = self._phone.text().strip()
+        
+        # Check if empty
+        if not phone_input:
+            self._phone_hint.setText("⚠ Phone number is required")
+            self._phone_hint.setStyleSheet(f"color: {ERROR}; background: transparent;")
+            self._phone.setStyleSheet(
+                "QLineEdit { border: 1px solid #DC3545; border-top-left-radius: 0; border-bottom-left-radius: 0; }"
+            )
             return False
+        
+        # Check format
+        phone = self._normalize_phone()
+        if not _PHONE_RE.match(phone):
+            self._phone_hint.setText("⚠ Invalid format — must be +213 5/6/7 XX XX XX XX")
+            self._phone_hint.setStyleSheet(f"color: {ERROR}; background: transparent;")
+            self._phone.setStyleSheet(
+                "QLineEdit { border: 1px solid #DC3545; border-top-left-radius: 0; border-bottom-left-radius: 0; }"
+            )
+            return False
+        
+        # Valid
+        self._phone_hint.setText(f"✓ Valid: {phone}")
+        self._phone_hint.setStyleSheet(f"color: {SUCCESS}; background: transparent;")
         self._phone.setStyleSheet(
-            "QLineEdit { border-top-left-radius: 0; border-bottom-left-radius: 0; }"
+            "QLineEdit { border: 1px solid #28A745; border-top-left-radius: 0; border-bottom-left-radius: 0; }"
         )
-        self._phone_hint.setText("Format: 5/6/7 XX XX XX XX")
-        self._phone_hint.setStyleSheet("color: #6C757D; background: transparent;")
         return True
 
     # ────────────────────────────────────────────────────────────
-    #  SAVE
+    #  SAVE & API
     # ────────────────────────────────────────────────────────────
 
     def _on_save(self):
+        """Validate and save the client."""
         ok = True
 
+        # Validate name
         if not self._validate_required(self._name):
             ok = False
 
+        # Validate phone
         if not self._validate_phone():
             ok = False
 
         if not ok:
             return
 
+        # Build payload
         data = {
             "full_name": self._name.text().strip(),
             "phone": self._normalize_phone(),
             "notes": self._notes.toPlainText().strip(),
         }
 
+        # Save to API
         if self._edit_id:
-            self._api.put(
-                f"/clients/{self._edit_id}", data,
-                self._on_client_updated, self._on_api_error
-            )
+            self._save_to_api("PUT", f"/clients/{self._edit_id}", data)
         else:
-            self._api.post(
-                "/clients/", data,
-                self._on_client_created, self._on_api_error
-            )
+            self._save_to_api("POST", "/clients/", data)
 
-    def _on_client_created(self, response):
-        self.saved.emit(response)
-        if self._refresher:
-            self._refresher()
-        self.accept()
+    def _save_to_api(self, method: str, endpoint: str, data: dict):
+        """Send to API and handle response."""
+        try:
+            if method == "POST":
+                response = APIClient.post(endpoint, data)
+            else:  # PUT
+                response = APIClient.put(endpoint, data)
 
-    def _on_client_updated(self, response):
-        self.saved.emit(response)
-        if self._refresher:
-            self._refresher()
-        self.accept()
+            if response:
+                self.saved.emit(response)
+                if self._refresher:
+                    self._refresher()
+                self.accept()
+            else:
+                self._show_error("Failed to save client. Please try again.")
+        except Exception as e:
+            self._show_error(f"Error saving client: {str(e)}")
 
-    def _on_api_error(self, error_msg):
-        print(f"[ClientFormDialog] API Error: {error_msg}")
-        # Optionally show error dialog here
+    def _show_error(self, message: str):
+        """Display error dialog."""
+        QMessageBox.critical(self, "Error", message)
 
     # ────────────────────────────────────────────────────────────
     #  EDIT MODE
@@ -210,23 +263,41 @@ class ClientFormDialog(_BaseFormDialog):
         """Pre-fill fields for edit mode."""
         self._edit_id = client.get("id")
 
+        # Update window title
         self.setWindowTitle("Edit Client")
-        # Update header title + subtitle
+        
+        # Update header labels
         for child in self.findChildren(QLabel):
             if child.objectName() == "form_header_title":
                 child.setText("Edit Client")
             elif child.objectName() == "form_header_subtitle":
                 child.setText(f"Editing {client.get('full_name', '')}")
 
+        # Fill name field
         self._name.setText(client.get("full_name", ""))
 
-        # Display phone without +213 prefix (it's shown as a label)
+        # Fill phone field (without +213 prefix, with spaces for readability)
         phone = client.get("phone", "")
         if phone.startswith("+213"):
             phone = phone[4:]
-        # Add spaces for readability
+        
+        # Add spaces for readability: "5 55 12 34 56"
         if len(phone) == 9:
             phone = f"{phone[0]} {phone[1:3]} {phone[3:5]} {phone[5:7]} {phone[7:9]}"
+        
         self._phone.setText(phone)
 
+        # Fill notes field
         self._notes.setPlainText(client.get("notes", ""))
+
+    # ────────────────────────────────────────────────────────────
+    #  PUBLIC API
+    # ────────────────────────────────────────────────────────────
+
+    def get_data(self) -> dict:
+        """Return form data (used if needed externally)."""
+        return {
+            "full_name": self._name.text().strip(),
+            "phone": self._normalize_phone(),
+            "notes": self._notes.toPlainText().strip(),
+        }

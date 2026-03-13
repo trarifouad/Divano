@@ -37,12 +37,16 @@ from ui.views.api_client import ApiClient
 
 
 class ClientListView(QWidget):
-    """Client section: internal stack with list page and detail page.
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.refresh()
 
-    Page 0 — list with filter tabs and DataTable.
-    Page 1 — ClientDetailView (loaded when View is clicked).
-    Search is driven externally via filter_by_text() from the TopBar.
-    """
+        """Client section: internal stack with list page and detail page.
+
+        Page 0 — list with filter tabs and DataTable.
+        Page 1 — ClientDetailView (loaded when View is clicked).
+     Search is driven externally via filter_by_text() from the TopBar.
+        """
 
     def __init__(self, parent=None):
         super().__init__(parent)

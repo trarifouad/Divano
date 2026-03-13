@@ -2,7 +2,7 @@ from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkReques
 from PyQt6.QtCore import QUrl, QByteArray 
 import json
 
-BASE_URL = "http://localhost:8000/api"
+BASE_URL = "http://localhost:8000/api/v1"
 
 class ApiClient:
     """"Singleton class to manage API calls for clients."""

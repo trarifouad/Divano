@@ -142,7 +142,6 @@ class _BaseFormDialog(QDialog):
         self._submit_button = footer.save
         footer.cancel.connect(self.reject)
         footer.save.connect(self._on_save)
-        self.returnPressed.connect(self._submit_button.click)
         root.addWidget(footer)
 
     def _autosize_to_contents_once(self):
