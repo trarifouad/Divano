@@ -8,6 +8,16 @@ from PyQt6.QtCore import pyqtSignal
 from ui.widgets.sidebar import Sidebar
 from ui.widgets.top_bar import TopBar
 from ui.components.session import Session
+# === VIEW IMPORTS ===
+from ui.views.dashboard.dashboard_view import DashboardView
+from ui.views.clients.client_list_view import ClientListView
+from ui.views.inventory.inventory_view import InventoryView
+from ui.views.reservations.reservation_list_view import ReservationListView
+from ui.views.reservations.reservation_form_view import ReservationFormView
+from ui.views.cleaning.cleaning_queue_view import CleaningQueueView
+from ui.views.finances.financial_view import FinancialView
+from ui.views.reports.reports_dashboard import ReportsDashboard
+from ui.views.settings.settings_view import SettingsView
 
 # Single source of truth for the top bar height
 TOP_BAR_HEIGHT = 64
@@ -42,94 +52,7 @@ class MainWindow(QMainWindow):
         # Keep refs to all top bars so we can update them after login
         self._top_bars: list[TopBar] = []
 
-        # Tracks instantiated (view_name -> page QWidget)
-        self._loaded_views: dict[str, QWidget] = {}
-
-        # Tracks the raw content widget for each loaded view
-        self._content_widgets: dict[str, QWidget] = {}
-
-        # Placeholder pages added to the stack (one per view slot)
-        self._placeholder_pages: dict[str, QWidget] = {}
-
-        self._setup_view_registry()
-
-    # ──────────────────────────────────────────────────────────
-    # View registry — NO view is instantiated here
-    # ──────────────────────────────────────────────────────────
-
-    def _setup_view_registry(self):
-        """
-        Register all views with their metadata.
-        Nothing is imported or constructed yet.
-        """
-        # (title, search_placeholder, import_path, class_name)
-        self._view_registry = {
-            "dashboard":       ("Dashboard",       None,                       "ui.views.dashboard.dashboard_view",             "DashboardView"),
-            "clients":         ("Clients",         "Search clients...",        "ui.views.clients.client_list_view",             "ClientListView"),
-            "inventory":       ("Inventory",       "Search inventory...",      "ui.views.inventory.inventory_view",             "InventoryView"),
-            "reservations":    ("Reservations",    "Search reservations...",   "ui.views.reservations.reservation_list_view",   "ReservationListView"),
-            "new_reservation": ("New Reservation", None,                       "ui.views.reservations.reservation_form_view",   "ReservationFormView"),
-            "finances":        ("Finances",        "Search transactions...",   "ui.views.finances.financial_view",              "FinancialView"),
-            "cleaning":        ("Cleaning",        "Search cleaning tasks...", "ui.views.cleaning.cleaning_queue_view",         "CleaningQueueView"),
-            "reports":         ("Reports",         "Search reports...",        "ui.views.reports.reports_dashboard",            "ReportsDashboard"),
-            "settings":        ("Settings",        None,                       "ui.views.settings.settings_view",               "SettingsView"),
-        }
-
-        # Add one placeholder page per view to the stack so the stack isn't empty
-        for view_name in self._view_registry:
-            placeholder = QWidget()
-            self._placeholder_pages[view_name] = placeholder
-            self.content_stack.addWidget(placeholder)
-
-        # Show dashboard placeholder initially (will be replaced on first switch)
-        self.content_stack.setCurrentWidget(self._placeholder_pages["dashboard"])
-
-    # ──────────────────────────────────────────────────────────
-    # Lazy loader
-    # ──────────────────────────────────────────────────────────
-
-    def _ensure_view_loaded(self, view_name: str) -> QWidget:
-        """
-        Load and return the page for view_name.
-        If already loaded, returns cached page immediately.
-        On first call: imports the module, constructs the view,
-        wraps it with a TopBar, and swaps the placeholder.
-        """
-        if view_name in self._loaded_views:
-            return self._loaded_views[view_name]
-
-        title, search_placeholder, module_path, class_name = self._view_registry[view_name]
-
-        # Lazy import — module is loaded only now
-        import importlib
-        module = importlib.import_module(module_path)
-        ViewClass = getattr(module, class_name)
-
-        content_widget = ViewClass()
-        self._content_widgets[view_name] = content_widget
-
-        page, top_bar = self._wrap_with_topbar(title, search_placeholder, content_widget)
-        self._top_bars.append(top_bar)
-
-        # Apply current session info to the new top bar immediately
-        if Session.is_logged_in():
-            top_bar.set_user_name(Session.display_name())
-            top_bar.set_user_role(Session.role_label())
-
-        # Replace the placeholder in the stack
-        placeholder = self._placeholder_pages[view_name]
-        idx = self.content_stack.indexOf(placeholder)
-        self.content_stack.insertWidget(idx, page)
-        self.content_stack.removeWidget(placeholder)
-        placeholder.deleteLater()
-
-        self._loaded_views[view_name] = page
-
-        # Wire up view-specific signals
-        if view_name == "new_reservation" and hasattr(content_widget, "go_back"):
-            content_widget.go_back.connect(lambda: self.switch_view("dashboard"))
-
-        return page
+        self.setup_views()
 
     # ──────────────────────────────────────────────────────────
     # Session
@@ -138,8 +61,8 @@ class MainWindow(QMainWindow):
     def on_session_started(self):
         """
         Called by main.py right after a successful login.
-        Updates every already-loaded top bar and hides Settings
-        for employees. Triggers initial load of the dashboard.
+        Updates every top bar with the real user name/role,
+        and hides Settings in the sidebar for employees.
         """
         name = Session.display_name()
         role = Session.role_label()
@@ -148,34 +71,51 @@ class MainWindow(QMainWindow):
             top_bar.set_user_name(name)
             top_bar.set_user_role(role)
 
+        # Employees cannot access Settings
         self.sidebar.set_settings_visible(Session.is_owner())
 
-        # Load dashboard now that the user is authenticated
-        self.switch_view("dashboard")
-
     # ──────────────────────────────────────────────────────────
-    # Navigation
+    # View setup
     # ──────────────────────────────────────────────────────────
 
-    def switch_view(self, view_name: str):
-        if view_name not in self._view_registry:
-            print(f"⚠️  Unknown view: {view_name}")
-            return
+    def setup_views(self):
+        """Initialize all views and register them in the stack."""
+        self.views = {}
 
-        page = self._ensure_view_loaded(view_name)
-        self.content_stack.setCurrentWidget(page)
-        print(f"🔄 Switched to: {view_name}")
+        view_configs = {
+            "dashboard":    ("Dashboard",    None,                       DashboardView),
+            "clients":      ("Clients",      "Search clients...",        ClientListView),
+            "inventory":    ("Inventory",    "Search inventory...",      InventoryView),
+            "reservations": ("Reservations", "Search reservations...",   ReservationListView),
+            "new_reservation": ("New Reservation", None,                 ReservationFormView),
+            "finances":     ("Finances",     "Search transactions...",   FinancialView),
+            "cleaning":     ("Cleaning",     "Search cleaning tasks...", CleaningQueueView),
+            "reports":      ("Reports",      "Search reports...",        ReportsDashboard),
+            "settings":     ("Settings",     None,                       SettingsView),
+        }
+
+        for view_name, (title, search_placeholder, ViewClass) in view_configs.items():
+            content_widget = ViewClass()
+            page, top_bar = self._wrap_with_topbar(
+                title, search_placeholder, content_widget)
+            self._top_bars.append(top_bar)
+            self.views[view_name] = page
+            self.content_stack.addWidget(page)
+            
+            # Connect reservation form go_back signal to return to dashboard
+            if view_name == "new_reservation" and hasattr(content_widget, 'go_back'):
+                content_widget.go_back.connect(lambda: self.switch_view("dashboard"))
+
+        self.content_stack.setCurrentWidget(self.views["dashboard"])
 
     def go_to_reservation_form(self):
         """Switch to the new reservation form view."""
-        self.switch_view("new_reservation")
+        if "new_reservation" in self.views:
+            self.content_stack.setCurrentWidget(self.views["new_reservation"])
+            print("🔄 Switched to: new_reservation")
 
-    # ──────────────────────────────────────────────────────────
-    # TopBar factory
-    # ──────────────────────────────────────────────────────────
-
-    def _wrap_with_topbar(self, title: str, search_placeholder,
-                          content_widget: QWidget) -> tuple[QWidget, TopBar]:
+    def _wrap_with_topbar(self, title, search_placeholder,
+                          content_widget) -> tuple[QWidget, TopBar]:
         """Wrap a content widget with a TopBar. Returns (page, top_bar)."""
         page = QWidget()
         layout = QVBoxLayout(page)
@@ -185,6 +125,7 @@ class MainWindow(QMainWindow):
         top_bar = TopBar(page)
         top_bar.setFixedHeight(TOP_BAR_HEIGHT)
         top_bar.set_title(title)
+        # Placeholder values — overwritten in on_session_started()
         top_bar.set_user_name("—")
         top_bar.set_user_role("—")
 
@@ -209,10 +150,19 @@ class MainWindow(QMainWindow):
     # Search propagation
     # ──────────────────────────────────────────────────────────
 
-    def _propagate_search(self, content_widget: QWidget, text: str):
+    def _propagate_search(self, content_widget, text: str):
         """Forward search text to the active view if it supports it."""
         if hasattr(content_widget, "filter_by_text"):
             content_widget.filter_by_text(text)
+
+    # ──────────────────────────────────────────────────────────
+    # Navigation
+    # ──────────────────────────────────────────────────────────
+
+    def switch_view(self, view_name: str):
+        if view_name in self.views:
+            self.content_stack.setCurrentWidget(self.views[view_name])
+            print(f"🔄 Switched to: {view_name}")
 
     # ──────────────────────────────────────────────────────────
     # TopBar signal handlers
