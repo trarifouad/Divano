@@ -33,7 +33,6 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.showMaximized()
 
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
