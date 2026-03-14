@@ -86,7 +86,6 @@ class Btn(QPushButton):
                     border-radius: 6px;
                     padding: 0 14px;
                     font-size: 10pt;
-                    font-family: Segoe UI;
                     font-weight: 600;
                 }}
                 QPushButton:hover {{ background: #18{bg[1:]}; }}
@@ -105,7 +104,6 @@ class Btn(QPushButton):
                     border-radius: 6px;
                     padding: 0 14px;
                     font-size: 10pt;
-                    font-family: Segoe UI;
                     font-weight: 600;
                 }}
                 QPushButton:hover {{ background: {hover}; }}
@@ -354,12 +352,22 @@ class Footer(QWidget):
         def _btn(label, icon, style, outline=False):
             return Btn(label, icon, style, outline, parent=self)
 
+        # Always expose button widgets for all presets
+        self.save_btn = None
+        self.cancel_btn = None
+        self.confirm_btn = None
+        self.delete_btn = None
+        self.next_btn = None
+        self.prev_btn = None
+
         if preset == "save_cancel":
             c = _btn("Cancel", "fa5s.times", "secondary")
             s = _btn("Save",   "fa5s.save",  "primary")
             c.clicked.connect(self.cancel)
             s.clicked.connect(self.save)
             lay.addWidget(c); lay.addWidget(s)
+            self.cancel_btn = c
+            self.save_btn = s
 
         elif preset == "confirm_cancel":
             c  = _btn("Cancel",  "fa5s.times", "secondary")
@@ -367,6 +375,8 @@ class Footer(QWidget):
             c.clicked.connect(self.cancel)
             cf.clicked.connect(self.confirm)
             lay.addWidget(c); lay.addWidget(cf)
+            self.cancel_btn = c
+            self.confirm_btn = cf
 
         elif preset == "delete_cancel":
             c = _btn("Cancel", "fa5s.times",     "secondary")
@@ -374,6 +384,8 @@ class Footer(QWidget):
             c.clicked.connect(self.cancel)
             d.clicked.connect(self.delete)
             lay.addWidget(c); lay.addWidget(d)
+            self.cancel_btn = c
+            self.delete_btn = d
 
         elif preset == "wizard":
             c = _btn("Cancel",   "fa5s.times",       "secondary")
@@ -383,6 +395,9 @@ class Footer(QWidget):
             p.clicked.connect(self.prev)
             n.clicked.connect(self.next_)
             lay.addWidget(c); lay.addWidget(p); lay.addWidget(n)
+            self.cancel_btn = c
+            self.prev_btn = p
+            self.next_btn = n
 
         elif preset == "wizard_finish":
             c  = _btn("Cancel",   "fa5s.times",      "secondary")
@@ -392,11 +407,15 @@ class Footer(QWidget):
             p.clicked.connect(self.prev)
             fi.clicked.connect(self.confirm)
             lay.addWidget(c); lay.addWidget(p); lay.addWidget(fi)
+            self.cancel_btn = c
+            self.prev_btn = p
+            self.confirm_btn = fi
 
         elif preset == "close":
             cl = _btn("Close", "fa5s.times", "secondary")
             cl.clicked.connect(self.cancel)
             lay.addWidget(cl)
+            self.cancel_btn = cl
 
 
 # ─────────────────────────────────────────────────────────────

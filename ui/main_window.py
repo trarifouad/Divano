@@ -3,7 +3,7 @@ Main application window with TopBar integration
 """
 from PyQt6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout,
                               QStackedWidget, QVBoxLayout)
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QPoint, pyqtSignal
 
 from ui.widgets.sidebar import Sidebar
 from ui.widgets.top_bar import TopBar
@@ -18,6 +18,9 @@ from ui.views.cleaning.cleaning_queue_view import CleaningQueueView
 from ui.views.finances.financial_view import FinancialView
 from ui.views.reports.reports_dashboard import ReportsDashboard
 from ui.views.settings.settings_view import SettingsView
+from ui.views.attendance.attendance_view import AttendanceView
+from ui.widgets.toast import ToastAlert
+
 
 # Single source of truth for the top bar height
 TOP_BAR_HEIGHT = 64
@@ -30,7 +33,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setGeometry(100, 100, 1400, 900)
+        self.showMaximized()
 
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
@@ -51,8 +54,12 @@ class MainWindow(QMainWindow):
 
         # Keep refs to all top bars so we can update them after login
         self._top_bars: list[TopBar] = []
+        
+        # Keep track of active toasts for stacking
+        self._active_toasts: list[ToastAlert] = []
 
         self.setup_views()
+
 
     # ──────────────────────────────────────────────────────────
     # Session
@@ -74,6 +81,10 @@ class MainWindow(QMainWindow):
         # Employees cannot access Settings
         self.sidebar.set_settings_visible(Session.is_owner())
 
+        # Show welcome toast
+        self.show_toast(f"Welcome back, {name}!", "success")
+
+
     # ──────────────────────────────────────────────────────────
     # View setup
     # ──────────────────────────────────────────────────────────
@@ -92,6 +103,7 @@ class MainWindow(QMainWindow):
             "cleaning":     ("Cleaning",     "Search cleaning tasks...", CleaningQueueView),
             "reports":      ("Reports",      "Search reports...",        ReportsDashboard),
             "settings":     ("Settings",     None,                       SettingsView),
+            "attendance":   ("Attendance",   None,                       AttendanceView),
         }
 
         for view_name, (title, search_placeholder, ViewClass) in view_configs.items():
@@ -176,6 +188,26 @@ class MainWindow(QMainWindow):
 
     def on_profile_clicked(self):
         print("👤 Profile clicked")
+
+    # ──────────────────────────────────────────────────────────
+    # Toasts
+    # ──────────────────────────────────────────────────────────
+
+    def show_toast(self, message: str, toast_type: str = "info"):
+        """Show a floating notification. Handles stacking."""
+        # Calculate offset if there are existing toasts
+        offset = 0
+        for t in self._active_toasts:
+            offset += t.height() + 8
+        toast = ToastAlert(self, message, toast_type, offset_y=offset)
+        toast.finished.connect(lambda: self._on_toast_finished(toast))
+        self._active_toasts.append(toast)
+
+    def _on_toast_finished(self, toast):
+        if toast in self._active_toasts:
+            self._active_toasts.remove(toast)
+            # Optionally shift remaining toasts up? 
+            # For simplicity, we just leave them where they are for now.
 
     # ──────────────────────────────────────────────────────────
     # Logout

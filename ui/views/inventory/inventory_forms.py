@@ -139,7 +139,8 @@ class _BaseFormDialog(QDialog):
 
         # ── Footer ──────────────────────────────────────────────
         footer = Footer("save_cancel", self)
-        self._submit_button = footer.save
+        self._footer = footer  # Store the footer instance for access
+        self._submit_button = footer.save_btn  # Use the actual button widget
         footer.cancel.connect(self.reject)
         footer.save.connect(self._on_save)
         root.addWidget(footer)

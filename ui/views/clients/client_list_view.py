@@ -37,16 +37,35 @@ from ui.views.api_client import ApiClient
 
 
 class ClientListView(QWidget):
+
+    def edit_client_from_detail(self, client: dict):
+        """Open edit dialog from detail view, show toast, refresh list, and reload detail after save."""
+        from ui.views.clients.client_form_dialog import ClientFormDialog
+        dlg = ClientFormDialog(parent=self)
+        dlg.set_data(client)
+        def after_save(data):
+            self.refresh()
+            self._show_toast("Client updated successfully!", "success")
+            # Reload the updated client in the detail view
+            client_id = client.get("id")
+            if client_id:
+                self._api.get(
+                    f"/clients/{client_id}",
+                    lambda updated: self._detail_view.load_client(updated if isinstance(updated, dict) else updated.get("client", {})),
+                    self._on_error,
+                )
+        dlg.saved.connect(after_save)
+        dlg.exec()
+    """Client section: internal stack with list page and detail page.
+
+    Page 0 — list with filter tabs and DataTable.
+    Page 1 — ClientDetailView (loaded when View is clicked).
+    Search is driven externally via filter_by_text() from the TopBar.
+    """
     def showEvent(self, event):
         super().showEvent(event)
         self.refresh()
 
-        """Client section: internal stack with list page and detail page.
-
-        Page 0 — list with filter tabs and DataTable.
-        Page 1 — ClientDetailView (loaded when View is clicked).
-     Search is driven externally via filter_by_text() from the TopBar.
-        """
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -159,12 +178,22 @@ class ClientListView(QWidget):
 
     def refresh(self):
         """Fetch fresh data from the API — call after create/edit/delete."""
-        self._api.get("/clients/",      self._on_clients_loaded, self._on_error)
+        self._fetch_clients()
         self._api.get("/clients/stats", self._on_stats_loaded,   self._on_error)
+
+    def _fetch_clients(self):
+        """Fetch clients from API with current search and filter params."""
+        params = []
+        if self._search_text:
+            params.append(f"search={self._search_text}")
+        if self._active_filter in ("active", "inactive"):
+            params.append(f"status={self._active_filter}")
+        query = "?" + "&".join(params) if params else ""
+        self._api.get(f"/clients/{query}", self._on_clients_loaded, self._on_error)
 
     def _on_clients_loaded(self, data):
         self._all_clients = data if isinstance(data, list) else data.get("clients", [])
-        self._apply_filters()
+        self._rebuild_table(self._all_clients)
 
     def _on_stats_loaded(self, data: dict):
         self._stats.set_value("total",    data.get("total_clients",   0))
@@ -175,93 +204,26 @@ class ClientListView(QWidget):
         print(f"[ClientListView] API error: {msg}")
 
     # ────────────────────────────────────────────────────────────
-    #  FILTERING  (local — no extra API call)
-    # ────────────────────────────────────────────────────────────
-
-    def _apply_filters(self):
-        """Filter self._all_clients locally and rebuild the table."""
-        filtered = list(self._all_clients)
-
-        # Status filter
-        if self._active_filter == "active":
-            filtered = [c for c in filtered if c.get("is_active", True)]
-        elif self._active_filter == "inactive":
-            filtered = [c for c in filtered if not c.get("is_active", True)]
-
-        # Text search (name or phone)
-        query = self._search_text.lower()
-        if query:
-            filtered = [
-                c for c in filtered
-                if query in c.get("full_name", "").lower()
-                or query in c.get("phone", "").replace(" ", "")
-            ]
-
-        self._rebuild_table(filtered)
-
-    def _rebuild_table(self, clients: list[dict]):
-        self._table.clear_rows()
-
-        if not clients:
-            self._table.show_empty("search" if self._search_text else "no_clients")
-            self._connect_empty_action()
-            return
-
-        for client in clients:
-            self._add_client_row(client)
-
-    # ────────────────────────────────────────────────────────────
     #  EVENTS
     # ────────────────────────────────────────────────────────────
 
     def _on_filter_tab(self, key: str):
         self._active_filter = key
-        self._apply_filters()                 # local — instant, no API call
+        self._fetch_clients()
 
     def _on_add_client(self):
         from ui.views.clients.client_form_dialog import ClientFormDialog
 
         dlg = ClientFormDialog(parent=self)
-        dlg.saved.connect(self._on_client_saved)
+        dlg.saved.connect(lambda data: self._on_client_saved(data, is_edit=False))
         dlg.exec()
 
-    def _on_client_saved(self, data: dict):
-        if data.get("id"):
-            self._api.put(
-                f"/clients/{data['id']}", data,
-                lambda _: self.refresh(), self._on_error,
-            )
+    def _on_client_saved(self, data: dict, is_edit: bool = False):
+        self.refresh()
+        if is_edit:
+            self._show_toast("Client updated successfully!", "success")
         else:
-            self._api.post(
-                "/clients/", data,
-                lambda _: self.refresh(), self._on_error,
-            )
-
-    def _show_list(self):
-        self._stack.setCurrentIndex(0)
-
-    def _on_view_client(self, client_id: int):
-        # Fetch fresh detail from API instead of using stale local copy
-        self._api.get(
-            f"/clients/{client_id}",
-            lambda data: self._open_detail(data),
-            self._on_error,
-        )
-
-    def _open_detail(self, client: dict):
-        self._detail_view.load_client(client)
-        self._stack.setCurrentIndex(1)
-
-    def _on_edit_client(self, client_id: int):
-        client = next((c for c in self._all_clients if c["id"] == client_id), None)
-        if not client:
-            return
-        from ui.views.clients.client_form_dialog import ClientFormDialog
-
-        dlg = ClientFormDialog(parent=self)
-        dlg.set_data(client)
-        dlg.saved.connect(self._on_client_saved)
-        dlg.exec()
+            self._show_toast("Client added successfully!", "success")
 
     def _on_delete_client(self, client_id: int):
         client = next((c for c in self._all_clients if c["id"] == client_id), None)
@@ -280,8 +242,41 @@ class ClientListView(QWidget):
 
         self._api.delete(
             f"/clients/{client_id}",
-            lambda _: self.refresh(), self._on_error,
+            lambda _: (self.refresh(), self._show_toast("Client deleted successfully!", "success")),
+            self._on_error,
         )
+
+    def _on_edit_client(self, client_id: int):
+        client = next((c for c in self._all_clients if c["id"] == client_id), None)
+        if not client:
+            return
+        from ui.views.clients.client_form_dialog import ClientFormDialog
+
+        dlg = ClientFormDialog(parent=self)
+        dlg.set_data(client)
+        dlg.saved.connect(lambda data: self._on_client_saved(data, is_edit=True))
+        dlg.exec()
+
+    def _show_toast(self, message: str, toast_type: str = "info"):
+        mw = self.window()
+        if hasattr(mw, "show_toast"):
+            mw.show_toast(message, toast_type)
+
+    def _show_list(self):
+        self._stack.setCurrentIndex(0)
+
+    def _on_view_client(self, client_id: int):
+        # Fetch fresh detail from API instead of using stale local copy
+        self._api.get(
+            f"/clients/{client_id}",
+            lambda data: self._open_detail(data),
+            self._on_error,
+        )
+
+    def _open_detail(self, client: dict):
+        self._detail_view.load_client(client)
+        self._detail_view.set_edit_callback(lambda c: self.edit_client_from_detail(c))
+        self._stack.setCurrentIndex(1)
 
     # ────────────────────────────────────────────────────────────
     #  TABLE ROW
@@ -326,4 +321,15 @@ class ClientListView(QWidget):
     def filter_by_text(self, text: str):
         """Called by MainWindow when TopBar search changes."""
         self._search_text = text.strip()
-        self._apply_filters()                 # local — instant, no API call
+        self._fetch_clients()
+
+    def _rebuild_table(self, clients: list[dict]):
+        self._table.clear_rows()
+
+        if not clients:
+            self._table.show_empty("search" if self._search_text else "no_clients")
+            self._connect_empty_action()
+            return
+
+        for client in clients:
+            self._add_client_row(client)

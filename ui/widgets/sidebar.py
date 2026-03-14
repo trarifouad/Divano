@@ -54,6 +54,7 @@ class Sidebar(QWidget):
 
             ("finances", "Finances", "fa5s.wallet"),
             ("cleaning", "Cleaning", "fa5s.broom"),
+            ("attendance", "Attendance", "fa5s.clock"),
         ]
         
         for view_name, display_name, icon in nav_items:
@@ -114,7 +115,10 @@ class Sidebar(QWidget):
 
         # LOGO
         logo = QLabel()
-        pixmap = QPixmap("ui/resources/logo.svg")
+        import os
+        _HERE = os.path.dirname(os.path.abspath(__file__))  
+        pixmap = QPixmap(os.path.join(_HERE, "..", "resources", "logo.svg"))
+
         pixmap = pixmap.scaled(30, 30, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         logo.setPixmap(pixmap)
         logo.setObjectName("header_logo")

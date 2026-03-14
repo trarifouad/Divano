@@ -25,7 +25,7 @@ from PyQt6.QtGui import QFont
 from ui.views.inventory.inventory_forms import (
     _BaseFormDialog, _label, _section_title, _divider,
 )
-from utils.api_client import APIClient
+from ui.views.api_client import ApiClient 
 
 
 # ── Phone regex ─────────────────────────────────────────────────────────────
@@ -236,20 +236,23 @@ class ClientFormDialog(_BaseFormDialog):
     def _save_to_api(self, method: str, endpoint: str, data: dict):
         """Send to API and handle response."""
         try:
+            if not hasattr(self, '_api'):
+                self._api = ApiClient()
             if method == "POST":
-                response = APIClient.post(endpoint, data)
+                self._api.post(endpoint, data, self._on_api_success, self._on_api_error)
             else:  # PUT
-                response = APIClient.put(endpoint, data)
-
-            if response:
-                self.saved.emit(response)
-                if self._refresher:
-                    self._refresher()
-                self.accept()
-            else:
-                self._show_error("Failed to save client. Please try again.")
+                self._api.put(endpoint, data, self._on_api_success, self._on_api_error)
         except Exception as e:
             self._show_error(f"Error saving client: {str(e)}")
+
+    def _on_api_success(self, response):
+        self.saved.emit(response)
+        if self._refresher:
+            self._refresher()
+        self.accept()
+
+    def _on_api_error(self, message):
+        self._show_error(f"Failed to save client. {message}")
 
     def _show_error(self, message: str):
         """Display error dialog."""

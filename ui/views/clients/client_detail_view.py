@@ -46,6 +46,9 @@ def _fmt_money(amount: float) -> str:
 
 
 class ClientDetailView(QWidget):
+    def set_edit_callback(self, callback):
+        self._edit_callback = callback
+
     """Full-page client profile view."""
 
     go_back              = pyqtSignal()
@@ -55,8 +58,9 @@ class ClientDetailView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("view_content")
-        self._client: dict = {}
+        self._client = {}
         self._api = ApiClient(self)
+        self._edit_callback = None
         self._build_ui()
 
     # ────────────────────────────────────────────────────────────
@@ -359,7 +363,7 @@ class ClientDetailView(QWidget):
         self._load_reservations(reservations)
         # Payment history not in this endpoint — clear table for now
         # TODO: wire to GET /api/payments?reservation_id={id} per reservation
-        self._pay_table.clear_rows()
+        self._pay_table.show_empty("no_payments")
 
     # ────────────────────────────────────────────────────────────
     #  TABLE BUILDERS
@@ -425,6 +429,9 @@ class ClientDetailView(QWidget):
 
     def _on_edit(self):
         if not self._client:
+            return
+        if self._edit_callback:
+            self._edit_callback(self._client)
             return
         from ui.views.clients.client_form_dialog import ClientFormDialog
         dlg = ClientFormDialog(parent=self)

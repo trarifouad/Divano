@@ -74,8 +74,6 @@ from ui.widgets.action_buttons import Btn, IconBtn
 from ui.widgets.status_badge import StatusBadge
 from ui.views.reservations.reservation_detail_view import ReservationDetailView
 from ui.views.reservations.reservation_form_view import ReservationFormView
-from ui.views.reservations.availability_calendar_view import AvailabilityCalendarView
-from utils.api_client import APIClient
 
 
 # ── Business rule ──────────────────────────────────────────────────────────
@@ -166,7 +164,7 @@ class ReservationListView(QWidget):
 
         self._build_ui()
         self.open_new.connect(self._show_form)
-        self.refresh_data()
+        self._load_sample_data()   # TODO: replace with manager call
 
     # ══════════════════════════════════════════════════════════════════════
     #  UI CONSTRUCTION
@@ -200,23 +198,27 @@ class ReservationListView(QWidget):
         # ── Page 1: Detail ──────────────────────────────────────
         self._detail_view = ReservationDetailView()
         self._detail_view.go_back.connect(self._show_list)
-        self._detail_view.request_deposit.connect(lambda rid: self._update_status(rid, "confirmed"))
-        self._detail_view.request_checkout.connect(lambda rid: self._update_status(rid, "picked_up"))
-        self._detail_view.request_checkin.connect(lambda rid: self._update_status(rid, "returned"))
-        self._detail_view.request_cancel.connect(lambda rid: self._update_status(rid, "cancelled"))
-        self._detail_view.request_payment.connect(self._on_request_payment)
+        self._detail_view.request_payment.connect(self._open_payment_dialog)
         self._stack.addWidget(self._detail_view)
+
+    def _open_payment_dialog(self, reservation_id):
+        try:
+            from ui.views.reservations.payment_dialog import PaymentDialog
+        except ImportError:
+            print("PaymentDialog import failed!")
+            return
+        dialog = PaymentDialog(reservation_id, parent=self)
+        if dialog.exec():
+            # Optionally refresh the detail view after payment
+            if hasattr(self, 'reservation_manager'):
+                data = self.reservation_manager.get_detail(reservation_id)
+                self._detail_view.load(data)
 
         # ── Page 2: New Reservation Form ───────────────────────
         self._form_view = ReservationFormView()
         self._form_view.go_back.connect(self._show_list)
         self._form_view.saved.connect(self._save_new_reservation)
         self._stack.addWidget(self._form_view)
-
-        # ── Page 3: Calendar ──────────────────────────────
-        self._calendar_view = AvailabilityCalendarView()
-        self._calendar_view.go_back.connect(self._show_list)
-        self._stack.addWidget(self._calendar_view)
 
     def _build_toolbar(self) -> QHBoxLayout:
         bar = QHBoxLayout()
@@ -227,7 +229,7 @@ class ReservationListView(QWidget):
         self._calendar_btn.setObjectName("res_calendar_btn")
         self._calendar_btn.setFixedHeight(40)
         self._calendar_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._calendar_btn.clicked.connect(self._show_calendar)
+        self._calendar_btn.clicked.connect(self.open_calendar)
         bar.addWidget(self._calendar_btn)
 
         self._new_btn = Btn("New Reservation", "fa5s.plus", "primary", size=40)
@@ -307,72 +309,66 @@ class ReservationListView(QWidget):
         self._form_view.reset()
         self._stack.setCurrentWidget(self._form_view)
 
-    def _show_calendar(self):
-        """Open the availability calendar page."""
-        self._stack.setCurrentWidget(self._calendar_view)
-
     def _on_view_detail(self, reservation_id: int):
         """Open detail page for the given reservation."""
-        # Fetch fresh data from API
-        detail_data = APIClient.get(f"/reservations/{reservation_id}")
-        if not detail_data:
+        row = next((r for r in self._all_rows if r["id"] == reservation_id), None)
+        if not row:
             return
 
+        # Build the detail-data dict expected by ReservationDetailView.load()
+        detail_data = self._build_detail_data(row)
         self._detail_view.load(detail_data)
         self._stack.setCurrentIndex(1)
 
-    def _update_status(self, rid: int, status: str):
-        """Send status update to API."""
-        result = APIClient.put(f"/reservations/{rid}/status", {"status": status})
-        if result:
-            self.refresh_data()
-            if self._stack.currentIndex() == 1: # If in detail view, reload it
-                self._detail_view.load(result)
-
-    def _on_request_payment(self, rid: int):
-        """Open payment dialog and send to API."""
-        from ui.views.reservations.payment_dialog import PaymentDialog
-        dlg = PaymentDialog(rid, parent=self)
-        if dlg.exec():
-            data = dlg.get_data()
-            result = APIClient.post(f"/reservations/{rid}/payments", data)
-            if result:
-                self.refresh_data()
-                if self._stack.currentIndex() == 1:
-                    self._detail_view.load(result)
-
     def _save_new_reservation(self, payload: dict):
-        """Send new reservation to API and update list."""
-        
-        pieces_payload = []
-        for piece in payload["pieces"]:
-            pieces_payload.append({
-                "piece_type": piece.get("piece_type", ""),
-                "size": str(piece.get("size", "")),
-                "series_id": piece.get("series_id", 0),
-                "price": float(piece.get("price", 0.0))
-            })
+        """Append a newly created reservation to the in-memory list data."""
+        new_id = max((row["id"] for row in self._all_rows), default=1000) + 1
+        piece_labels = ", ".join(piece["display_id"] for piece in payload["pieces"])
+        total_paid = payload["deposit"]
 
-        api_payload = {
-            "client_id": payload["client_id"],
-            "client_name": payload["client_name"],
-            "client_phone": payload.get("client_phone"),
-            "start_date": payload["start_date"].isoformat(),
-            "end_date": payload["end_date"].isoformat(),
-            "total_price": payload["total_price"],
-            "deposit": payload["deposit"],
-            "payment_method": payload["payment_method"],
-            "notes": payload.get("notes"),
-            "client_pants_length": payload.get("desired_pants_length"),
-            "pieces": pieces_payload
-        }
-        
-        result = APIClient.post("/reservations/", api_payload)
-        if result:
-            self.refresh_data()
-            self._show_list()
-        else:
-            print("Failed to save reservation")
+        row = self.make_row(
+            reservation_id=new_id,
+            client=payload["client_name"],
+            pieces=piece_labels,
+            start_date=payload["start_date"],
+            end_date=payload["end_date"],
+            total_price=payload["total_price"],
+            total_paid=total_paid,
+        )
+
+        row.update({
+            "created_at": date.today().strftime("%d/%m/%Y"),
+            "notes": payload.get("notes", ""),
+            "client_detail": {
+                "client_id": payload["client_id"],
+                "full_name": payload["client_name"],
+                "phone_display": payload.get("client_phone", "—"),
+                "email": payload.get("client_email", ""),
+            },
+            "pieces_detail": [
+                {
+                    "display_id": piece["display_id"],
+                    "type": piece["piece_type"],
+                    "size": piece.get("size", "—"),
+                    "condition": "Good",
+                    "serie_name": piece["series_name"],
+                }
+                for piece in payload["pieces"]
+            ],
+            "payments_detail": [
+                {
+                    "payment_id": 900 + new_id,
+                    "date": date.today().strftime("%d/%m/%Y"),
+                    "amount": total_paid,
+                    "method": payload["payment_method"].title(),
+                    "type": "Advance",
+                }
+            ] if total_paid > 0 else [],
+        })
+
+        self._all_rows.insert(0, row)
+        self._show_list()
+        self._apply_filters()
 
     @staticmethod
     def _build_detail_data(row: dict) -> dict:
@@ -422,27 +418,29 @@ class ReservationListView(QWidget):
     def load_rows(self, rows: list[dict]):
         """
         Feed real rows from the reservation manager.
+        Each dict must be produced by ReservationListView.make_row().
+
+        Typical wiring:
+            raw = reservation_manager.list_all()
+            view.load_rows([
+                ReservationListView.make_row(
+                    reservation_id = r.reservation_id,
+                    client         = r.client.full_name,
+                    pieces         = ", ".join(p.display_id for p in r.pieces),
+                    start_date     = r.start_date,
+                    end_date       = r.end_date,
+                    total_price    = r.total_price,
+                    total_paid     = payment_calculator.total_paid(r.reservation_id),
+                    # pass force_status only for picked_up / returned / cancelled
+                    force_status   = r.status.value
+                                     if r.status in (PickedUp, Returned, Cancelled)
+                                     else None,
+                )
+                for r in raw
+            ])
         """
         self._all_rows = rows
         self._apply_filters()
-
-    def refresh_data(self):
-        """Fetch real data from the API and reload."""
-        response = APIClient.get("/reservations/")
-        if response is None:
-            return
-            
-        formatted_rows = []
-        for r in response:
-            from datetime import datetime, date
-            # Ensure start_date and end_date are date objects
-            if isinstance(r.get("start_date"), str):
-                 r["start_date"] = date.fromisoformat(r["start_date"])
-            if isinstance(r.get("end_date"), str):
-                 r["end_date"] = date.fromisoformat(r["end_date"])
-            formatted_rows.append(r)
-            
-        self.load_rows(formatted_rows)
 
     def refresh(self):
         """Re-apply current filters after an external status change."""

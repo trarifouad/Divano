@@ -30,7 +30,6 @@ from PyQt6.QtWidgets import (
 from ui.widgets.action_buttons import Btn, btn_add_piece
 from ui.widgets.status_badge   import StatusBadge
 from ui.widgets.date_range_selector import DateRangeSelector
-from utils.api_client import APIClient
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  DESIGN TOKENS
@@ -42,6 +41,7 @@ _TEXT_MUTE  = "#64748B"
 _BG_PANEL   = "#F8FAFC"
 _MAX_PANTS_SHORTEN_CM = 10
 _MAX_PANTS_EXTEND_CM  = 2
+_AVAILABILITY_CACHE: dict[tuple[str, str, str], list[dict]] = {}
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  STUB INVENTORY  (mirrors inventory_view.py sample data exactly)
@@ -204,10 +204,29 @@ _STUB_CLIENTS = [
 
 
 def _get_clients() -> list[dict]:
-    response = APIClient.get("/clients/")
-    if response:
-        return response
-    return []
+    # Keep UI client source stable and deduplicated for completer/search.
+    deduped: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for client in _STUB_CLIENTS:
+        name = str(client.get("full_name", "")).strip()
+        phone = str(client.get("phone", "")).strip()
+        key = (name.casefold(), phone)
+        if not name or key in seen:
+            continue
+        seen.add(key)
+        deduped.append({
+            "id": client.get("id"),
+            "full_name": name,
+            "phone": phone,
+        })
+    return deduped
+
+
+def _money_text(value: float | int, *, free_text: str = "Free") -> str:
+    amount = float(value)
+    if amount <= 0:
+        return free_text
+    return f"{amount:,.0f} DZD"
 
 
 def _condition_rank(condition: str) -> int:
@@ -343,37 +362,6 @@ def _describe_pants_candidate(piece: dict, desired_length: int | None) -> dict |
         "selectable": False,
     }
 
-
-def _rank_pants_options(
-    pants: list[dict],
-    size: str | int,
-    desired_length: int,
-    limit: int | None = None,
-) -> list[dict]:
-    ranked: list[dict] = []
-    size_text = str(size)
-
-    for piece in pants:
-        if str(piece.get("size")) != size_text:
-            continue
-
-        candidate = _build_pants_match(piece, desired_length)
-        if candidate is None:
-            continue
-
-        ranked.append(candidate)
-
-    ranked.sort(key=lambda item: (
-        item["priority_order"],
-        item["abs_diff"],
-        item["modifications_count"],
-        item["condition_rank"],
-        item["display_id"],
-    ))
-
-    return ranked[:limit] if limit is not None else ranked
-
-
 def _list_pants_options(
     pants: list[dict],
     size: str | int,
@@ -401,13 +389,83 @@ def _list_pants_options(
     return candidates
 
 
-def _get_available_pieces(start: _PyDate, end: _PyDate) -> list[dict]:
+def _get_available_pieces_for_type(
+    piece_type: str, start: _PyDate, end: _PyDate
+) -> list[dict]:
     """
-    Return all available pieces for the given range.
+    Return available pieces of the given type, enriched with parent series info.
+    Replace stub data with a real DB query filtered by [start, end] in production.
     """
-    params = {"start_date": start.isoformat(), "end_date": end.isoformat()}
-    response = APIClient.get("/reservations/available-pieces/", params=params)
-    return response if response else []
+    cache_key = (piece_type, start.isoformat(), end.isoformat())
+    cached = _AVAILABILITY_CACHE.get(cache_key)
+    if cached is not None:
+        return [item.copy() for item in cached]
+
+    result: list[dict] = []
+
+    if piece_type in _COSTUME_TYPES:
+        for series in _STUB_COSTUMES:
+            for p in series["pieces"]:
+                if p["piece_type"] == piece_type and p["status"] == "available":
+                    result.append({
+                        "piece_id":    p["display_id"],
+                        "display_id":  p["display_id"],
+                        "series_id":   series["id"],
+                        "series_name": series["name"],
+                        "series_type": series["type"],
+                        "series_price": series["price"],
+                        "size":        str(p["size"]),
+                        "price":       0,
+                        "piece_type":  piece_type,
+                        "condition":   p.get("condition", "Good"),
+                        "current_length": p.get("current_length"),
+                        "modifications_count": p.get("modifications_count", 0),
+                    })
+
+    elif piece_type == "Chemise":
+        for series in _STUB_CHEMISES:
+            for p in series["pieces"]:
+                if p["status"] == "available":
+                    result.append({
+                        "piece_id":    p["display_id"],
+                        "display_id":  p["display_id"],
+                        "series_id":   series["id"],
+                        "series_name": series["name"],
+                        "size":        str(p["size"]),
+                        "price":       _EXTRA_PRICE["Chemise"],
+                        "piece_type":  "Chemise",
+                    })
+
+    elif piece_type == "Shoes":
+        for series in _STUB_CHAUSSURES:
+            for p in series["pieces"]:
+                if p["status"] == "available":
+                    result.append({
+                        "piece_id":    p["display_id"],
+                        "display_id":  p["display_id"],
+                        "series_id":   series["id"],
+                        "series_name": series["name"],
+                        "size":        str(p["size"]),
+                        "price":       _EXTRA_PRICE["Shoes"],
+                        "piece_type":  "Shoes",
+                    })
+
+    elif piece_type == "Accessoire":
+        for acc in _STUB_ACCESSOIRES:
+            for p in acc["pieces"]:
+                if p["status"] == "available":
+                    label = f"{acc['type']} — {acc['color']}"
+                    result.append({
+                        "piece_id":    p["display_id"],
+                        "display_id":  p["display_id"],
+                        "series_id":   acc["id"],
+                        "series_name": label,
+                        "size":        "—",
+                        "price":       _EXTRA_PRICE["Accessoire"],
+                        "piece_type":  "Accessoire",
+                    })
+    _AVAILABILITY_CACHE[cache_key] = [item.copy() for item in result]
+    return [item.copy() for item in result]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -454,11 +512,6 @@ def _money_spin(max_val: float = 999_999) -> QDoubleSpinBox:
     sp.setObjectName("res_form_spin")
     sp.setFont(QFont("Poppins", 10))
     return sp
-def _money_text(amount: float, free_text: str = "0 DZD") -> str:
-    """Format amount as currency text (DZD)"""
-    if amount == 0 or amount is None:
-        return free_text
-    return f"{amount:,.0f} DZD"
 
 def _make_combo(placeholder: str = "") -> QComboBox:
     cb = QComboBox()
@@ -1195,7 +1248,7 @@ class _PieceSelectorTable(QWidget):
         lay.addWidget(_hc("Series / Name", fixed=_W_SERIES, l_pad=10))
         lay.addWidget(_vsep_header())
         lay.addWidget(_hc("Price",     fixed=_W_PRICE + _W_CLEAR,
-                        align=Qt.AlignmentFlag.AlignRight, r_pad=12))
+                          align=Qt.AlignmentFlag.AlignRight, r_pad=12))
         return hdr
 
     # ── Public API ─────────────────────────────────────────────────────────
@@ -1205,25 +1258,19 @@ class _PieceSelectorTable(QWidget):
         self._row_container.setVisible(True)
         self._dates_ready = True
         self._add_piece_btn.setEnabled(True)
-        
-        # Performance optimization: Fetch all pieces once
-        all_available = _get_available_pieces(start.toPyDate(), end.toPyDate())
-        
-        # Pre-group by type
+        selection_state = {pt: row.selection_state() for pt, row in self._rows.items()}
+        extra_selection_state = [row.selection_state() for row in self._extra_rows]
         self._available_by_type = {}
-        for p in all_available:
-            pt = p.get("piece_type", "Accessoire")
-            if pt not in self._available_by_type:
-                self._available_by_type[pt] = []
-            self._available_by_type[pt].append(p)
-            
         for pt, row in self._rows.items():
-            pieces = self._available_by_type.get(pt, [])
+            pieces = _get_available_pieces_for_type(
+                pt, start.toPyDate(), end.toPyDate())
+            self._available_by_type[pt] = pieces
             row.load_pieces(pieces)
-            
+            row.restore_selection_state(selection_state.get(pt, {}))
         for row in self._extra_rows:
             row.set_available_by_type(self._available_by_type)
-            
+        for row, state in zip(self._extra_rows, extra_selection_state):
+            row.restore_selection_state(state)
         self.cart_updated.emit()
 
     def clear(self):
@@ -1856,11 +1903,23 @@ class ReservationFormView(QWidget):
         dlg.exec()
 
     def _on_client_saved_from_dialog(self, data: dict):
-        # Send to API instead of stub
-        result = APIClient.post("/clients/", data)
-        if result:
-            self._client_sel.refresh_clients()
-            self._client_sel.select_client(result)
+        max_id = max((c.get("id", 0) for c in _STUB_CLIENTS), default=0)
+        new_client = {
+            "id": data.get("id") or (max_id + 1),
+            "full_name": data.get("full_name", "").strip(),
+            "phone": data.get("phone", "").strip(),
+        }
+        for existing in _get_clients():
+            if (
+                existing.get("full_name", "").casefold() == new_client["full_name"].casefold()
+                and existing.get("phone", "") == new_client["phone"]
+            ):
+                self._client_sel.refresh_clients()
+                self._client_sel.select_client(existing)
+                return
+        _STUB_CLIENTS.append(new_client)
+        self._client_sel.refresh_clients()
+        self._client_sel.select_client(new_client)
 
     def _save(self):
         self._error_lbl.setVisible(False)

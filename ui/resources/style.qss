@@ -2340,3 +2340,263 @@ QPushButton#date_apply_btn:disabled {
     color: #DC3545;
     font-size: 13px;
 }
+/* ================================================================
+   ATTENDANCE MODULE — style_additions.qss
+   New object names only. Do NOT duplicate anything from style.qss.
+   Load this file by appending its content to the main stylesheet
+   in main.py:
+       with open("style_additions.qss") as f:
+           app.setStyleSheet(app.styleSheet() + f.read())
+   ================================================================ */
+
+/* ── Tab toggle buttons ──────────────────────────────────────── */
+
+QPushButton#att_tab_btn {
+    background: transparent;
+    border: 1.5px solid #DEE2E6;
+    border-radius: 8px;
+    color: #6C757D;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 16px;
+}
+
+QPushButton#att_tab_btn:hover {
+    border-color: #1C2C55;
+    color: #1C2C55;
+    background: rgba(28, 44, 85, 0.05);
+}
+
+QPushButton#att_tab_btn:checked {
+    background: #1C2C55;
+    border-color: #1C2C55;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+/* ── Month / year combos ─────────────────────────────────────── */
+
+QComboBox#att_combo {
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #1E293B;
+}
+
+QComboBox#att_combo:focus {
+    border-color: #1C2C55;
+    background: #ffffff;
+}
+
+QComboBox#att_combo:hover {
+    border-color: #94A3B8;
+    background: #F1F5F9;
+}
+
+QComboBox#att_combo::drop-down {
+    border: none;
+    border-left: 1px solid #E2E8F0;
+    width: 28px;
+    border-top-right-radius: 7px;
+    border-bottom-right-radius: 7px;
+}
+
+QComboBox#att_combo QAbstractItemView {
+    background: white;
+    border: 1.5px solid #1C2C55;
+    border-radius: 6px;
+    selection-background-color: #1C2C55;
+    selection-color: white;
+    padding: 4px;
+    outline: none;
+}
+
+QComboBox#att_combo QAbstractItemView::item {
+    padding: 8px 14px;
+    border-radius: 4px;
+    color: #1E293B;
+    font-size: 13px;
+    min-height: 28px;
+}
+
+QComboBox#att_combo QAbstractItemView::item:hover {
+    background: #EEF2FF;
+    color: #1C2C55;
+}
+
+QComboBox#att_combo QAbstractItemView::item:selected {
+    background: #1C2C55;
+    color: white;
+}
+
+/* ── Grid outer container ────────────────────────────────────── */
+
+QWidget#att_grid_container {
+    background: white;
+    border: 1px solid #EAEDF1;
+    border-radius: 12px;
+}
+
+/* ── Day column headers ──────────────────────────────────────── */
+
+QLabel#att_day_header {
+    color: #9CA3AF;
+    font-size: 11px;
+    font-weight: 500;
+    background: transparent;
+}
+
+QLabel#att_day_header_today {
+    color: #1C2C55;
+    font-size: 11px;
+    font-weight: 800;
+    background: #EEF2FF;
+    border-radius: 4px;
+}
+
+QLabel#att_day_header_weekend {
+    color: #CBD5E1;
+    font-size: 11px;
+    font-weight: 400;
+    background: transparent;
+}
+
+/* ── Employee name column ────────────────────────────────────── */
+
+QLabel#att_emp_name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1C2C55;
+    background: transparent;
+    padding-right: 8px;
+}
+
+/* ── Shift cells ─────────────────────────────────────────────── */
+/* Full day — green */
+QPushButton#att_cell_full {
+    background: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #6EE7B7;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+QPushButton#att_cell_full:hover {
+    background: #A7F3D0;
+    border-color: #34D399;
+}
+
+/* Morning — blue */
+QPushButton#att_cell_morning {
+    background: #DBEAFE;
+    color: #1E40AF;
+    border: 1px solid #93C5FD;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+QPushButton#att_cell_morning:hover {
+    background: #BFDBFE;
+    border-color: #60A5FA;
+}
+
+/* Afternoon — amber */
+QPushButton#att_cell_afternoon {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+QPushButton#att_cell_afternoon:hover {
+    background: #FDE68A;
+    border-color: #FBBF24;
+}
+
+/* Absent — neutral */
+QPushButton#att_cell_absent {
+    background: #F8FAFC;
+    color: #CBD5E1;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+QPushButton#att_cell_absent:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+    color: #94A3B8;
+}
+
+/* ── Legend dots (mirror shift cell colors, smaller) ─────────── */
+
+QLabel#att_legend_full {
+    background: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #6EE7B7;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+QLabel#att_legend_morning {
+    background: #DBEAFE;
+    color: #1E40AF;
+    border: 1px solid #93C5FD;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+QLabel#att_legend_afternoon {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+QLabel#att_legend_absent {
+    background: #F8FAFC;
+    color: #CBD5E1;
+    border: 1px solid #E2E8F0;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* ── Shift option rows inside AttendanceRecordDialog ─────────── */
+
+QFrame#att_shift_option {
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+}
+
+QFrame#att_shift_option:hover {
+    background: #EEF2FF;
+    border-color: #1C2C55;
+}
+
+/* ── Quick-action helper buttons (Mark All Full / Mark All Absent) */
+
+QPushButton#att_quick_action {
+    background: transparent;
+    border: 1px solid #DEE2E6;
+    border-radius: 6px;
+    color: #6C757D;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    min-height: 28px;
+}
+
+QPushButton#att_quick_action:hover {
+    border-color: #1C2C55;
+    color: #1C2C55;
+    background: rgba(28, 44, 85, 0.05);
+}

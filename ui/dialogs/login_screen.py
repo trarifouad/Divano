@@ -55,7 +55,6 @@ _TEXT_LIGHT = "#94A3B8"
 
 
 import httpx
-from config.enums import UserRole
 
 # ─────────────────────────────────────────────────────────────
 #  API CLIENT SETTINGS
